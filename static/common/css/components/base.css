@@ -1,0 +1,17 @@
+/* 基础样式
+ * 定义全局基础样式，包括：
+ * - 字体家族：使用系统默认字体，确保在不同操作系统下都有良好的显示效果
+ * - 页面边距：清除默认边距，添加适当的内边距
+ * - 背景色：使用浅灰色背景，提供良好的视觉体验
+ */
+body {
+    /* 使用系统默认字体，从左到右按优先级排列 */
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    /* 清除默认外边距 */
+    margin: 0;
+    /* 设置内边距，给整个页面留出呼吸空间 */
+    padding: 8px;
+    /* 使用浅灰色背景，营造层次感 */
+    background-color: transparent;
+    font-size: 12px;
+} 

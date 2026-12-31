@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="后台管理系统">
+    <meta name="keywords" content="后台管理,管理系统">
+    <title>后台管理系统</title>
+    <link rel="stylesheet" href="/static/system/admin/css/base.css">
+    <link rel="stylesheet" href="/static/system/admin/css/layout.css">
+    <link rel="stylesheet" href="/static/system/admin/css/header.css">
+    <link rel="stylesheet" href="/static/system/admin/css/modal.css">
+    <link rel="stylesheet" href="/static/system/admin/css/menu.css">
+    <link rel="stylesheet" href="/static/system/admin/css/taskbar.css">
+    <link rel="stylesheet" href="/static/system/admin/css/start-menu.css">
+    <script src="/static/common/js/utils.js"></script>
+</head>
+<body>
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="emoji-logo" aria-label="系统logo">📊</span>
+                    <span>后台管理系统</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span id="currentUser" aria-label="当前用户"></span>
+                    <button id="changePasswordBtn" class="change-pwd-btn" aria-label="修改密码">
+                        🔑
+                        <span>修改密码</span>
+                    </button>
+                    <button id="logoutBtn" class="logout-btn" aria-label="退出登录">
+                        🚪
+                        <span>退出登录</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+        <div class="client-wrapper">
+            <aside class="sidebar" id="menu-container">
+                <div class="menu-container">
+                    <div class="menu-title">菜单导航</div>
+                    <nav class="menu-items" aria-label="主导航菜单">
+                        <!-- 菜单项将通过JS动态加载 -->
+                    </nav>
+                </div>
+            </aside>
+            <main class="content-container">
+                <div class="content-header">
+                    <div class="header-left">
+                        <h1 class="page-title">首页</h1>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-tools">
+                            <button class="tool-button" id="openNewWindowBtn" aria-label="在新窗口打开">
+                                <span class="emoji-icon">➕</span>
+                            </button>
+                            <button class="tool-button" id="closeButton" aria-label="关闭当前页面">
+                                <span class="emoji-icon">❌</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <iframe id="content-area" 
+                        class="content-area" 
+                        name="content-frame" 
+                        frameborder="0"
+                        title="内容展示区域"></iframe>
+            </main>
+        </div>
+        
+        <footer class="taskbar">
+            <button class="start-button" aria-label="开始菜单">
+                <span class="emoji-icon">🏠</span>
+                <span>开始</span>
+            </button>
+            <div class="taskbar-items" aria-label="已打开的窗口">
+                <!-- 这里可以动态添加打开的窗口标签 -->
+            </div>
+        </footer>
+    </div>
+
+    <div id="startMenu" class="start-menu" aria-label="开始菜单">
+        <div class="menu-container">
+            <div class="menu-title">开始菜单</div>
+            <nav class="menu-items" aria-label="开始菜单导航">
+                <!-- 菜单项将通过JS动态加载 -->
+            </nav>
+        </div>
+    </div>
+
+    <dialog id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <h2>修改密码</h2>
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label for="oldPassword">原密码：</label>
+                    <input type="password" 
+                           id="oldPassword" 
+                           required 
+                           autocomplete="current-password"
+                           aria-label="原密码">
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">新密码：</label>
+                    <input type="password" 
+                           id="newPassword" 
+                           required 
+                           autocomplete="new-password"
+                           aria-label="新密码">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">确认新密码：</label>
+                    <input type="password" 
+                           id="confirmPassword" 
+                           required 
+                           autocomplete="new-password"
+                           aria-label="确认新密码">
+                </div>
+                <div class="form-buttons">
+                    <button type="submit">确认</button>
+                    <button type="button" id="cancelChangePassword">取消</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+    <script src="/system/admin/js/admin.js"></script>
+</body>
+</html> 

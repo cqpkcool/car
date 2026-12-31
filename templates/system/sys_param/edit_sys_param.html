@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑系统参数配置</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+</head>
+<body>
+    <div id="loadingIndicator" class="loading" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="container">
+        <div class="panel">
+		    <div class="panel-header">
+		        <div class="header-title">
+		            编辑系统参数配置
+		        </div>
+		        <div class="header-actions">
+		            <button class="btn-back" onclick="onBackClick()">&times;</button>
+		        </div>
+		    </div>
+            <div class="panel-body">
+                <div id="paramForm" >
+                    <div class="info-section">
+                        <div class="section-title">基本信息</div>
+                        <table class="form-table">
+                            <tr>
+                                <th >参数键名</th>
+                                <td>
+                                    <input type="text" id="paramKey" name="paramKey" class="form-control"  placeholder="请输入参数键名" readonly>
+                                    <div class="form-tips">参数键名不可修改</div>
+                                </td>
+                            </tr>
+
+                        <tr>
+                            <th class="required">参数名称</th>
+                            <td>
+                                <input id="paramName" type="text" maxLength="100" placeholder="请输入参数名称" >
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <th >参数键值</th>
+                            <td>
+                                <input id="paramValue" type="text" maxLength="500" placeholder="请输入参数键值" >
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <th >备注</th>
+                            <td>
+                                <textarea id="remark"  maxLength="500"  placeholder="请输入备注" class="custom-remark"></textarea>
+                            </td>
+                        </tr>
+
+
+                        </table>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary" onclick="updateParam(event)">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const paramForm = {
+
+            paramName: document.getElementById('paramName'),
+            paramKey: document.getElementById('paramKey'),
+            paramValue: document.getElementById('paramValue'),
+            createTime: document.getElementById('createTime'),
+            updateTime: document.getElementById('updateTime'),
+            remark: document.getElementById('remark')
+        };
+
+        // 页面加载时获取参数信息
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  paramKey= urlParams.get('paramKey');
+
+            if (!paramName) {
+                dialog.error('参数名称不能为空');
+                return;
+            }
+
+            showLoading();
+
+            post('/api/system/sysparam/detail', {
+                paramKey: paramKey
+            },
+            (data) => {
+                if (data.data) {
+                    fillParamForm(data.data);
+                } else {
+                    dialog.error('获取参数信息失败');
+                }
+            },
+            (error) => {
+                dialog.error('获取参数详情失败，请检查网络连接');
+            },
+            () => {
+                hideLoading();
+            });
+        });
+
+        // 填充表单数据
+        function fillParamForm(param) {
+
+            if(paramForm.paramKey){
+                paramForm.paramKey.value = param.paramKey || '';
+            }
+
+            if(paramForm.paramName){
+                paramForm.paramName.value = param.paramName || '';
+            }
+            if(paramForm.paramKey){
+                paramForm.paramKey.value = param.paramKey || '';
+            }
+            if(paramForm.paramValue){
+                paramForm.paramValue.value = param.paramValue || '';
+            }
+            if(paramForm.remark){
+                paramForm.remark.value = param.remark || '';
+            }
+        }
+
+        // 更新参数
+        async function updateParam(event) {
+            event.preventDefault();
+
+            const paramData = {};
+
+            // 获取所有输入字段
+            const fields = [
+                'paramName','paramKey','paramValue','createTime','updateTime','remark'
+            ];
+
+            // 只添加有值的字段
+            fields.forEach(field => {
+            	const etui=document.getElementById(field);
+            	if(etui){
+                    const value = etui.value;
+                    if (value) {
+                        paramData[field] = value.trim();
+                    }
+                }
+            });
+
+            if (!paramData.paramName) {
+                dialog.error('参数名称不能为空');
+                return false;
+            }
+            if (!paramData.paramKey) {
+                dialog.error('参数键名不能为空');
+                return false;
+            }
+            showLoading();
+
+            put('/api/system/sysparam/edit', paramData,
+                (data) => {
+                    window.parent.sysParam.doSearch();
+                    onBackClick();
+                },
+                (error) => {
+                    dialog.error('更新系统参数失败，请检查网络连接');
+                },
+                () => {
+                    hideLoading();
+                }
+            );
+
+            return false;
+        }
+
+        function showLoading() {
+            loadingIndicator.style.display = 'flex';
+        }
+
+        function hideLoading() {
+            loadingIndicator.style.display = 'none';
+        }
+
+		function onBackClick() {
+	        if (window.parent && window.parent.dialog.layer) {
+	            window.parent.dialog.layer.closeAll();
+	        } else {
+	            window.close();
+	        }
+	    }
+    </script>
+</body>
+</html> 

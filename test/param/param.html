@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统参数管理</title>
+    <script src="/static/common/js/utils.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: transparent;
+            min-height: 100vh;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: white;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #8B0000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #8B0000;
+            text-shadow: 2px 2px 2px rgba(139, 0, 0, 0.1);
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-container {
+            width: 100%;
+            margin-bottom: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: inset 0px 0px 8px rgba(0, 0, 0, 0.08),
+            inset 0px 0px 8px rgba(255, 255, 255, 0.8),
+            inset 0px 0px 8px rgba(0, 0, 0, 0.08),
+            inset 0px 0px 8px rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .quick-search,
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 6px;
+            padding: 0px;
+            background: white;
+            border-radius: 0px;
+            transition: all 0.3s ease;
+            border: 0px solid #ddd;
+        }
+
+        .quick-search {
+            margin-bottom: 0px;
+        }
+
+        .search-form {
+            margin-top: 10px;
+        }
+
+        .search-form.collapsed {
+            display: none;
+        }
+
+        .search-header {
+            display: flex;
+            align-items: flex-end;
+            margin: 0;
+        }
+
+        .search-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #8B0000;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            padding: 8px 16px;
+        }
+
+        .search-toggle::before {
+            content: '▼';
+            display: inline-block;
+            margin-right: 5px;
+            transition: transform 0.3s;
+        }
+
+        .search-toggle.collapsed::before {
+            transform: rotate(-90deg);
+        }
+
+        .search-section {
+            display: contents;
+        }
+
+        .search-section-title {
+            display: none;
+        }
+
+        .search-group {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .search-group-date {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            grid-column: span 2;
+            width: 100%;
+        }
+
+        .search-group-date label {
+            font-size: 13px;
+            color: #333;
+            font-weight: bold;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+            width: 80px;
+            text-align: right;
+            margin-right: 2px;
+        }
+
+        .search-group-date .date-range-container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            flex: 1;
+            gap: 8px;
+        }
+
+        .search-group-date input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            font-size: 13px;
+            color: #333;
+            transition: all 0.3s;
+            width: 100px;
+        }
+
+        .search-group-date input:hover {
+            border-color: #999;
+        }
+
+        .search-group-date input:focus {
+            border-color: #8B0000;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+        }
+
+        .search-group-date span {
+            color: #333;
+            font-size: 13px;
+            white-space: nowrap;
+            width: 80px;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-group label {
+            font-size: 13px;
+            color: #333;
+            font-weight: bold;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+            width: 80px;
+            text-align: right;
+            margin-right: 2px;
+        }
+
+        .search-group input,
+        .search-group select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            font-size: 13px;
+            color: #333;
+            transition: all 0.3s;
+            width: 100px
+        }
+
+
+        .search-group input:hover,
+        .search-group select:hover {
+            border-color: #999;
+        }
+
+        .search-group input:focus,
+        .search-group select:focus,
+        .pagination-info select:focus,
+        .pagination-goto input:focus,
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #8B0000;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+        }
+
+        .search-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+            padding-right: 35px;
+        }
+
+
+        .search-buttons {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .search-btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .search-btn-primary {
+            background: linear-gradient(to bottom, #8B0000, #660000);
+            color: white;
+            border: none;
+        }
+
+        .search-btn-primary:hover {
+            background: linear-gradient(to bottom, #990000, #770000);
+            transform: translateY(-1px);
+        }
+
+        .search-btn-reset {
+            background: linear-gradient(to bottom, #ffffff 0%, #f5f5f5 100%);
+            border: 1px solid #ddd;
+            color: #666;
+        }
+
+        .search-btn-reset:hover {
+            border-color: #999;
+            transform: translateY(-1px);
+        }
+
+        .batch-delete-btn,
+        .export-btn,
+        .add-btn {
+            background: linear-gradient(to bottom, #ffeebb, #ffcc66);
+            color: #333;
+            border: 1px solid #D6B656;
+            padding: 3px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-left: 5px;
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+
+        .batch-delete-btn:hover,
+        .export-btn:hover,
+        .add-btn:hover {
+            background: linear-gradient(to bottom, #ffcc66, #ffeebb); /* 悬停时背景颜色的渐变反转 */
+            color: #000; /* 文字颜色加深 */
+            border-color: #B89A3E; /* 边框颜色加深 */
+        }
+
+        .batch-delete-btn:active,
+        .export-btn:active,
+        .add-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 2px rgba(139, 0, 0, 0.1);
+        }
+
+        /* 按钮加载状态样式 */
+        .btn-loading {
+            position: relative;
+            color: transparent !important;
+            pointer-events: none;
+            background: linear-gradient(to bottom, #e0e0e0, #d0d0d0) !important;
+            border-color: #d0d0d0 !important;
+        }
+
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 50%;
+            left: 50%;
+            margin-top: -8px;
+            margin-left: -8px;
+            border-radius: 50%;
+            border: 2px solid rgba(139, 0, 0, 0.1);
+            border-top-color: #8B0000;
+            animation: btn-spin 0.8s linear infinite;
+        }
+
+        @keyframes btn-spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .table-compact {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+            border-bottom: 50px solid #fff;
+            border-left: 5px solid #fff;
+            border-right: 5px solid #fff;
+            border-top: 5px solid #fff;
+            outline: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-compact th:first-child {
+            border-top-left-radius: 8px;
+        }
+
+        .table-compact th:last-child {
+            border-top-right-radius: 8px;
+        }
+
+        .table-compact th {
+            background: linear-gradient(to bottom, #6E101D 0%, #B41725 65%, #B51725 70%, #B51725 73%, #5B0D16 97%);
+            color: white;
+            padding: 12px 8px;
+            text-align: left;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            border: none;
+        }
+
+        .table-compact tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .table-compact tbody tr:nth-child(odd) {
+            background-color: #ffffff;
+        }
+
+        .table-compact tbody tr:hover {
+            background-color: rgba(139, 0, 0, 0.05);
+        }
+
+        .table-compact td {
+            padding: 4px 8px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+            background: transparent;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .table-compact tbody tr:nth-child(even) td {
+            color: #444;
+        }
+
+        .table-compact tbody tr:nth-child(odd) td {
+            color: #333;
+        }
+
+        .table-compact tbody tr:hover td {
+            color: #8B0000;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            color: white;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn-view {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .action-btn-view:hover {
+            background-color: #1976D2;
+        }
+
+        .action-btn-edit {
+            background: linear-gradient(to bottom, #4c4c4c, #2c2c2c);
+        }
+
+        .action-btn-edit:hover {
+            background: linear-gradient(to bottom, #5c5c5c, #3c3c3c);
+        }
+
+        .action-btn-delete {
+            background: linear-gradient(to bottom, #8B0000, #660000);
+        }
+
+        .action-btn-delete:hover {
+            background: linear-gradient(to bottom, #9B1010, #770000);
+        }
+
+        .row-checkbox, #selectAll {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+            vertical-align: middle;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .row-checkbox:hover, #selectAll:hover {
+            border-color: #8B0000;
+        }
+
+        .row-checkbox:checked, #selectAll:checked {
+            background: linear-gradient(to bottom, #8B0000, #660000);
+            border-color: #660000;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .row-checkbox:checked::after, #selectAll:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            left: 50%;
+            top: 45%;
+            transform: translate(-50%, -50%);
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-compact td:first-child, .table-compact th:first-child {
+            width: 40px;
+            text-align: center;
+            padding: 8px;
+        }
+
+        /* 自定义滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #8B0000, #660000);
+            border-radius: 5px;
+            border: 2px solid #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(to bottom, #990000, #770000);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: #f1f1f1;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+            margin-left: auto;
+        }
+
+        /* 添加表格加载状态样式 */
+        .table-loading {
+            position: relative;
+            min-height: 200px;
+        }
+
+        .table-loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #8B0000;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            z-index: 1001;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .table-container {
+            position: relative;
+            transition: opacity 0.3s ease;
+        }
+
+        .table-container.loading {
+            pointer-events: none;
+        }
+
+        .fade-enter {
+            opacity: 0;
+        }
+
+        .fade-enter-active {
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .table-pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 10px 0;
+            gap: 10px;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-size: 12px;
+            margin-right: 15px;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+        }
+
+        .pagination-info select {
+            padding: 4px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+
+        .pagination-goto {
+            color: #666;
+            font-size: 12px;
+            margin-left: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+        }
+
+        .pagination-goto input {
+            width: 50px;
+            padding: 4px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+            color: #666;
+            min-width: 32px;
+            text-align: center;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+            font-size: 12px;
+        }
+
+        .page-btn:hover {
+            background: #f5f5f5;
+            border-color: #999;
+        }
+
+        .page-btn.active {
+            background: linear-gradient(to bottom, #8B0000, #660000);
+            color: white;
+            border: none;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <div class="panel-body">
+            <div class="table-toolbar">
+                <div class="search-container">
+                    <!-- 常用查询部分 -->
+                    <div class="quick-search">
+                        <div class="search-group">
+                            <label>参数名称</label>
+                            <input type="text" id="quickSearchKey" placeholder="请输入参数名称">
+                        </div>
+                        <div class="search-group">
+                            <label>参数键名</label>
+                            <input type="text" id="quickSearchName" placeholder="请输入参数键名">
+                        </div>
+                        <div class="search-group">
+                            <label>系统内置</label>
+                            <select id="quickSearchParamType">
+                                <option value="">全部</option>
+                                <option value="0">否</option>
+                                <option value="1">是</option>
+                            </select>
+                        </div>
+                        <div class="search-group">
+                            <div class="search-header">
+                                <button class="search-toggle collapsed" onclick="toggleSearch()">高级查询</button>
+                            </div>
+                            <div class="quick-search-buttons">
+                                <button class="search-btn search-btn-reset" onclick="resetSearch()">重置</button>
+                                <button class="search-btn search-btn-primary" onclick="doSearch()">搜索</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 高级查询表单 -->
+                    <div class="search-form collapsed" id="searchForm">
+                        <div class="search-section">
+                            <div class="search-group-date">
+                                <label>创建时间</label>
+                                <div class="date-range-container">
+                                    <input type="datetime-local" id="searchCreateTimeStart" placeholder="开始时间">
+                                    <span>至</span>
+                                    <input type="datetime-local" id="searchCreateTimeEnd" placeholder="结束时间">
+                                </div>
+                            </div>
+                            <div class="search-group-date">
+                                <label>更新时间</label>
+                                <div class="date-range-container">
+                                    <input type="datetime-local" id="searchUpdateTimeStart" placeholder="开始时间">
+                                    <span>至</span>
+                                    <input type="datetime-local" id="searchUpdateTimeEnd" placeholder="结束时间">
+                                </div>
+                            </div>
+                            <div class="search-group">
+                                <label>备注信息</label>
+                                <input type="text" id="searchRemark" placeholder="请输入备注信息">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <button class="add-btn" onclick="addParamDetail()">新增参数</button>
+                    <button class="export-btn" onclick="exportToExcel()">导出Excel</button>
+                    <button class="export-btn" onclick="showImportDialog()">导入Excel</button>
+                    <button class="batch-delete-btn" onclick="deleteSelected()" id="batchDeleteBtn"
+                            style="display: none;">删除
+                    </button>
+                    <input type="file" id="importExcel" accept=".xls,.xlsx" style="display:none;"
+                           onchange="handleImportFile(this.files)">
+                </div>
+            </div>
+            <div class="table-container">
+                <div class="loading-spinner" style="display: none;"></div>
+                <table id="paramTable" class="table-compact">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="selectAll" onclick="toggleSelectAll()">
+                            </th>
+                            <th>参数名称</th>
+                            <th>参数键名</th>
+                            <th>参数键值</th>
+                            <th>系统内置</th>
+                            <th>备注</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paramTableBody">
+                        <!-- 数据将通过JS动态填充 -->
+                    </tbody>
+                </table>
+                <div id="pagination" class="table-pagination">
+                    <span class="pagination-info">
+                        共 <span id="totalRecords">0</span> 条记录，
+                        共 <span id="totalPages">0</span> 页，
+                        每页 
+                        <select id="pageSize" onchange="changePageSize()">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        条
+                    </span>
+                    <button class="page-btn" onclick="goToPage('prev')">上一页</button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn" onclick="goToPage('next')">下一页</button>
+                    <span class="pagination-goto">
+                        跳至 <input type="number" id="pageInput" min="1" max="1" value="1"> 页
+                        <button class="page-btn" onclick="goToSpecificPage()">确定</button>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 页面加载完成后执行
+    document.addEventListener('DOMContentLoaded', function () {
+        // 加载系统参数列表
+        loadParamList();
+    });
+
+    // 加载系统参数列表
+    function loadParamList() {
+        // 获取当前页码和每页记录数
+        const page = parseInt(document.getElementById('pageInput').value) || 1;
+        const pageSize = parseInt(document.getElementById('pageSize').value) || 10;
+
+        // 获取查询条件
+        const searchData = {
+            page: page,
+            pageSize: pageSize,
+            paramName: document.getElementById('quickSearchKey').value,
+            paramKey: document.getElementById('quickSearchName').value,
+            paramType: document.getElementById('quickSearchParamType').value,
+            createTimeStart: document.getElementById('searchCreateTimeStart')?.value || '',
+            createTimeEnd: document.getElementById('searchCreateTimeEnd')?.value || '',
+            updateTimeStart: document.getElementById('searchUpdateTimeStart')?.value || '',
+            updateTimeEnd: document.getElementById('searchUpdateTimeEnd')?.value || '',
+            remark: document.getElementById('searchRemark')?.value || ''
+        };
+
+        // 显示加载状态
+        const tableContainer = document.querySelector('.table-container');
+        const loadingSpinner = document.querySelector('.loading-spinner');
+        tableContainer.classList.add('loading');
+        loadingSpinner.style.display = 'block';
+
+        // 保存当前表格内容
+        const tbody = document.getElementById('paramTableBody');
+        const currentContent = tbody.innerHTML;
+
+        // 构建查询参数
+        const queryParams = new URLSearchParams();
+        queryParams.append('page', searchData.page);
+        queryParams.append('pageSize', searchData.pageSize);
+        queryParams.append('paramName', searchData.paramName);
+        queryParams.append('paramKey', searchData.paramKey);
+        if (searchData.paramType) {
+            queryParams.append('paramType', searchData.paramType);
+        }
+
+        // 添加高级搜索参数
+        if (searchData.createTimeStart) {
+            queryParams.append('createTimeStart', searchData.createTimeStart);
+        }
+        if (searchData.createTimeEnd) {
+            queryParams.append('createTimeEnd', searchData.createTimeEnd);
+        }
+        if (searchData.updateTimeStart) {
+            queryParams.append('updateTimeStart', searchData.updateTimeStart);
+        }
+        if (searchData.updateTimeEnd) {
+            queryParams.append('updateTimeEnd', searchData.updateTimeEnd);
+        }
+        if (searchData.remark) {
+            queryParams.append('remark', searchData.remark);
+        }
+
+        // 发送AJAX请求获取数据
+        get(`/system/param/list?${queryParams.toString()}`, 
+            (data) => {
+                if (!data.data) {
+                    throw new Error('返回数据格式不正确，缺少data字段');
+                }
+
+                // 准备新的表格内容
+                const paramList = data.data.list || [];
+
+                // 使用requestAnimationFrame确保DOM更新平滑
+                requestAnimationFrame(() => {
+                    // 更新表格内容
+                    renderParamTable(paramList);
+
+                    // 更新分页信息
+                    const total = data.data.total || 0;
+                    document.getElementById('totalRecords').textContent = total;
+                    const totalPages = Math.ceil(total / pageSize) || 1;
+                    document.getElementById('totalPages').textContent = totalPages;
+                    document.getElementById('pageInput').max = totalPages;
+
+                    // 更新分页按钮
+                    updatePaginationButtons(page, totalPages);
+
+                    // 移除加载状态
+                    setTimeout(() => {
+                        tableContainer.classList.remove('loading');
+                        loadingSpinner.style.display = 'none';
+                    }, 300);
+                });
+            },
+            (error) => {
+                console.error('加载系统参数列表失败:', error);
+                // 发生错误时恢复原有内容
+                tbody.innerHTML = currentContent;
+                // 显示错误消息
+                const errorMessage = `<tr><td colspan="9" style="text-align: center; color: #8B0000;">加载数据失败: ${error}</td></tr>`;
+                tbody.innerHTML = errorMessage;
+            },
+            () => {
+                // 确保在任何情况下都移除加载状态
+                setTimeout(() => {
+                    tableContainer.classList.remove('loading');
+                    loadingSpinner.style.display = 'none';
+                }, 300);
+            }
+        );
+    }
+
+    // 渲染参数表格
+    function renderParamTable(params) {
+        const tbody = document.getElementById('paramTableBody');
+
+        // 准备新的HTML内容
+        let newContent = '';
+
+        if (!params || params.length === 0) {
+            newContent = '<tr><td colspan="9" style="text-align: center;">暂无数据</td></tr>';
+        } else {
+            newContent = params.map(param => {
+                if (!param) return '';
+
+                const id = param.id || '';
+                const name = param.paramName || '';
+                const key = param.paramKey || '';
+                const value = param.paramValue || '';
+                const builtin = param.paramType || 0;
+                const remark = param.remark || '';
+
+                const builtinText = builtin === 1 ? '是' : '否';
+
+                return `
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="row-checkbox" data-id="${param.id}" onclick="updateBatchDeleteButton()">
+                            </td>
+                            <td>${name}</td>
+                            <td>${key}</td>
+                            <td>${value}</td>
+                            <td>${builtinText}</td>
+                            <td>${remark || '-'}</td>
+                            <td>${formatDateTime(param.createTime) || '-'}</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="action-btn action-btn-view" onclick="viewParamDetail(${id})">查看</button>
+                                    <button class="action-btn action-btn-edit" onclick="editParamDetail(${id})">编辑</button>
+                                    <button class="action-btn action-btn-delete" onclick="deleteParam(${id})">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+            }).join('');
+        }
+
+        // 使用requestAnimationFrame确保DOM更新平滑
+        requestAnimationFrame(() => {
+            tbody.innerHTML = newContent;
+        });
+    }
+
+    // 查看参数详情
+    function viewParamDetail(id) {
+        dialog.layer.open({
+            type: 2,
+            title: false,
+            area: ['100%', '100%'],
+            content: `/system/param/detail?id=${id}`
+        });
+    }
+
+    // 编辑参数详情
+    function editParamDetail(id) {
+        dialog.layer.open({
+            type: 2,
+            title: false,
+            area: ['100%', '100%'],
+            content: `/system/param/edit?id=${id}`
+        });
+    }
+
+    // 删除参数
+    function deleteParam(id) {
+        dialog.confirm('确定要删除该系统参数吗？').then(confirmed => {
+            if (confirmed) {
+                del(`/system/param/delete/${id}`, 
+                    (data) => {
+                        loadParamList(); // 重新加载列表
+                    },
+                    (error) => {
+                        console.error('删除系统参数失败:', error);
+                        dialog.error('删除失败，请检查网络连接');
+                    }
+                );
+            }
+        });
+    }
+
+    // 批量删除参数
+    function deleteSelected() {
+        const selectedCheckboxes = document.querySelectorAll('.row-checkbox:checked');
+        if (selectedCheckboxes.length === 0) {
+            dialog.error('请选择要删除的参数');
+            return;
+        }
+
+        dialog.confirm('确定要删除选中的系统参数吗？').then(confirmed => {
+            if (confirmed) {
+                const selectedIds = Array.from(selectedCheckboxes).map(cb => cb.getAttribute('data-id'));
+
+                // 使用Promise.all处理批量删除
+                let completedCount = 0;
+                let hasError = false;
+                
+                selectedIds.forEach(id => {
+                    del(`/system/param/delete/${id}`, 
+                        (data) => {
+                            completedCount++;
+                            if (completedCount === selectedIds.length && !hasError) {
+                                dialog.success('批量删除成功');
+                                loadParamList(); // 重新加载列表
+                            }
+                        },
+                        (error) => {
+                            hasError = true;
+                            console.error('批量删除系统参数失败:', error);
+                            dialog.error('批量删除失败，请检查网络连接');
+                        }
+                    );
+                });
+            }
+        });
+    }
+
+    // 导出Excel
+    function exportToExcel() {
+        // 获取查询条件
+        const searchData = {
+            paramName: document.getElementById('quickSearchKey').value,
+            paramKey: document.getElementById('quickSearchName').value,
+            paramType: document.getElementById('quickSearchParamType').value,
+            createTimeStart: document.getElementById('searchCreateTimeStart')?.value || '',
+            createTimeEnd: document.getElementById('searchCreateTimeEnd')?.value || '',
+            updateTimeStart: document.getElementById('searchUpdateTimeStart')?.value || '',
+            updateTimeEnd: document.getElementById('searchUpdateTimeEnd')?.value || '',
+            remark: document.getElementById('searchRemark')?.value || ''
+        };
+
+        // 构建查询参数
+        const queryParams = new URLSearchParams();
+        if (searchData.paramName) {
+            queryParams.append('paramName', searchData.paramName);
+        }
+        if (searchData.paramKey) {
+            queryParams.append('paramKey', searchData.paramKey);
+        }
+        if (searchData.paramType) {
+            queryParams.append('paramType', searchData.paramType);
+        }
+        if (searchData.createTimeStart) {
+            queryParams.append('createTimeStart', searchData.createTimeStart);
+        }
+        if (searchData.createTimeEnd) {
+            queryParams.append('createTimeEnd', searchData.createTimeEnd);
+        }
+        if (searchData.updateTimeStart) {
+            queryParams.append('updateTimeStart', searchData.updateTimeStart);
+        }
+        if (searchData.updateTimeEnd) {
+            queryParams.append('updateTimeEnd', searchData.updateTimeEnd);
+        }
+        if (searchData.remark) {
+            queryParams.append('remark', searchData.remark);
+        }
+
+        // 设置导出按钮为加载状态
+        const exportBtn = document.querySelector('.export-btn[onclick="exportToExcel()"]');
+        exportBtn.classList.add('btn-loading');
+        exportBtn.setAttribute('data-original-text', exportBtn.textContent);
+        exportBtn.disabled = true;
+
+        // 使用downloadFile方法下载文件
+        downloadFile(`/system/param/exportExcel?${queryParams.toString()}`, '系统参数.xlsx',
+            () => {
+                // 下载成功
+            },
+            (error) => {
+                console.error('导出失败:', error);
+                dialog.error('导出失败，请稍后重试');
+            },
+            () => {
+                // 恢复按钮状态
+                exportBtn.classList.remove('btn-loading');
+                exportBtn.textContent = exportBtn.getAttribute('data-original-text');
+                exportBtn.disabled = false;
+            }
+        );
+    }
+
+    // 显示导入Excel对话框
+    function showImportDialog() {
+        document.getElementById('importExcel').click();
+    }
+
+    // 处理导入的Excel文件
+    function handleImportFile(files) {
+        if (!files || files.length === 0) {
+            return;
+        }
+
+        const file = files[0];
+        // 更严格的文件类型检查
+        const validExts = ['.xlsx', '.xls'];
+        const fileExt = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+        if (!validExts.includes(fileExt)) {
+            dialog.error('请选择有效的Excel文件（.xls或.xlsx格式）');
+            document.getElementById('importExcel').value = '';
+            return;
+        }
+
+        // 检查文件大小（限制为10MB）
+        if (file.size > 10 * 1024 * 1024) {
+            dialog.error('文件大小不能超过10MB');
+            document.getElementById('importExcel').value = '';
+            return;
+        }
+
+        // 设置导入按钮为加载状态
+        const importBtn = document.querySelector('.export-btn[onclick="showImportDialog()"]');
+        importBtn.classList.add('btn-loading');
+        importBtn.setAttribute('data-original-text', importBtn.textContent);
+        importBtn.disabled = true;
+
+        // 显示加载状态
+        const tableContainer = document.querySelector('.table-container');
+        const loadingSpinner = document.querySelector('.loading-spinner');
+        tableContainer.classList.add('loading');
+        loadingSpinner.style.display = 'block';
+
+        // 创建FormData对象
+        const formData = new FormData();
+        formData.append('file', file);
+
+        // 发送文件到服务器
+        uploadFile('/system/param/importExcel', formData,
+            (data) => {
+                let successMessage = '导入成功';
+                if (data.data && typeof data.data === 'object') {
+                    successMessage += `，成功: ${data.data.success || 0}条, 失败: ${data.data.fail || 0}条`;
+                } else {
+                    successMessage += `，共导入${data.data || 0}条记录`;
+                }
+                dialog.success(successMessage);
+                // 重新加载参数列表
+                loadParamList();
+            },
+            (error) => {
+                console.error('导入Excel文件失败:', error);
+                dialog.error('导入失败: ' + (error || '文件格式可能不正确或已损坏'));
+            },
+            () => {
+                // 移除加载状态
+                tableContainer.classList.remove('loading');
+                loadingSpinner.style.display = 'none';
+
+                // 恢复导入按钮状态
+                importBtn.classList.remove('btn-loading');
+                importBtn.textContent = importBtn.getAttribute('data-original-text');
+                importBtn.disabled = false;
+
+                // 清空文件输入框，以便下次选择同一文件时能触发change事件
+                document.getElementById('importExcel').value = '';
+            }
+        );
+    }
+
+    // 高级搜索显示/隐藏
+    function toggleSearch() {
+        const searchForm = document.getElementById('searchForm');
+        const searchToggle = document.querySelector('.search-toggle');
+        searchForm.classList.toggle('collapsed');
+        searchToggle.classList.toggle('collapsed');
+    }
+
+    // 重置搜索条件
+    function resetSearch() {
+        document.getElementById('quickSearchKey').value = '';
+        document.getElementById('quickSearchName').value = '';
+        document.getElementById('quickSearchParamType').value = '';
+
+        if (document.getElementById('searchCreateTimeStart')) {
+            document.getElementById('searchCreateTimeStart').value = '';
+        }
+
+        if (document.getElementById('searchCreateTimeEnd')) {
+            document.getElementById('searchCreateTimeEnd').value = '';
+        }
+
+        if (document.getElementById('searchUpdateTimeStart')) {
+            document.getElementById('searchUpdateTimeStart').value = '';
+        }
+
+        if (document.getElementById('searchUpdateTimeEnd')) {
+            document.getElementById('searchUpdateTimeEnd').value = '';
+        }
+
+        if (document.getElementById('searchRemark')) {
+            document.getElementById('searchRemark').value = '';
+        }
+
+        // 重新加载数据
+        loadParamList();
+    }
+
+    // 执行搜索
+    function doSearch() {
+        loadParamList();
+    }
+
+    // 全选/取消全选
+    function toggleSelectAll() {
+        const checkboxes = document.querySelectorAll('.row-checkbox');
+        const selectAllCheckbox = document.getElementById('selectAll');
+
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = selectAllCheckbox.checked;
+        });
+
+        updateBatchDeleteButton();
+    }
+
+    // 更新批量删除按钮显示状态
+    function updateBatchDeleteButton() {
+        const selectedCount = document.querySelectorAll('.row-checkbox:checked').length;
+        document.getElementById('batchDeleteBtn').style.display = selectedCount > 0 ? 'inline-block' : 'none';
+    }
+
+    // 更新分页按钮
+    function updatePaginationButtons(currentPage, totalPages) {
+        const paginationDiv = document.querySelector('.table-pagination');
+        const buttons = paginationDiv.querySelectorAll('.page-btn:not([onclick*="goToSpecificPage"])');
+
+        // 清除现有的数字按钮
+        buttons.forEach(btn => {
+            if (!btn.hasAttribute('onclick') || (!btn.getAttribute('onclick').includes('prev') && !btn.getAttribute('onclick').includes('next'))) {
+                btn.remove();
+            }
+        });
+
+        // 添加新的数字按钮
+        const prevBtn = paginationDiv.querySelector('.page-btn[onclick*="prev"]');
+        let startPage = Math.max(1, currentPage - 1);
+        let endPage = Math.min(startPage + 2, totalPages);
+
+        if (endPage - startPage < 2) {
+            startPage = Math.max(1, endPage - 2);
+        }
+
+        // 从小到大添加页码按钮
+        for (let i = startPage; i <= endPage; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+            btn.textContent = i;
+            btn.onclick = () => showPage(i);
+            // 在下一页按钮前面插入新的页码按钮
+            const nextBtn = paginationDiv.querySelector('.page-btn[onclick*="next"]');
+            nextBtn.insertAdjacentElement('beforebegin', btn);
+        }
+
+        // 更新上一页/下一页按钮状态
+        const prevButton = paginationDiv.querySelector('.page-btn[onclick*="prev"]');
+        const nextButton = paginationDiv.querySelector('.page-btn[onclick*="next"]');
+
+        if (prevButton) {
+            prevButton.disabled = currentPage === 1;
+            prevButton.style.opacity = currentPage === 1 ? '0.5' : '1';
+            prevButton.style.cursor = currentPage === 1 ? 'not-allowed' : 'pointer';
+        }
+
+        if (nextButton) {
+            nextButton.disabled = currentPage === totalPages;
+            nextButton.style.opacity = currentPage === totalPages ? '0.5' : '1';
+            nextButton.style.cursor = currentPage === totalPages ? 'not-allowed' : 'pointer';
+        }
+    }
+
+    // 显示指定页
+    function showPage(pageNum) {
+        document.getElementById('pageInput').value = pageNum;
+        loadParamList();
+    }
+
+    // 更改每页记录数
+    function changePageSize() {
+        document.getElementById('pageInput').value = 1; // 重置为第一页
+        loadParamList();
+    }
+
+    // 跳转到指定页
+    function goToSpecificPage() {
+        const pageNum = parseInt(document.getElementById('pageInput').value);
+        const totalPages = parseInt(document.getElementById('totalPages').textContent);
+
+        if (pageNum >= 1 && pageNum <= totalPages) {
+            loadParamList();
+        } else {
+            alert('请输入有效的页码！');
+            document.getElementById('pageInput').value = 1;
+        }
+    }
+
+    document.addEventListener('pageRefreshed', function(event) {
+        // 获取传递的页面信息
+        const pageInfo = event.detail;
+        goToSpecificPage()
+    });
+
+    // 上一页/下一页
+    function goToPage(direction) {
+        const currentPage = parseInt(document.getElementById('pageInput').value);
+        const totalPages = parseInt(document.getElementById('totalPages').textContent);
+
+        if (direction === 'prev' && currentPage > 1) {
+            document.getElementById('pageInput').value = currentPage - 1;
+            loadParamList();
+        } else if (direction === 'next' && currentPage < totalPages) {
+            document.getElementById('pageInput').value = currentPage + 1;
+            loadParamList();
+        }
+    }
+
+    // 新增参数详情
+    function addParamDetail() {
+        dialog.layer.open({
+            type: 2,
+            title: false,
+            area: ['100%', '100%'],
+            content: '/system/param/add'
+        });
+    }
+</script>
+</body>
+</html> 

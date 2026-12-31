@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MainWindow</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/system/admin/css/admin.css">
+</head>
+<body>
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 顶部菜单栏 -->
+        <div class="top-menu">
+            <div class="menu-left" id="top-menu">
+                <!-- 顶部菜单将通过AJAX请求动态生成 -->
+            </div>
+            <div class="close-all-tabs">关闭全部页面</div>
+        </div>
+
+        <!-- <div class="toolbar">
+            <button title="新条目">⊕</button>
+            <button title="保存">💾</button>
+            <button title="删除">🗑️</button>
+            <button title="显示详情">📋</button>
+            <button title="上一个">◀</button>
+            <button title="下一个">▶</button>
+            <button title="打印">🖨️</button>
+        </div> -->
+
+        <!-- 内容区 -->
+        <div class="content-area">
+            <!-- 左侧菜单 -->
+            <div class="left-menu" id="left-menu">
+                <!-- 菜单将通过AJAX请求动态生成 -->
+            </div>
+
+            <!-- 右侧内容 -->
+            <div class="right-content">
+                <div class="tab-bar">
+                    <div class="tab active">
+                        首页
+                        <div class="tab-close">×</div>
+                    </div>
+                </div>
+                <div class="tab-content">
+                    <!-- 内容将在这里显示 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部状态栏 -->
+<!--        <div class="status-bar">-->
+<!--            技术支持：<a href="#">华盛网络</a>-->
+<!--        </div>-->
+    </div>
+    
+    <script>
+        /**
+         * 管理后台系统类
+         * 负责管理菜单、标签页和内容区域
+         */
+        class AdminSystem {
+            /**
+             * 1. 构造函数
+             */
+            constructor() {
+                // 初始化标签页数组
+                this.tabs = [{
+                    id: 'home',
+                    title: '首页',
+                    active: true,
+                    path: '/system/home'
+                }];
+                
+                // 获取DOM元素
+                this.tabBar = document.querySelector('.tab-bar');
+                this.tabContent = document.querySelector('.tab-content');
+                this.leftMenu = document.getElementById('left-menu');
+                this.topMenu = document.getElementById('top-menu');
+                
+                // 初始化系统
+                this.init();
+            }
+            
+            /**
+             * 2. 初始化方法
+             */
+            init() {
+                this.bindEvents();
+                this.loadMenu();
+                this.updateTabs();
+                this.updateContent('首页', '/system/home');
+            }
+            
+            /**
+             * 3. 绑定事件处理
+             */
+            bindEvents() {
+                // 为关闭全部页面按钮添加点击事件
+                const closeAllBtn = document.querySelector('.close-all-tabs');
+                if (closeAllBtn) {
+                    closeAllBtn.addEventListener('click', () => this.closeAllTabs());
+                }
+            }
+            
+            /**
+             * 4. 关闭所有标签页
+             */
+            closeAllTabs() {
+                // 只保留首页标签，关闭其他所有标签
+                this.tabs = this.tabs.filter(tab => tab.id === 'home');
+                
+                // 确保首页标签处于激活状态
+                if (this.tabs.length > 0) {
+                    this.tabs[0].active = true;
+                } else {
+                    // 如果连首页都不存在，则创建首页标签
+                    this.tabs.push({
+                        id: 'home',
+                        title: '首页',
+                        path: '/system/home',
+                        active: true
+                    });
+                }
+                
+                // 更新标签栏和内容区
+                this.updateTabs();
+                this.updateContent('首页', '/system/home');
+            }
+            
+            /**
+             * 5. 更新标签栏
+             */
+            updateTabs() {
+                // 清空标签栏
+                this.tabBar.innerHTML = '';
+                
+                // 添加标签
+                this.tabs.forEach(tab => {
+                    const tabElement = this.createTabElement(tab);
+                    this.tabBar.appendChild(tabElement);
+                });
+            }
+            
+            /**
+             * 6. 创建标签页元素
+             * @param {Object} tab 标签页对象
+             * @returns {HTMLElement} 标签页DOM元素
+             */
+            createTabElement(tab) {
+                const tabElement = document.createElement('div');
+                tabElement.className = 'tab' + (tab.active ? ' active' : '');
+                tabElement.innerHTML = `
+                    ${tab.title}
+                    <div class="tab-close">×</div>
+                `;
+                
+                // 点击标签切换页面
+                tabElement.addEventListener('click', () => {
+                    this.activateTab(tab.id);
+                });
+                
+                // 点击关闭按钮关闭标签
+                const closeBtn = tabElement.querySelector('.tab-close');
+                closeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.closeTab(tab.id);
+                });
+                
+                return tabElement;
+            }
+            
+            /**
+             * 7. 激活指定标签
+             * @param {string} tabId 标签ID
+             */
+            activateTab(tabId) {
+                // 检查该标签页是否已经是当前激活的标签页
+                const isAlreadyActive = this.tabs.find(t => t.id === tabId && t.active);
+                
+                // 如果不是当前激活的标签页，则执行切换操作
+                if (!isAlreadyActive) {
+                    this.tabs.forEach(t => t.active = (t.id === tabId));
+                    this.updateTabs();
+                    
+                    const activeTab = this.tabs.find(t => t.active);
+                    this.updateContent(activeTab.title, activeTab.path);
+                }
+            }
+            
+            /**
+             * 8. 关闭指定标签
+             * @param {string} tabId 标签ID
+             */
+            closeTab(tabId) {
+                // 不允许关闭全部标签，至少保留一个
+                if (this.tabs.length <= 1) return;
+                
+                // 获取要关闭的标签
+                const index = this.tabs.findIndex(t => t.id === tabId);
+                const closingTab = this.tabs[index];
+                
+                // 移除标签
+                this.tabs.splice(index, 1);
+                
+                // 如果关闭的是当前激活的标签，则激活上一个标签
+                if (closingTab.active) {
+                    this.tabs[this.tabs.length - 1].active = true;
+                }
+                
+                this.updateTabs();
+                
+                // 更新内容区
+                const activeTab = this.tabs.find(t => t.active);
+                this.updateContent(activeTab.title, activeTab.path);
+            }
+            
+            /**
+             * 9. 更新内容区
+             * @param {string} title 页面标题
+             * @param {string} path 页面路径
+             */
+            updateContent(title, path) {
+                // 如果提供了路径，则加载该路径的内容
+                if (path) {
+                    this.loadContentWithPath(path);
+                } else {
+                    // 如果没有提供路径，显示默认内容
+                    this.showDefaultContent(title);
+                }
+            }
+            
+            /**
+             * 10. 通过路径加载内容
+             * @param {string} path 页面路径
+             */
+            loadContentWithPath(path) {
+                //window.pageManager.openPage(iframe,path,path);
+                //先清空内容区并添加加载提示
+                const loadingDiv = document.createElement('div');
+                loadingDiv.style.textAlign = 'center';
+                loadingDiv.style.padding = '20px';
+                loadingDiv.textContent = '加载中...';
+                this.tabContent.innerHTML = '';
+                this.tabContent.appendChild(loadingDiv);
+                // 创建iframe元素
+                const iframe = document.createElement('iframe');
+                iframe.style.width = '100%';
+                iframe.style.height = '100%';
+                iframe.style.border = 'none';
+                iframe.style.overflow = 'auto';
+                iframe.style.display = 'none'; // 先隐藏iframe
+
+                // 将iframe添加到DOM中，但先隐藏它
+                this.tabContent.appendChild(iframe);
+
+                // 设置iframe加载事件
+                iframe.onload = () => {
+                    // 加载完成后移除加载提示并显示iframe
+                    if (loadingDiv.parentNode) {
+                        loadingDiv.remove();
+                    }
+                    iframe.style.display = 'block';
+                };
+
+                // 设置iframe加载错误处理
+                iframe.onerror = () => {
+                    this.showErrorContent(path);
+                };
+
+                // 设置iframe的src属性，开始加载页面
+                iframe.src = path;
+            }
+            
+            /**
+             * 11. 显示默认内容
+             * @param {string} title 页面标题
+             */
+            showDefaultContent(title) {
+                this.tabContent.innerHTML = `
+                    <h2>${title}</h2>
+                    <p>这是 ${title} 页面的内容区域。</p>
+                    <p>在实际应用中，这里会显示对应页面的具体内容。</p>
+                `;
+            }
+            
+            /**
+             * 12. 显示错误内容
+             * @param {string} path 请求路径
+             */
+            showErrorContent(path) {
+                this.tabContent.innerHTML = `
+                    <div style="color: red; padding: 20px;">
+                        <h3>加载失败</h3>
+                        <p>无法加载页面</p>
+                        <p>请求路径: ${path}</p>
+                    </div>
+                `;
+            }
+            
+            /**
+             * 13. 添加新标签页
+             * @param {string} pageId 页面ID
+             * @param {string} pageTitle 页面标题
+             * @param {string} pagePath 页面路径
+             */
+            addTab(pageId, pageTitle, pagePath) {
+                // 检查标签页是否已存在
+                const existingTabIndex = this.tabs.findIndex(tab => tab.id === pageId);
+                
+                // 如果标签页已存在且已激活，直接返回不执行后续操作
+                if (existingTabIndex !== -1 && this.tabs[existingTabIndex].active) {
+                    return;
+                }
+                
+                if (existingTabIndex === -1) {
+                    // 创建新标签页
+                    this.tabs.forEach(tab => tab.active = false);
+                    this.tabs.push({
+                        id: pageId,
+                        title: pageTitle,
+                        path: pagePath,
+                        active: true
+                    });
+                } else {
+                    // 激活已存在的标签页
+                    this.tabs.forEach(tab => tab.active = (tab.id === pageId));
+                }
+                
+                // 更新标签栏
+                this.updateTabs();
+                
+                // 更新内容区
+                this.updateContent(pageTitle, pagePath);
+            }
+            
+            /**
+             * 14. 加载菜单数据
+             */
+            async loadMenu() {
+                try {
+                    const response = await fetch('/api/system/sysmenu/tree');
+                    if (!response.ok) {
+                        throw new Error('菜单加载失败');
+                    }
+                    const data = await response.json();
+                    if (data.code === 0 && data.data) {
+                        this.renderMenu(data.data);
+                        this.renderTopMenu(data.data);
+                    } else {
+                        console.error('菜单数据格式错误:', data);
+                    }
+                } catch (error) {
+                    console.error('请求菜单数据出错:', error);
+                }
+            }
+            
+            /**
+             * 15. 渲染左侧菜单
+             * @param {Array} menuData 菜单数据
+             */
+            renderMenu(menuData) {
+                this.leftMenu.innerHTML = '';
+                
+                // 遍历菜单数据并创建菜单
+                menuData.forEach(menuGroup => {
+                    // 创建菜单组
+                    const groupElement = this.createMenuGroupElement(menuGroup);
+                    
+                    // 将菜单组添加到左侧菜单
+                    this.leftMenu.appendChild(groupElement);
+                });
+            }
+            
+            /**
+             * 16. 创建菜单组元素
+             * @param {Object} menuGroup 菜单组数据
+             * @returns {HTMLElement} 菜单组DOM元素
+             */
+            createMenuGroupElement(menuGroup) {
+                // 创建菜单组
+                const groupElement = document.createElement('div');
+                groupElement.className = 'menu-group';
+                
+                // 创建菜单头
+                const headerElement = this.createMenuHeaderElement(menuGroup);
+                
+                // 创建子菜单容器
+                const submenuElement = this.createSubmenuElement(menuGroup, headerElement);
+                
+                // 将菜单头和子菜单添加到菜单组
+                groupElement.appendChild(headerElement);
+                groupElement.appendChild(submenuElement);
+                
+                return groupElement;
+            }
+            
+            /**
+             * 17. 创建菜单头元素
+             * @param {Object} menuGroup 菜单组数据
+             * @returns {HTMLElement} 菜单头DOM元素
+             */
+            createMenuHeaderElement(menuGroup) {
+                const headerElement = document.createElement('div');
+                headerElement.className = 'menu-header';
+                headerElement.setAttribute('data-id', menuGroup.id || '');
+                
+                // 添加图标和文字
+                headerElement.innerHTML = `
+                    <div>
+                        <span class="menu-icon">${menuGroup.icon || '📁'}</span>
+                        ${menuGroup.name}
+                    </div>
+                    <div class="arrow"></div>
+                `;
+                
+                return headerElement;
+            }
+            
+            /**
+             * 18. 创建子菜单元素
+             * @param {Object} menuGroup 菜单组数据
+             * @param {HTMLElement} headerElement 菜单头元素
+             * @returns {HTMLElement} 子菜单DOM元素
+             */
+            createSubmenuElement(menuGroup, headerElement) {
+                const submenuElement = document.createElement('div');
+                submenuElement.className = 'submenu';
+                
+                // 添加子菜单项
+                if (menuGroup.children && menuGroup.children.length > 0) {
+                    menuGroup.children.forEach(subItem => {
+                        if (subItem.type !== 3) { // 不显示按钮类型
+                            const submenuItemElement = this.createSubmenuItemElement(subItem);
+                            submenuElement.appendChild(submenuItemElement);
+                        }
+                    });
+                }
+                
+                // 为菜单头添加点击事件
+                if (headerElement) {
+                    headerElement.addEventListener('click', () => {
+                        // 切换当前菜单头的活动状态
+                        headerElement.classList.toggle('active');
+                        
+                        // 切换箭头方向
+                        const arrow = headerElement.querySelector('.arrow');
+                        if (arrow) {
+                            arrow.classList.toggle('down');
+                        }
+                        
+                        // 切换子菜单的展开状态
+                        submenuElement.classList.toggle('expanded');
+                    });
+                }
+                
+                return submenuElement;
+            }
+            
+            /**
+             * 19. 创建子菜单项元素
+             * @param {Object} subItem 子菜单项数据
+             * @returns {HTMLElement} 子菜单项DOM元素
+             */
+            createSubmenuItemElement(subItem) {
+                const submenuItemElement = document.createElement('div');
+                submenuItemElement.className = 'submenu-item';
+                submenuItemElement.textContent = subItem.name;
+                submenuItemElement.setAttribute('data-path', subItem.path || '');
+                submenuItemElement.setAttribute('data-id', subItem.id || '');
+                
+                // 为子菜单项添加点击事件
+                submenuItemElement.addEventListener('click', (e) => {
+                    // 阻止事件冒泡
+                    e.stopPropagation();
+                    
+                    this.handleSubmenuItemClick(submenuItemElement);
+                });
+                
+                return submenuItemElement;
+            }
+            
+            /**
+             * 20. 处理子菜单项点击事件
+             * @param {HTMLElement} submenuItemElement 子菜单项元素
+             */
+            handleSubmenuItemClick(submenuItemElement) {
+                // 移除所有子菜单项的活动状态
+                document.querySelectorAll('.submenu-item').forEach(item => 
+                    item.classList.remove('active'));
+                
+                // 添加当前子菜单项的活动状态
+                submenuItemElement.classList.add('active');
+                
+                // 获取页面路径
+                const pagePath = submenuItemElement.getAttribute('data-path');
+                
+                // 打开新标签页
+                const pageTitle = submenuItemElement.textContent.trim();
+                const pageId = 'page_' + submenuItemElement.getAttribute('data-id');
+                
+                this.addTab(pageId, pageTitle, pagePath);
+            }
+            
+            /**
+             * 21. 渲染顶部菜单
+             * @param {Array} menuData 菜单数据
+             */
+            renderTopMenu(menuData) {
+                this.topMenu.innerHTML = '';
+                
+                // 筛选出顶级菜单项（可以根据实际情况调整筛选条件）
+                const topLevelItems = menuData.filter(item => item.type === 1);
+                
+                topLevelItems.forEach(item => {
+                    // 创建菜单项容器
+                    const menuItemContainer = this.createTopMenuItemContainer(item);
+                    this.topMenu.appendChild(menuItemContainer);
+                });
+            }
+            
+            /**
+             * 22. 创建顶部菜单项容器
+             * @param {Object} item 菜单项数据
+             * @returns {HTMLElement} 菜单项容器DOM元素
+             */
+            createTopMenuItemContainer(item) {
+                // 创建菜单项容器，用于包含菜单项和子菜单
+                const menuItemContainer = document.createElement('div');
+                menuItemContainer.className = 'menu-item-container';
+                
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                menuItem.textContent = item.name;
+                menuItem.setAttribute('data-id', item.id || '');
+                
+                // 将菜单项添加到容器中
+                menuItemContainer.appendChild(menuItem);
+                
+                // 检查是否有子菜单
+                if (item.children && item.children.length > 0) {
+                    // 创建子菜单容器
+                    const submenu = this.createTopSubmenu(item);
+                    
+                    // 将子菜单添加到容器中
+                    menuItemContainer.appendChild(submenu);
+                }
+                
+                // 为顶部菜单项添加点击事件
+                menuItem.addEventListener('click', () => {
+                    // 如果有子菜单，可以展开相应的左侧菜单
+                    if (item.children && item.children.length > 0) {
+                        // 找到左侧菜单对应的菜单组并展开
+                        this.expandLeftMenuGroup(item.id);
+                    }
+                });
+                
+                return menuItemContainer;
+            }
+            
+            /**
+             * 23. 创建顶部子菜单
+             * @param {Object} item 菜单项数据
+             * @returns {HTMLElement} 子菜单DOM元素
+             */
+            createTopSubmenu(item) {
+                // 创建子菜单容器
+                const submenu = document.createElement('div');
+                submenu.className = 'top-submenu';
+                
+                // 添加子菜单项
+                item.children.forEach(subItem => {
+                    if (subItem.type !== 3) { // 不显示按钮类型
+                        const submenuItem = this.createTopSubmenuItem(subItem, item.id);
+                        submenu.appendChild(submenuItem);
+                    }
+                });
+                
+                return submenu;
+            }
+            
+            /**
+             * 24. 创建顶部子菜单项
+             * @param {Object} subItem 子菜单项数据
+             * @param {string} parentId 父菜单ID
+             * @returns {HTMLElement} 子菜单项DOM元素
+             */
+            createTopSubmenuItem(subItem, parentId) {
+                const submenuItem = document.createElement('div');
+                submenuItem.className = 'top-submenu-item';
+                submenuItem.textContent = subItem.name;
+                submenuItem.setAttribute('data-id', subItem.id || '');
+                submenuItem.setAttribute('data-path', subItem.path || '');
+                
+                // 为子菜单项添加点击事件
+                submenuItem.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    
+                    // 展开左侧对应的菜单
+                    this.expandLeftMenuItem(parentId, subItem.id);
+                    
+                    // 如果有路径，可以直接打开页面
+                    if (subItem.path) {
+                        const pageTitle = subItem.name;
+                        const pageId = 'page_' + subItem.id;
+                        const pagePath = subItem.path;
+                        
+                        this.addTab(pageId, pageTitle, pagePath);
+                    }
+                });
+                
+                return submenuItem;
+            }
+            
+            /**
+             * 25. 展开左侧特定的菜单组
+             * @param {string} menuId 菜单ID
+             */
+            expandLeftMenuGroup(menuId) {
+                const menuGroups = document.querySelectorAll('#left-menu .menu-group');
+                menuGroups.forEach(group => {
+                    const header = group.querySelector('.menu-header');
+                    const dataId = header.getAttribute('data-id');
+                    
+                    if (dataId === menuId) {
+                        // 展开该菜单组
+                        header.classList.add('active');
+                        const arrow = header.querySelector('.arrow');
+                        if (arrow) arrow.classList.add('down');
+                        
+                        const submenu = group.querySelector('.submenu');
+                        if (submenu) submenu.classList.add('expanded');
+                    } else {
+                        // 收起其他菜单组
+                        header.classList.remove('active');
+                        const arrow = header.querySelector('.arrow');
+                        if (arrow) arrow.classList.remove('down');
+                        
+                        const submenu = group.querySelector('.submenu');
+                        if (submenu) submenu.classList.remove('expanded');
+                    }
+                });
+            }
+            
+            /**
+             * 26. 展开左侧特定的菜单项
+             * @param {string} groupId 菜单组ID
+             * @param {string} itemId 菜单项ID
+             */
+            expandLeftMenuItem(groupId, itemId) {
+                // 先展开菜单组
+                this.expandLeftMenuGroup(groupId);
+                
+                // 然后激活特定的菜单项
+                const menuItems = document.querySelectorAll('#left-menu .submenu-item');
+                menuItems.forEach(item => {
+                    const dataId = item.getAttribute('data-id');
+                    if (dataId === itemId) {
+                        // 模拟点击该菜单项
+                        item.click();
+                    }
+                });
+            }
+        }
+
+        // 等待DOM加载完成后初始化系统
+        document.addEventListener('DOMContentLoaded', function() {
+            //10. 通过路径加载内容
+            new AdminSystem();
+        });
+    </script>
+</body>
+</html> 

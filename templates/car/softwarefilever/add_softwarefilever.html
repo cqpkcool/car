@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加软件版本</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        .file-upload {
+            position: relative;
+            width: 100%;
+        }
+        /* 下拉列表样式 */
+        .software-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+            font-size: 14px;
+            color: #333;
+        }
+        .software-select:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        .file-upload-btn {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 2px dashed #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .file-upload-btn:hover {
+            border-color: #666;
+        }
+        .file-upload-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        .file-upload-instructions {
+            color: #666;
+        }
+        .file-input {
+            display: none;
+        }
+        .file-name {
+            margin-left: 10px;
+            color: #333;
+            flex-grow: 1;
+        }
+        .file-clear-btn {
+            display: none;
+            margin-left: 10px;
+            color: #ff4444;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 0 5px;
+        }
+        .file-clear-btn:hover {
+            color: #cc0000;
+        }
+        .has-file .file-upload-instructions {
+            display: none;
+        }
+        .has-file .file-clear-btn {
+            display: inline-block;
+        }
+        /* 进度条样式 */
+        .progress-container {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            margin-top: 5px;
+            text-align: center;
+            color: #666;
+        }
+        .upload-status {
+            margin-top: 5px;
+            text-align: center;
+            color: #666;
+        }
+        /* 保存按钮加载动画样式 */
+        .btn-primary {
+            position: relative;
+            min-width: 80px;
+        }
+        .btn-primary.loading {
+            color: transparent;
+        }
+        .btn-primary.loading::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #fff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: button-loading-spinner 1s linear infinite;
+        }
+        @keyframes button-loading-spinner {
+            from {
+                transform: rotate(0turn);
+            }
+            to {
+                transform: rotate(1turn);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="header-title">
+                    添加软件版本
+                </div>
+                <div class="header-actions">
+                    <button class="btn-back" onclick="onBackClick()">&times;</button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div id="paramForm">
+                    <div class="info-section">
+                        <div class="section-title">基本信息</div>
+                        <table class="form-table">
+                            <tr>
+                                <th>名称</th>
+                                <td style="width: 300px;">
+                                    <select id="name" class="software-select">
+                                        <option value="">请选择软件名称</option>
+                                        <option value="EOL检测软件">EOL检测软件</option>
+                                        <option value="EOL管理软件">EOL管理软件</option>
+                                        <option value="服务器同步软件">服务器同步软件</option>
+                                        <option value="设备同步软件">设备同步软件</option>
+                                        <option value="IQA/电机码软件">IQA/电机码软件</option>
+                                    </select>
+                                </td>
+                                <th style="display: none;">版本</th>
+                                <td style="display: none;">
+                                    <input id="softwarever" type="text" placeholder="请输入该exe的版本">
+                                    <button type="button" id="getVersionBtn" class="btn btn-secondary" style="margin-left: 5px; display: none;">获取版本</button>
+                                </td>
+                            </tr>
+                            <tr style="display: none;">
+                                <th>文件</th>
+                                <td>
+                                    <input id="softwareFile" type="text" placeholder="请输入文件" readonly>
+                                </td>
+                                <th>英文名</th>
+                                <td>
+                                    <input id="softwareName" type="text" placeholder="请输入名称" readonly>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>软件文件名称</th>
+                                <td >
+                                    <div id="fileUploadContainer" class="file-upload">
+                                        <label class="file-upload-btn">
+                                            <span class="file-upload-icon">&#x2B06;</span>
+                                            <span class="file-upload-instructions">点击或拖拽文件到此处</span>
+                                            <span class="file-name" id="fileName"></span>
+                                            <input type="file" id="fileUpload" class="file-input" accept=".exe">
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>说明</th>
+                                <td  >
+                                    <textarea id="instructions" placeholder="请输入说明" class="custom-remark"></textarea>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary" id="saveButton" onclick="saveParam(event)">保存</button>
+                    </div>
+                </div>
+                <div id="progressContainer" class="progress-container">
+                    <div class="progress-bar">
+                        <div id="progressBarFill" class="progress-bar-fill"></div>
+                    </div>
+                    <div id="progressText" class="progress-text">0%</div>
+                    <div id="uploadStatus" class="upload-status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 文件上传相关代码
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileUpload = document.getElementById('fileUpload');
+            const fileName = document.getElementById('fileName');
+            const fileUploadContainer = document.getElementById('fileUploadContainer');
+            const softwareFileName = document.getElementById('softwareFileName');
+            const softwareName = document.getElementById('softwareName');
+            const softwarever = document.getElementById('softwarever');
+            const getVersionBtn = document.getElementById('getVersionBtn');
+
+            const nameSelect = document.getElementById('name');
+            // 软件名称映射关系
+            const softwareNameMap = {
+                'EOL检测软件': 'P201_MCA1EOLCheck',
+                'EOL管理软件': 'P201_MCA1EOLManage',
+                '服务器同步软件': 'MES_and_Server',
+                '设备同步软件': 'DEV_and_Server',
+                'IQA/电机码软件': 'EntryDMCU'
+            };
+
+            // 初始化软件名称下拉列表
+            nameSelect.addEventListener('change', function() {
+                const selectedValue = this.value;
+                if (selectedValue) {
+                    this.style.borderColor = '#4CAF50';
+                    // 根据选择的值设置对应的英文名称
+                    softwareName.value = softwareNameMap[selectedValue] || '';
+                } else {
+                    this.style.borderColor = '#ddd';
+                    softwareName.value = '';
+                }
+            });
+
+            // 初始化软件名称下拉列表
+            softwareName.addEventListener('change', function() {
+                if (this.value) {
+                    this.style.borderColor = '#4CAF50';
+                } else {
+                    this.style.borderColor = '#ddd';
+                }
+            });
+
+            // 处理文件选择
+            fileUpload.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    fileName.textContent = file.name;
+                    fileUploadContainer.classList.add('has-file');
+                    softwareFileName.value = file.name;
+                    
+                    // 显示获取版本按钮
+                    if (file.name.toLowerCase().endsWith('.exe')) {
+                        getVersionBtn.style.display = 'inline-block';
+                    } else {
+                        getVersionBtn.style.display = 'none';
+                    }
+                }
+            });
+            
+            // 获取版本按钮点击事件
+            getVersionBtn.addEventListener('click', async function() {
+                const file = fileUpload.files[0];
+                if (!file) {
+                    dialog.error('请先选择软件文件');
+                    return;
+                }
+                
+                // 显示上传进度
+                const progressContainer = document.getElementById('progressContainer');
+                const progressBarFill = document.getElementById('progressBarFill');
+                const progressText = document.getElementById('progressText');
+                const uploadStatus = document.getElementById('uploadStatus');
+                
+                progressContainer.style.display = 'block';
+                uploadStatus.textContent = '正在上传文件以获取版本信息...';
+                
+                // 创建FormData对象
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                try {
+                    // 上传文件并获取版本信息
+                    const response = await fetch('/api/car/softwarefilever/getVersion', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.code === 0 && data.data) {
+                        // 设置版本信息
+                        softwarever.value = data.data.version;
+                        uploadStatus.textContent = '获取版本成功';
+                        progressBarFill.style.width = '100%';
+                        progressText.textContent = '100%';
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        uploadStatus.textContent = '获取版本失败：' + (data.message || '未知错误');
+                        dialog.error(data.message || '获取版本失败');
+                    }
+                } catch (error) {
+                    console.error('获取版本失败:', error);
+                    uploadStatus.textContent = '获取版本失败：网络错误';
+                    dialog.error('获取版本失败，请检查网络连接');
+                }
+            });
+            
+            // 处理拖拽
+            fileUploadContainer.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                fileUploadContainer.classList.add('dragover');
+            });
+
+            fileUploadContainer.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                fileUploadContainer.classList.remove('dragover');
+            });
+
+            fileUploadContainer.addEventListener('drop', function(e) {
+                e.preventDefault();
+                fileUploadContainer.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file) {
+                    fileUpload.files = e.dataTransfer.files;
+                    fileName.textContent = file.name;
+                    fileUploadContainer.classList.add('has-file');
+                    softwareFileName.value = file.name;
+                    
+                    // 显示获取版本按钮
+                    if (file.name.toLowerCase().endsWith('.exe')) {
+                        getVersionBtn.style.display = 'inline-block';
+                    } else {
+                        getVersionBtn.style.display = 'none';
+                    }
+                }
+            });
+        });
+
+        // 保存参数
+        async function saveParam(event) {
+            event.preventDefault();
+
+            const saveButton = document.getElementById('saveButton');
+            saveButton.classList.add('loading');
+            saveButton.disabled = true;
+
+            const paramData = {};
+            const fields = ['softwareName', 'name', 'softwarever', 'instructions'];
+            fields.forEach(field => {
+                const etui = document.getElementById(field);
+                if (etui) {
+                    const value = etui.value;
+                    if (value) {
+                        paramData[field] = value.trim();
+                    }
+                }
+            });
+
+            // 表单验证
+            if (!paramData.softwareName) {
+                saveButton.classList.remove('loading');
+                saveButton.disabled = false;
+                return dialog.error('请选择软件名称');
+            }
+            if (!paramData.name) {
+                saveButton.classList.remove('loading');
+                saveButton.disabled = false;
+                return dialog.error('请输入名称');
+            }
+
+            const fileName = document.getElementById('fileName').textContent;
+            if (fileName) {
+                paramData.softwareFileName = fileName;
+            }
+            paramData.datetime = new Date().toISOString().split('T')[0];
+
+            const fileInput = document.getElementById('fileUpload');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBarFill = document.getElementById('progressBarFill');
+            const progressText = document.getElementById('progressText');
+            const uploadStatus = document.getElementById('uploadStatus');
+
+
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                try {
+                    if (!paramData.softwareFileName) {
+                        saveButton.classList.remove('loading');
+                        saveButton.disabled = false;
+                        return dialog.error('请选择软件文件');
+                    }
+                    progressContainer.style.display = 'block';
+                    // 创建FormData对象
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    
+                    // 添加其他参数
+                    for (const key in paramData) {
+                        formData.append(key, paramData[key]);
+                    }
+                    
+                    uploadStatus.textContent = '正在上传文件...';
+                    
+                    // 使用FormData上传文件
+                    const response = await fetch('/api/car/softwarefilever/addWithFile', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (data.code === 0) {
+                        uploadStatus.textContent = '上传成功！';
+                        progressBarFill.style.width = '100%';
+                        progressText.textContent = '100%';
+                        setTimeout(() => {
+                            window.parent.softwarefilever.doSearch();
+                            onBackClick();
+                        }, 1000);
+                    } else if(data.code===401){
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.parent.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }else {
+                        uploadStatus.textContent = '上传失败：' + (data.message || '未知错误');
+                        saveButton.classList.remove('loading');
+                        saveButton.disabled = false;
+                        dialog.error(data.message || '添加软件版本失败');
+                    }
+                } catch (error) {
+                    console.error('添加软件版本失败:', error);
+                    uploadStatus.textContent = '上传失败：网络错误';
+                    saveButton.classList.remove('loading');
+                    saveButton.disabled = false;
+                    dialog.error('添加软件版本失败，请检查网络连接');
+                }
+            } else {
+                saveButton.classList.remove('loading');
+                saveButton.disabled = false;
+                dialog.error('请选择软件文件');
+            }
+
+            return false;
+        }
+
+        function onBackClick() {
+            if (window.parent && window.parent.dialog.layer) {
+                window.parent.dialog.layer.closeAll();
+            } else {
+                window.close();
+            }
+        }
+    </script>
+</body>
+
+</html>

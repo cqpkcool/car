@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加车架号</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 自定义下拉框样式 */
+        .custom-select-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select-input {
+            width: 100%;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .custom-select-dropdown {
+            position: fixed;
+            max-height: 250px;
+            overflow-y: auto;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-item {
+            padding: 8px 10px;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <div class="panel-header">
+            <div class="header-title">
+                添加车架号
+            </div>
+            <div class="header-actions">
+                <button class="btn-back" onclick="onBackClick()">&times;</button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div id="paramForm">
+                <div class="info-section">
+                    <div class="section-title">基本信息</div>
+                    <table class="form-table">
+                        <tr>
+                            <th class="required">车架号</th>
+                            <td>
+                                <input id="djVin" type="text" maxLength="45" placeholder="请输入车架号">
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <th class="required">车型信息</th>
+                            <td>
+                                <div class="custom-select-container">
+                                    <input id="djCxxlInput" class="custom-select-input" type="text" maxLength="45"
+                                           placeholder="请输入或选择车型信息">
+                                    <div class="custom-select-dropdown" id="djCxxlDropdown">
+                                        <!-- 选项将通过JS动态填充 -->
+                                    </div>
+                                    <input type="hidden" id="djCxxl">
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">车型型号</th>
+                            <td>
+                                <div class="custom-select-container">
+                                    <input id="djClxhInput" class="custom-select-input" type="text" maxLength="45"
+                                           placeholder="请输入或选择车型型号">
+                                    <div class="custom-select-dropdown" id="djClxhDropdown">
+                                        <!-- 选项将通过JS动态填充 -->
+                                    </div>
+                                    <input type="hidden" id="djClxh">
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">车型状态</th>
+                            <td>
+                                <div class="custom-select-container">
+                                    <input id="djCxztInput" class="custom-select-input" type="text" maxLength="45"
+                                           placeholder="请输入或选择车型状态">
+                                    <div class="custom-select-dropdown" id="djCxztDropdown">
+                                        <!-- 选项将通过JS动态填充 -->
+                                    </div>
+                                    <input type="hidden" id="djCxzt">
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">时间</th>
+                            <td>
+                                <input id="djDatetime" type="datetime-local">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>定制编码</th>
+                            <td>
+                                <div class="custom-select-container">
+                                    <input id="attributeCodeInput" class="custom-select-input" type="text"
+                                           maxLength="45" placeholder="请输入或选择定制编码">
+                                    <div class="custom-select-dropdown" id="attributeCodeDropdown">
+                                        <!-- 选项将通过JS动态填充 -->
+                                    </div>
+                                    <input type="hidden" id="attributeCode">
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="border: none;">
+                                <div class="actions-right">
+                                    <button type="submit" class="btn btn-primary" onclick="saveParam(event)">保存
+                                    </button>
+                                    <button type="button" class="btn btn-cancel" onclick="onCancelClick()">取消</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const paramForm = {
+        djVin: document.getElementById('djVin'),
+        djCxxl: document.getElementById('djCxxl'),
+        djClxh: document.getElementById('djClxh'),
+        djCxzt: document.getElementById('djCxzt'),
+        djDatetime: document.getElementById('djDatetime'),
+        attributeCode: document.getElementById('attributeCode'),
+        // 新增的输入框引用
+        djCxxlInput: document.getElementById('djCxxlInput'),
+        djClxhInput: document.getElementById('djClxhInput'),
+        djCxztInput: document.getElementById('djCxztInput'),
+        attributeCodeInput: document.getElementById('attributeCodeInput')
+    };
+
+    // 保存参数
+    async function saveParam(event) {
+        event.preventDefault();
+
+        const paramData = {};
+
+        // 获取所有输入字段
+        const fields = [
+            'djVin', 'djCxxl', 'djClxh', 'djCxzt', 'djDatetime', 'attributeCode'
+        ];
+
+        // 只添加有值的字段
+        fields.forEach(field => {
+            const etui = document.getElementById(field);
+            if (etui) {
+                const value = etui.value;
+                if (value) {
+                    paramData[field] = value.trim();
+                }
+            }
+        });
+
+        // 表单验证
+        if (!paramData.djVin) return dialog.error('请输入车架号');
+        if (!paramData.djCxxl) return dialog.error('请输入车型信息');
+        if (!paramData.djClxh) return dialog.error('请输入车型型号');
+        if (!paramData.djCxzt) return dialog.error('请输入车型状态');
+        if (!paramData.djDatetime) return dialog.error('请输入时间');
+
+
+        try {
+            const response = await fetch('/api/car/carinfo/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify(paramData)
+            });
+
+            const data = await response.json();
+
+            if (data.code === 0) {
+                window.parent.carInfo.doSearch();
+                onBackClick();
+            } else if (data.code === 401) {
+                if (window.parent !== window) {
+                    // 通知父页面跳转到登录页
+                    window.parent.postMessage({
+                        type: 'AUTH_EXPIRED',
+                        message: '登录已过期，请重新登录'
+                    }, '*');
+                }
+            } else {
+                dialog.error(data.message || '添加车架号失败');
+            }
+        } catch (error) {
+            console.error('添加车架号失败:', error);
+            dialog.error('添加车架号失败，请检查网络连接');
+        }
+
+        return false;
+    }
+
+    function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+
+    // 填充表单数据
+    function fillParamForm(param) {
+        if (paramForm.djVin) {
+            paramForm.djVin.value = param.djVin || '';
+        }
+        if (paramForm.djCxxlInput) {
+            paramForm.djCxxlInput.value = param.djCxxl || '';
+            paramForm.djCxxl.value = param.djCxxl || '';
+        }
+        if (paramForm.djClxhInput) {
+            paramForm.djClxhInput.value = param.djClxh || '';
+            paramForm.djClxh.value = param.djClxh || '';
+        }
+        if (paramForm.djCxztInput) {
+            paramForm.djCxztInput.value = param.djCxzt || '';
+            paramForm.djCxzt.value = param.djCxzt || '';
+        }
+        if (paramForm.djDatetime) {
+            paramForm.djDatetime.value = param.djDatetime || '';
+        }
+        if (paramForm.attributeCodeInput) {
+            paramForm.attributeCodeInput.value = param.attributeCode || '';
+            paramForm.attributeCode.value = param.attributeCode || '';
+        }
+    }
+
+    // 页面加载时获取参数信息
+    document.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const djVin = urlParams.get('djVin');
+
+        if (!djVin) {
+            // 初始化下拉框
+            initDropdowns();
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/car/carinfo/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                    djVin: djVin
+                })
+            })
+            const data = await response.json();
+
+            if (data.code === 0 && data.data) {
+                fillParamForm(data.data);
+                // 初始化下拉框
+                initDropdowns();
+            } else {
+                dialog.error(data.message || '获取参数信息失败');
+            }
+        } catch (error) {
+            dialog.error('获取参数详情失败，请检查网络连接');
+        }
+    });
+
+    /**
+     * 初始化所有下拉框
+     */
+    function initDropdowns() {
+        // 加载车型信息下拉框
+        fetchDropdownData('/api/car/carinfo/vehicleTypes', 'djCxxlDropdown', 'djCxxlInput', 'djCxxl', (selectedValue) => {
+            // 当车型信息变化时，更新车型型号
+            document.getElementById('djClxh').value = '';
+            document.getElementById('djClxhInput').value = '';
+            if (selectedValue) {
+                fetchDropdownData('/api/car/carinfo/vehicleModels?vehicleType=' + encodeURIComponent(selectedValue),
+                    'djClxhDropdown', 'djClxhInput', 'djClxh');
+            }
+        });
+
+        // 绑定车型型号下拉框变化事件
+        document.getElementById('djClxhInput').addEventListener('change', function () {
+            const selectedValue = document.getElementById('djClxh').value;
+            // 当车型型号变化时，更新车型状态
+            document.getElementById('djCxzt').value = '';
+            document.getElementById('djCxztInput').value = '';
+            if (selectedValue) {
+                fetchDropdownData('/api/car/carinfo/vehicleStatus?vehicleModel=' + encodeURIComponent(selectedValue),
+                    'djCxztDropdown', 'djCxztInput', 'djCxzt');
+            }
+        });
+
+        // 加载定制编码下拉框
+        fetchDropdownData('/api/car/carinfo/attributeCodes', 'attributeCodeDropdown', 'attributeCodeInput', 'attributeCode');
+
+        // 绑定所有下拉框的输入框点击事件，用于显示下拉选项
+        bindDropdownEvents('djCxxlInput', 'djCxxlDropdown');
+        bindDropdownEvents('djClxhInput', 'djClxhDropdown');
+        bindDropdownEvents('djCxztInput', 'djCxztDropdown');
+        bindDropdownEvents('attributeCodeInput', 'attributeCodeDropdown');
+    }
+
+    /**
+     * 获取下拉框数据并填充到下拉框中
+     * @param {string} url API地址
+     * @param {string} dropdownId 下拉框容器ID
+     * @param {string} inputId 输入框ID
+     * @param {string} hiddenInputId 隐藏域ID
+     * @param {Function} callback 选择后的回调函数
+     */
+    function fetchDropdownData(url, dropdownId, inputId, hiddenInputId, callback) {
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 0 && Array.isArray(data.data)) {
+                    fillDropdown(data.data, dropdownId, inputId, hiddenInputId, callback);
+                } else {
+                    console.error('获取下拉数据失败:', data.message || '未知错误');
+                }
+            })
+            .catch(error => {
+                console.error('获取下拉数据失败:', error);
+            });
+    }
+
+    /**
+     * 填充下拉框选项
+     * @param {Array} options 选项数据
+     * @param {string} dropdownId 下拉框容器ID
+     * @param {string} inputId 输入框ID
+     * @param {string} hiddenInputId 隐藏域ID
+     * @param {Function} callback 选择后的回调函数
+     */
+    function fillDropdown(options, dropdownId, inputId, hiddenInputId, callback) {
+        const dropdown = document.getElementById(dropdownId);
+        dropdown.innerHTML = '';
+
+        if (options.length === 0) {
+            const emptyOption = document.createElement('div');
+            emptyOption.className = 'dropdown-item';
+            emptyOption.textContent = '暂无数据';
+            dropdown.appendChild(emptyOption);
+            return;
+        }
+
+        options.forEach(option => {
+            const item = document.createElement('div');
+            item.className = 'dropdown-item';
+            item.textContent = option;
+            item.addEventListener('click', () => {
+                // 设置输入框的值
+                const inputElement = document.getElementById(inputId);
+                inputElement.value = option;
+
+                // 设置隐藏字段的值
+                const hiddenElement = document.getElementById(hiddenInputId);
+                hiddenElement.value = option;
+
+                // 隐藏下拉框
+                dropdown.style.display = 'none';
+
+                // 触发输入框的change事件
+                const event = new Event('change', {bubbles: true});
+                inputElement.dispatchEvent(event);
+
+                // 执行回调函数
+                if (typeof callback === 'function') {
+                    callback(option);
+                }
+            });
+            dropdown.appendChild(item);
+        });
+    }
+
+    /**
+     * 绑定下拉框相关事件
+     * @param {string} inputId 输入框ID
+     * @param {string} dropdownId 下拉框ID
+     */
+    function bindDropdownEvents(inputId, dropdownId) {
+        const input = document.getElementById(inputId);
+        const dropdown = document.getElementById(dropdownId);
+        const hiddenId = inputId.replace('Input', '');
+        const hiddenInput = document.getElementById(hiddenId);
+
+        // 点击输入框时显示下拉框
+        input.addEventListener('click', function (e) {
+            e.stopPropagation();
+
+            // 先隐藏所有下拉框
+            document.querySelectorAll('.custom-select-dropdown').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            // 计算下拉框位置
+            updateDropdownPosition(input, dropdown);
+
+            // 显示当前下拉框
+            dropdown.style.display = 'block';
+        });
+
+        // 输入时过滤下拉选项
+        input.addEventListener('input', function () {
+            const value = this.value.toLowerCase();
+            const items = dropdown.querySelectorAll('.dropdown-item');
+
+            // 同步更新隐藏字段的值
+            if (hiddenInput) {
+                hiddenInput.value = this.value;
+            }
+
+            items.forEach(item => {
+                if (item.textContent.toLowerCase().includes(value)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // 如果有输入内容，显示下拉框
+            if (this.value) {
+                // 更新下拉框位置并显示
+                updateDropdownPosition(input, dropdown);
+                dropdown.style.display = 'block';
+            }
+        });
+
+        // 添加滚动事件监听，确保下拉框跟随输入框位置
+        window.addEventListener('scroll', function () {
+            if (dropdown.style.display === 'block') {
+                updateDropdownPosition(input, dropdown);
+            }
+        }, true);
+    }
+
+    /**
+     * 更新下拉框位置
+     * @param {HTMLElement} input 输入框元素
+     * @param {HTMLElement} dropdown 下拉框元素
+     */
+    function updateDropdownPosition(input, dropdown) {
+        // 获取输入框的位置和尺寸
+        const rect = input.getBoundingClientRect();
+
+        // 将下拉框定位到输入框下方
+        dropdown.style.position = 'fixed';
+        dropdown.style.width = rect.width + 'px';
+        dropdown.style.top = (rect.bottom) + 'px';
+        dropdown.style.left = rect.left + 'px';
+
+        // 计算自适应高度
+        const windowHeight = window.innerHeight;
+        const bottomSpace = windowHeight - rect.bottom;
+        const maxHeight = Math.min(250, bottomSpace - 10); // 留出10px的边距
+
+        // 设置下拉框最大高度
+        dropdown.style.maxHeight = maxHeight + 'px';
+    }
+
+    // 点击页面其他位置时隐藏所有下拉框
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('.custom-select-dropdown').forEach(el => {
+            el.style.display = 'none';
+        });
+    });
+
+    function onCancelClick() {
+        onBackClick();
+    }
+</script>
+</body>
+</html> 

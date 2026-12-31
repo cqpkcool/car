@@ -1,0 +1,45 @@
+# 服务器配置
+server:
+  port: 80      # 服务器监听端口
+  mode: debug     # 运行模式：debug-调试模式，release-生产模式
+
+# MySQL数据库配置
+mysql:
+  host: localhost           # 数据库服务器地址
+  port: 3306               # 数据库端口
+  username: root           # 数据库用户名
+  password: CHANGE_ME            # 数据库密码
+  database: mbs2           # 数据库名称
+  charset: utf8mb4         # 字符集编码
+  max_idle_conns: 10       # 最大空闲连接数
+  max_open_conns: 100      # 最大打开连接数
+
+# Redis缓存配置
+redis:
+  host: 192.168.212.165    # Redis服务器地址
+  port: 6379               # Redis端口
+  password: CHANGE_ME # Redis密码
+  db: 0                    # 使用的数据库编号
+
+# JWT认证配置
+jwt:
+  secret: CHANGE_ME_JWT_SECRET  # JWT签名密钥
+  expire: 7200            # Token过期时间（秒）
+
+# 日志配置
+log:
+  level: debug            # 日志级别：debug, info, warn, error
+  filename: ./logs/mbs.log # 日志文件路径
+  max_size: 100           # 单个日志文件最大大小（MB）
+  max_age: 30             # 日志文件保留天数
+  max_backups: 10         # 保留的旧日志文件数量
+
+# 文件上传配置
+file:
+  upload_path: ./uploads  # 文件上传保存路径
+  total_size: 1024        # 总容量限制（MB）
+  
+logfile:
+  upload_path: ./logfile
+  chunk_size: 1024
+  download_buffer_size: 65536  # 下载缓冲区大小（64KB）

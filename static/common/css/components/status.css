@@ -1,0 +1,38 @@
+/* 状态标签组件样式
+ * 定义不同状态的标签样式，包括：
+ * - 基础标签样式：统一的布局和尺寸
+ * - 启用状态：绿色主题
+ * - 禁用状态：红色主题
+ */
+
+/* 状态标签基础样式 */
+.status-tag {
+    /* 行内块级元素 */
+    display: inline-block;
+    /* 内边距 */
+    padding: 2px 8px;
+    /* 圆角效果 */
+    border-radius: 2px;
+    /* 字体大小 */
+    font-size: 12px;
+}
+
+/* 启用状态样式 */
+.status-enabled {
+    /* 浅绿色背景 */
+    background-color: #f6ffed;
+    /* 绿色边框 */
+    border: 1px solid #b7eb8f;
+    /* 绿色文字 */
+    color: #52c41a;
+}
+
+/* 禁用状态样式 */
+.status-disabled {
+    /* 浅红色背景 */
+    background-color: #fff1f0;
+    /* 红色边框 */
+    border: 1px solid #ffa39e;
+    /* 红色文字 */
+    color: #ff4d4f;
+} 

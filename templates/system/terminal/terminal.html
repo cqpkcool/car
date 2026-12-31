@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>终端管理</title>
+    <link rel="stylesheet" href="/static/system/terminal/css/terminal.css">
+</head>
+<body>
+    <div class="terminal-manager">
+        <!-- 左侧导航菜单 -->
+        <div class="nav-menu">
+            <div class="menu-item active">
+                <i class="icon">🏢</i>
+                <span>公司管理</span>
+            </div>
+            <div class="menu-item">
+                <i class="icon">🏪</i>
+                <span>网点管理</span>
+            </div>
+            <div class="menu-item">
+                <i class="icon">📂</i>
+                <span>FTP管理</span>
+            </div>
+            <div class="menu-item">
+                <i class="icon">👥</i>
+                <span>角色管理</span>
+            </div>
+            <div class="menu-item">
+                <i class="icon">👤</i>
+                <span>用户管理</span>
+            </div>
+            <div class="menu-item">
+                <i class="icon">ℹ️</i>
+                <span>公司信息</span>
+            </div>
+            <div class="menu-item">
+                <i class="icon">👤</i>
+                <span>用户信息</span>
+            </div>
+        </div>
+
+        <!-- 右侧内容区域 -->
+        <div class="content-area">
+            <div class="header">
+                <h2>编辑信息</h2>
+                <button class="btn-finish">选择终端</button>
+            </div>
+
+            <!-- 终端列表 -->
+            <div class="terminal-list">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>简称</th>
+                            <th>所属公司</th>
+                            <th>显示尺寸</th>
+                            <th>终端位置</th>
+                        </tr>
+                    </thead>
+                    <tbody id="terminalList">
+                        <!-- 终端列表将通过JavaScript动态加载 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/system/terminal/js/terminal.js"></script>
+</body>
+</html> 

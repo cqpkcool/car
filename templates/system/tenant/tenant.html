@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>租户管理</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/list.css">
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <div class="panel-header">
+             <h2 class="panel-title">租户管理</h2>
+        </div>
+        <div class="panel-body">
+            <div class="table-toolbar">
+                <div class="search-container">
+                    <!-- 常用查询部分 -->
+                    <div class="quick-search">
+                        <div class="search-group">
+                            <label>租户名称</label>
+                            <input type="text" id="tenantName" placeholder="请输入租户名称">
+                        </div>
+                        <div class="search-group">
+                            <label>状态</label>
+                            <select id="status">
+                                <option value="">全部</option>
+                                <option value="1">启用</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                        <div class="search-group">
+                            <div class="quick-search-buttons">
+                                <button class="search-btn search-btn-reset" onclick="tenant.resetSearch()">重置</button>
+                                <button class="search-btn search-btn-primary" onclick="tenant.doSearch()">搜索</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <button class="add-btn" onclick="tenant.addTenant()">新增租户</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <div class="loading-spinner" style="display: none;"></div>
+                <div class="table-area">
+                <table id="tenantTable" class="table-compact">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="selectAll" onclick="tenant.toggleSelectAll()">
+                            </th>
+                            <th>租户ID</th>
+                            <th>租户名称</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tenantTableBody">
+                        <!-- 数据将通过JS动态填充 -->
+                    </tbody>
+                </table>
+                </div>
+                <div id="pagination" class="table-pagination">
+                    <span class="pagination-info">
+                        共 <span id="totalRecords">0</span> 条记录，
+                        共 <span id="totalPages">0</span> 页，
+                        每页 
+                        <select id="pageSize" onchange="tenant.changePageSize()">
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        条
+                    </span>
+                    <button class="page-btn" onclick="tenant.goToPage('prev')">上一页</button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn" onclick="tenant.goToPage('next')">下一页</button>
+                    <span class="pagination-goto">
+                        跳至 <input type="number" id="pageInput" min="1" max="1" value="1"> 页
+                        <button class="page-btn" onclick="tenant.goToSpecificPage()">确定</button>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/static/system/tenant/js/tenant.js"></script>
+</body>
+</html> 

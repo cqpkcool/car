@@ -1,0 +1,105 @@
+/* 左侧菜单样式 */
+.sidebar {
+    width: fit-content;
+    margin: 8px;
+    padding: 8px;
+    background: white;
+    border-radius: 8px;
+    /*box-shadow: 0 2px 4px rgba(0,0,0,0.1);*/
+    box-shadow: inset 0px 0px 3px rgba(0, 0, 0, 0.08),
+    inset 0px 0px 3px rgba(255, 255, 255, 0.8),
+    inset 0px 0px 3px rgba(0, 0, 0, 0.08),
+    inset 0px 0px 3px rgba(255, 255, 255, 0.8);
+    overflow: hidden;
+    height: fit-content;
+}
+
+.menu-title {
+    background: linear-gradient(to bottom, #8B0000, #660000);
+    /*background: linear-gradient(to bottom, #6E101D 0%, #B41725 65%, #B51725 70%, #B51725 73%, #5B0D16 97%);*/
+    /* background: linear-gradient(to bottom, #006633, #004d26); */
+    color: white;
+    padding: 8px 15px;
+    font-size: 14px;
+    font-weight: bold;
+    position: relative;
+    text-shadow: 2px 2px 2px rgba(139, 0, 0, 0.1);
+}
+
+.menu-title::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: #ff0000;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.menu-item {
+    padding: 8px 15px 8px 35px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    color: #333;
+    font-size: 13px;
+    position: relative;
+    background: white;
+    transition: all 0.2s;
+}
+
+/* 只有目录类型的菜单项显示 ► 符号 */
+.menu-item[data-type="1"]::before {
+    content: '►';
+    position: absolute;
+    left: 15px;
+    color: #8B0000;
+    font-size: 10px;
+    transition: transform 0.2s;
+}
+
+.menu-item:hover {
+    background-color: #f8f8f8;
+
+}
+
+.menu-item.active {
+    /*background-color: #f5f5f5;*/
+    color: #eeb034;
+}
+
+.menu-item.active[data-type="1"]::before {
+    transform: rotate(90deg);
+}
+
+.menu-container {
+    /*border: 1px solid #ddd;*/
+    border-radius: 8px;
+    overflow: hidden;
+    width: 180px;
+    background: white;
+    /*box-shadow: inset 0px 0px 1px rgba(0, 0, 0, 0.08),*/
+    /*inset 0px 0px 1px rgba(255, 255, 255, 0.8),*/
+    /*inset 0px 0px 1px rgba(0, 0, 0, 0.08),*/
+    /*inset 0px 0px 1px rgba(255, 255, 255, 0.8);*/
+    /*padding: 3px;*/
+}
+
+/* 子菜单样式 */
+.submenu {
+    display: none;
+    background: #fff;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.submenu .menu-item {
+    padding-left: 45px;
+}
+
+.submenu .menu-item[data-type="1"]::before {
+    left: 25px;
+}
+
+.submenu.active {
+    display: block;
+} 

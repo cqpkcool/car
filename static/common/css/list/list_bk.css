@@ -1,0 +1,902 @@
+@import "/static/common/css/list/scrollbar.css";
+@import "/static/common/css/font/font.css";
+
+:root {
+    --primary-color: #1890ff;
+    --success-color: #52c41a;
+    --warning-color: #faad14;
+    --error-color: #f5222d;
+    --text-color: #333333;
+    --border-color: #e8e8e8;
+    --background-color: #f0f2f5;
+    --theme-color: #8B0000;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #e6e6e6;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+.container {
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.panel {
+    background: white;
+    border-radius: 8px;
+    width: 100%;
+    border: 1px solid #ddd;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+/*.panel-header {*/
+/*    padding: 10px 20px;*/
+/*    border-bottom: 1px solid #8B0000;*/
+/*    display: flex;*/
+/*    justify-content: space-between;*/
+/*    align-items: center;*/
+/*}*/
+
+.panel-header {
+    padding:  20px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    background: linear-gradient(to bottom, #f0f0f0, #e0e0e0);
+    border-bottom: 1px solid #ddd;
+    justify-content: space-between;  /* 两端对齐 */
+
+}
+
+.panel-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #cc0000;
+    text-shadow: 2px 2px 2px rgba(139, 0, 0, 0.1);
+}
+
+.panel-body {
+    padding: 20px 20px 0 20px;
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    border-radius: 8px;
+}
+
+.table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.search-container {
+    width: 100%;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.08),
+    inset 0 0 3px rgba(255, 255, 255, 0.8),
+    inset 0 0 3px rgba(0, 0, 0, 0.08),
+    inset 0 0 3px rgba(255, 255, 255, 0.8);
+    padding: 10px;
+    border-radius: 8px;
+    /*max-height: 130px;*/
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.quick-search,
+.search-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 6px;
+    padding: 0;
+    background: white;
+    border-radius: 0;
+    transition: all 0.3s ease;
+    border: 0 solid #ddd;
+}
+
+.quick-search {
+    margin-bottom: 0;
+}
+
+.search-form {
+    margin-top: 10px;
+}
+
+.search-form.collapsed {
+    display: none;
+}
+
+.search-header {
+    display: flex;
+    align-items: flex-end;
+    margin: 0;
+}
+
+.search-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #8B0000;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    padding: 8px 16px;
+}
+
+.search-toggle::before {
+    content: '▼';
+    display: inline-block;
+    margin-right: 5px;
+    transition: transform 0.3s;
+}
+
+.search-toggle.collapsed::before {
+    transform: rotate(-90deg);
+}
+
+.search-section {
+    display: contents;
+}
+
+.search-section-title {
+    display: none;
+}
+
+.search-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+}
+
+.search-group-date {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    grid-column: span 2;
+    width: 100%;
+}
+
+.search-group-date label {
+    font-size: 13px;
+    color: #333;
+    font-weight: bold;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+    white-space: nowrap;
+    width: 80px;
+    text-align: right;
+    margin-right: 2px;
+}
+
+.search-group-date .date-range-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    gap: 8px;
+}
+
+.search-group-date input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    font-size: 13px;
+    color: #333;
+    transition: all 0.3s;
+    width: 100px;
+}
+
+.search-group-date input:hover {
+    border-color: #999;
+}
+
+.search-group-date input:focus {
+    border-color: #8B0000;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+}
+
+.search-group-date span {
+    color: #333;
+    font-size: 13px;
+    white-space: nowrap;
+    width: 80px;
+    text-align: center;
+    font-weight: bold;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+.search-group label {
+    font-size: 13px;
+    color: #333;
+    font-weight: bold;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+    white-space: nowrap;
+    width: 80px;
+    text-align: right;
+    margin-right: 2px;
+}
+
+.search-group input,
+.search-group select {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    font-size: 13px;
+    color: #333;
+    transition: all 0.3s;
+    /* width: 100px */
+}
+
+
+.search-group input:hover,
+.search-group select:hover {
+    border-color: #999;
+}
+
+.search-group input:focus,
+.search-group select:focus,
+.pagination-info select:focus,
+.pagination-goto input:focus,
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #8B0000;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+}
+
+.search-group select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px;
+    padding-right: 35px;
+}
+
+
+.search-buttons {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #ddd;
+}
+
+.search-btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+.search-btn-primary {
+    background: linear-gradient(to bottom, #8B0000, #660000);
+    color: white;
+    border: none;
+}
+
+.search-btn-primary:hover {
+    background: linear-gradient(to bottom, #990000, #770000);
+    transform: translateY(-1px);
+}
+
+.search-btn-reset {
+    background: linear-gradient(to bottom, #ffffff 0%, #f5f5f5 100%);
+    border: 1px solid #ddd;
+    color: #666;
+}
+
+.search-btn-reset:hover {
+    border-color: #999;
+    transform: translateY(-1px);
+}
+
+.batch-delete-btn,
+.export-btn,
+.add-btn,
+.expand-btn {
+    background: linear-gradient(to bottom, #ffeebb, #ffcc66);
+    color: #333;
+    border: 1px solid #D6B656;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-left: 5px;
+    font-size: 12px;
+    /*padding: 8px 12px;*/
+    padding: 4px 6px;
+}
+
+.batch-delete-btn:hover,
+.export-btn:hover,
+.add-btn:hover,
+.expand-btn:hover {
+    background: linear-gradient(to bottom, #ffcc66, #ffeebb); /* 悬停时背景颜色的渐变反转 */
+    color: #000; /* 文字颜色加深 */
+    border-color: #B89A3E; /* 边框颜色加深 */
+}
+
+.batch-delete-btn:active,
+.export-btn:active,
+.add-btn:active,
+.expand-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 2px rgba(139, 0, 0, 0.1);
+}
+
+/* 按钮加载状态样式 */
+.btn-loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+    background: linear-gradient(to bottom, #e0e0e0, #d0d0d0) !important;
+    border-color: #d0d0d0 !important;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-top: -8px;
+    margin-left: -8px;
+    border-radius: 50%;
+    border: 2px solid rgba(139, 0, 0, 0.1);
+    border-top-color: #8B0000;
+    animation: btn-spin 0.8s linear infinite;
+}
+
+@keyframes btn-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.table-container {
+    position: relative;
+    transition: opacity 0.3s ease;
+    border-radius: 8px;
+    height: calc(100vh - 200px); /* 减去头部和其他元素的高度 */
+    min-height: 100px; /* 设置最小高度 */
+    display: flex;
+    flex-direction: column;
+}
+
+.table-area {
+    flex: 1;
+    overflow: auto;
+    border: 0 solid #ddd;
+    position: relative;
+    clip-path: inset(0 0 0 0 round 8px 8px 0 0);
+    height: calc(100% - 50px); /* 减去分页区域的高度 */
+}
+
+.table-compact {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    background: #fff;
+    position: relative;
+    border-radius: 8px 8px 0 0;
+}
+
+.table-compact thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.table-compact th {
+    background: linear-gradient(to bottom, #6E101D 0%, #B41725 65%, #B51725 70%, #B51725 73%, #5B0D16 97%);
+    color: white;
+    text-align: left;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    height: 40px;
+}
+
+.table-compact th,
+.table-compact td {
+    min-width: 50px;
+    max-width: 150px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 4px 10px;
+    border-bottom: 1px solid #eee;
+    border-right: 1px solid #6E101D;
+}
+
+.table-compact th:first-child {
+    padding-left: 16px;
+    border-top-left-radius: 8px;
+}
+
+.table-compact th:last-child {
+    padding-right: 16px;
+    border-top-right-radius: 8px;
+}
+
+.table-compact tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.table-compact tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.table-compact tbody tr:hover {
+    background-color: rgba(139, 0, 0, 0.05);
+}
+
+.table-compact td {
+    color: #666;
+    background: transparent;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 150px;
+}
+
+.table-compact tbody tr:nth-child(even) td {
+    color: #444;
+}
+
+.table-compact tbody tr:nth-child(odd) td {
+    color: #333;
+}
+
+.table-compact tbody tr:hover td {
+    color: #8B0000;
+}
+
+.table-compact th .resize-handle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 11;
+}
+
+.table-compact th .resize-handle:hover,
+.table-compact th .resize-handle.active {
+    background-color: #8B0000;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .table-area {
+        width: 100%;
+        overflow-x: auto;
+    }
+}
+
+/* 修改tooltip样式 */
+.table-compact td:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    background: rgba(51, 51, 51, 0.95);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    white-space: normal;
+    max-width: 300px;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    display: none;
+    word-break: break-word;
+}
+
+.table-compact td:hover::after {
+    display: block;
+}
+
+.table-compact td:hover::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: 100%;
+    height: 10px;
+    z-index: 999;
+}
+
+.table-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* 按钮样式 */
+.action-btn {
+    padding: 4px 8px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    color: white;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn-view {
+    background: linear-gradient(to bottom, #e3f2fd, #bbdefb);
+    color: #1976d2;
+}
+
+.action-btn-view:hover {
+    background-color: #bbdefb;
+}
+
+.action-btn-edit {
+    background: linear-gradient(to bottom, #4c4c4c, #2c2c2c);
+}
+
+.action-btn-delete {
+    background: linear-gradient(to bottom, #8B0000, #660000);
+}
+
+.action-btn-disable {
+    background: linear-gradient(to bottom, #ff9800, #f57c00);
+    color: white;
+}
+
+.action-btn-disable:hover {
+    background: linear-gradient(to bottom, #f57c00, #ef6c00);
+}
+
+.action-btn-enable {
+    background: linear-gradient(to bottom, #4caf50, #388e3c);
+    color: white;
+}
+
+.action-btn-enable:hover {
+    background: linear-gradient(to bottom, #388e3c, #2e7d32);
+}
+
+.row-checkbox, #selectAll {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+    vertical-align: middle;
+    transition: all 0.3s ease;
+    background: white;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.row-checkbox:hover, #selectAll:hover {
+    border-color: #8B0000;
+}
+
+.row-checkbox:checked, #selectAll:checked {
+    background: linear-gradient(to bottom, #8B0000, #660000);
+    border-color: #660000;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.row-checkbox:checked::after, #selectAll:checked::after {
+    content: '✓';
+    position: absolute;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+.table-compact td:first-child, .table-compact th:first-child {
+    width: 40px;
+    text-align: center;
+    padding: 8px;
+}
+
+
+.toolbar-right {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
+}
+
+/* 添加表格加载状态样式 */
+.table-loading {
+    position: relative;
+    min-height: 200px;
+}
+
+.table-loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.loading-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px;
+    height: 50px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #8B0000;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    z-index: 1001;
+}
+
+@keyframes spin {
+    0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+.table-container.loading {
+    pointer-events: none;
+}
+
+.fade-enter {
+    opacity: 0;
+}
+
+.fade-enter-active {
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+.table-pagination {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    margin-top: auto;
+    padding: 5px;
+}
+
+.pagination-info {
+    color: #666;
+    font-size: 14px;
+    margin-right: 15px;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+    font-weight: bold;
+}
+
+.pagination-info select {
+    padding: 4px 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin: 0 5px;
+    cursor: pointer;
+}
+
+.pagination-goto {
+    color: #666;
+    font-size: 14px;
+    margin-left: 15px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+    font-weight: bold;
+}
+
+.page-btn {
+    padding: 4px 12px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #666;
+    transition: all 0.3s ease;
+}
+
+.page-btn:hover {
+    background: #f5f5f5;
+    border-color: #ccc;
+}
+
+.page-btn.active {
+    background: linear-gradient(to bottom, #6E101D 0%, #B41725 65%, #B51725 70%, #B51725 73%, #5B0D16 97%);
+    color: white;
+    border-color: #8B0000;
+}
+
+.pagination-goto input {
+    width: 50px;
+    padding: 4px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    text-align: center;
+    margin: 0 5px;
+}
+
+.pagination-goto input:focus {
+    outline: none;
+    border-color: #8B0000;
+}
+
+/* 返回按钮样式 */
+.btn-back {
+    padding: 8px 16px;
+    background: linear-gradient(to bottom, #ffffff 0%, #f5f5f5 100%);
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #666;
+    font-size: 13px;
+    transition: all 0.3s ease;
+}
+
+.btn-back:hover {
+    border-color: #999;
+    transform: translateY(-1px);
+}
+
+.btn-back:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* 下拉框容器 */
+.dropdown-container {
+    position: relative;
+    flex: 1;
+}
+
+/* 下拉列表 */
+.dropdown-list {
+    position: fixed;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 9999;
+    display: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.dropdown-list.show {
+    display: block;
+}
+
+/* 下拉选项 */
+.dropdown-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.dropdown-item:hover {
+    background: rgba(139, 0, 0, 0.05);
+    color: #8B0000;
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item.selected {
+    background: rgba(139, 0, 0, 0.1);
+    color: #8B0000;
+    font-weight: bold;
+}
+
+/* 清除按钮 */
+.clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: #999;
+    display: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+}
+
+.clear-btn:hover {
+    color: #8B0000;
+    background: rgba(139, 0, 0, 0.1);
+}
+
+.clear-btn.show {
+    display: flex;
+}
+
+/* 输入框包装器 */
+.select-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.select-wrapper input {
+    padding-right: 30px;
+}
+
+/* 搜索框下拉容器样式 */
+.search-group .dropdown-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>数据库E-R图 - Rational Rose风格</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f2f5;
+        }
+        .title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #1a365d;
+            font-weight: bold;
+        }
+        .legend {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 30;
+            font-size: 13px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 3px;
+            background: #1a365d;
+            margin-right: 10px;
+        }
+        .er-diagram {
+            position: relative;
+            width: 100%;
+            min-width: 1500px;
+            height: 800px;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            overflow: auto;
+            border-radius: 8px;
+        }
+        .canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10; /* 确保canvas在实体框之上 */
+        }
+        .entity {
+            position: absolute;
+            border: 2px solid #1a365d;
+            border-radius: 6px;
+            background: #fff;
+            padding: 10px;
+            width: 220px;
+            cursor: move;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: box-shadow 0.3s;
+            user-select: none;
+            z-index: 5; /* 实体框在canvas之下 */
+        }
+        .entity:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .entity.dragging {
+            opacity: 0.8;
+            z-index: 1000;
+        }
+        .entity-header {
+            background: #2c5282;
+            color: white;
+            padding: 8px;
+            margin: -10px -10px 10px -10px;
+            border-radius: 4px 4px 0 0;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+        }
+        .entity-content {
+            font-size: 13px;
+            line-height: 1.6;
+            padding: 0 5px;
+        }
+        .primary-key {
+            color: #c53030;
+            font-weight: bold;
+            padding: 2px 0;
+        }
+        .foreign-key {
+            color: #2b6cb0;
+            font-style: italic;
+            padding: 2px 0;
+        }
+        .field {
+            padding: 2px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .field:last-child {
+            border-bottom: none;
+        }
+        .relationship-label {
+            background: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #1a365d;
+            font-weight: bold;
+            border: 1px solid #1a365d;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            position: absolute;
+            z-index: 20;
+            white-space: nowrap;
+            transform: translate(-50%, -50%);
+        }
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 30;
+        }
+        button {
+            padding: 6px 12px;
+            margin: 0 4px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #f7fafc;
+            border-color: #a0aec0;
+        }
+        button.active {
+            background: #2c5282;
+            color: white;
+            border-color: #2c5282;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">数据库E-R图 - Rational Rose风格</div>
+    
+    <div class="controls">
+        <button onclick="resetPositions()">重置位置</button>
+        <button onclick="autoLayout()">自动布局</button>
+        <button id="toggleLabelsBtn" onclick="toggleLabels()">隐藏标签</button>
+        <button onclick="refreshDiagram()">刷新图表</button>
+    </div>
+    
+    <div class="er-diagram">
+        <div class="canvas-container">
+            <!-- Canvas将在这里创建 -->
+        </div>
+        <!-- 租户表 -->
+        <div class="entity" data-entity="sys_tenant" style="top: 100px; left: 100px;">
+            <div class="entity-header">sys_tenant</div>
+            <div class="entity-content">
+                <div class="field primary-key">+ id (PK)</div>
+                <div class="field">tenant_name</div>
+                <div class="field">status</div>
+                <div class="field">create_time</div>
+                <div class="field">update_time</div>
+            </div>
+        </div>
+
+        <!-- 用户表 -->
+        <div class="entity" data-entity="sys_user" style="top: 100px; left: 500px;">
+            <div class="entity-header">sys_user</div>
+            <div class="entity-content">
+                <div class="field primary-key">+ id (PK)</div>
+                <div class="field foreign-key">* tenant_id (FK)</div>
+                <div class="field">username</div>
+                <div class="field">password</div>
+                <div class="field">real_name</div>
+                <div class="field">email</div>
+                <div class="field">mobile</div>
+                <div class="field">status</div>
+            </div>
+        </div>
+
+        <!-- 用户角色关联表 -->
+        <div class="entity" data-entity="sys_user_role" style="top: 100px; left: 900px;">
+            <div class="entity-header">sys_user_role</div>
+            <div class="entity-content">
+                <div class="field primary-key">+ id (PK)</div>
+                <div class="field foreign-key">* user_id (FK)</div>
+                <div class="field foreign-key">* role_id (FK)</div>
+            </div>
+        </div>
+
+        <!-- 角色表 -->
+        <div class="entity" data-entity="sys_roles" style="top: 300px; left: 500px;">
+            <div class="entity-header">sys_roles</div>
+            <div class="entity-content">
+                <div class="field primary-key">+ id (PK)</div>
+                <div class="field">role_name</div>
+                <div class="field">role_code</div>
+                <div class="field">status</div>
+            </div>
+        </div>
+
+        <!-- 角色菜单关联表 -->
+        <div class="entity" data-entity="sys_role_menu" style="top: 300px; left: 900px;">
+            <div class="entity-header">sys_role_menu</div>
+            <div class="entity-content">
+                <div class="field primary-key">+ id (PK)</div>
+                <div class="field foreign-key">* role_id (FK)</div>
+                <div class="field foreign-key">* menu_id (FK)</div>
+            </div>
+        </div>
+
+        <!-- 菜单表 -->
+        <div class="entity" data-entity="sys_menu" style="top: 300px; left: 1300px;">
+            <div class="entity-header">sys_menu</div>
+            <div class="entity-content">
+                <div class="field primary-key">+ id (PK)</div>
+                <div class="field">parent_id</div>
+                <div class="field">name</div>
+                <div class="field">path</div>
+                <div class="field">component</div>
+                <div class="field">icon</div>
+                <div class="field">type</div>
+                <div class="field">permission</div>
+            </div>
+        </div>
+
+        <!-- 系统参数表 -->
+        <div class="entity" data-entity="sys_param" style="top: 500px; left: 100px;">
+            <div class="entity-header">sys_param</div>
+            <div class="entity-content">
+                <div class="field primary-key">+ id (PK)</div>
+                <div class="field">param_name</div>
+                <div class="field">param_key</div>
+                <div class="field">param_value</div>
+                <div class="field">param_type</div>
+                <div class="field">remark</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-color" style="background: #c53030;"></div>
+            <div>主键 (PK)</div>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #2b6cb0;"></div>
+            <div>外键 (FK)</div>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="height: 2px; background: #1a365d;"></div>
+            <div>关系线 (1:N)</div>
+        </div>
+    </div>
+
+    <script>
+        // 定义关系数据
+        const relationships = [
+            { from: 'sys_tenant', to: 'sys_user', type: '1:N', label: '包含' },
+            { from: 'sys_user', to: 'sys_user_role', type: '1:N', label: '关联' },
+            { from: 'sys_roles', to: 'sys_user_role', type: '1:N', label: '关联' },
+            { from: 'sys_roles', to: 'sys_role_menu', type: '1:N', label: '包含' },
+            { from: 'sys_menu', to: 'sys_role_menu', type: '1:N', label: '关联' },
+            { from: 'sys_menu', to: 'sys_menu', type: '1:N', label: '父子关系' }
+        ];
+
+        // 保存初始位置
+        const initialPositions = {};
+        document.querySelectorAll('.entity').forEach(entity => {
+            initialPositions[entity.dataset.entity] = {
+                top: entity.style.top,
+                left: entity.style.left
+            };
+        });
+
+        // 重置位置函数
+        function resetPositions() {
+            document.querySelectorAll('.entity').forEach(entity => {
+                const pos = initialPositions[entity.dataset.entity];
+                entity.style.top = pos.top;
+                entity.style.left = pos.left;
+            });
+            drawAllRelationships();
+        }
+
+        // 自动布局函数
+        function autoLayout() {
+            const entities = document.querySelectorAll('.entity');
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const radius = 300;
+            
+            entities.forEach((entity, index) => {
+                const angle = (index / entities.length) * 2 * Math.PI;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                
+                entity.style.left = (x - 110) + 'px';
+                entity.style.top = (y - 100) + 'px';
+            });
+            
+            drawAllRelationships();
+        }
+
+        // 拖动功能实现
+        let isDragging = false;
+        let currentEntity = null;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        document.querySelectorAll('.entity').forEach(entity => {
+            entity.addEventListener('mousedown', startDragging);
+        });
+
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', stopDragging);
+
+        function startDragging(e) {
+            isDragging = true;
+            currentEntity = e.currentTarget;
+            currentEntity.classList.add('dragging');
+            
+            const rect = currentEntity.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+        }
+
+        function drag(e) {
+            if (!isDragging) return;
+            
+            const diagram = document.querySelector('.er-diagram');
+            const rect = diagram.getBoundingClientRect();
+            
+            let newX = e.clientX - rect.left - offsetX;
+            let newY = e.clientY - rect.top - offsetY;
+            
+            // 限制拖动范围
+            newX = Math.max(0, Math.min(newX, rect.width - currentEntity.offsetWidth));
+            newY = Math.max(0, Math.min(newY, rect.height - currentEntity.offsetHeight));
+            
+            currentEntity.style.left = newX + 'px';
+            currentEntity.style.top = newY + 'px';
+            
+            drawAllRelationships();
+        }
+
+        function stopDragging() {
+            if (currentEntity) {
+                currentEntity.classList.remove('dragging');
+            }
+            isDragging = false;
+            currentEntity = null;
+        }
+
+        // 切换标签显示
+        let showLabels = true;
+        function toggleLabels() {
+            showLabels = !showLabels;
+            const btn = document.getElementById('toggleLabelsBtn');
+            if (showLabels) {
+                btn.textContent = '隐藏标签';
+                btn.classList.remove('active');
+            } else {
+                btn.textContent = '显示标签';
+                btn.classList.add('active');
+            }
+            drawAllRelationships();
+        }
+        
+        // 刷新图表
+        function refreshDiagram() {
+            drawAllRelationships();
+        }
+
+        // 绘制所有关系线
+        function drawAllRelationships() {
+            const canvas = document.querySelector('canvas');
+            if (!canvas) return;
+            
+            // 清除画布
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 移除所有标签
+            removeLabels();
+            
+            // 绘制关系
+            relationships.forEach(rel => {
+                drawRelationship(rel);
+            });
+        }
+        
+        // 绘制单个关系线
+        function drawRelationship(rel) {
+            const fromEntity = document.querySelector(`[data-entity="${rel.from}"]`);
+            const toEntity = document.querySelector(`[data-entity="${rel.to}"]`);
+            
+            if (!fromEntity || !toEntity) return;
+            
+            const canvas = document.querySelector('canvas');
+            const ctx = canvas.getContext('2d');
+            const diagram = document.querySelector('.er-diagram');
+            const diagramRect = diagram.getBoundingClientRect();
+            
+            const fromRect = fromEntity.getBoundingClientRect();
+            const toRect = toEntity.getBoundingClientRect();
+            
+            // 计算实体中心点
+            const fromCenterX = fromRect.left + fromRect.width/2 - diagramRect.left;
+            const fromCenterY = fromRect.top + fromRect.height/2 - diagramRect.top;
+            const toCenterX = toRect.left + toRect.width/2 - diagramRect.left;
+            const toCenterY = toRect.top + toRect.height/2 - diagramRect.top;
+            
+            // 计算方向向量
+            const dx = toCenterX - fromCenterX;
+            const dy = toCenterY - fromCenterY;
+            const angle = Math.atan2(dy, dx);
+            
+            // 计算实体框边缘的连接点
+            const fromWidth = fromRect.width;
+            const fromHeight = fromRect.height;
+            const toWidth = toRect.width;
+            const toHeight = toRect.height;
+            
+            // 根据角度确定连接点位置
+            let fromX, fromY, toX, toY;
+            
+            // 自关联处理
+            if (rel.from === rel.to) {
+                // 从右边出，形成一个环
+                fromX = fromRect.left + fromRect.width - diagramRect.left;
+                fromY = fromRect.top + fromRect.height/3 - diagramRect.top;
+                
+                toX = fromRect.left + fromRect.width - diagramRect.left;
+                toY = fromRect.top + fromRect.height*2/3 - diagramRect.top;
+                
+                // 绘制自关联曲线
+                ctx.beginPath();
+                ctx.moveTo(fromX, fromY);
+                
+                // 控制点
+                const cp1x = fromX + 80;
+                const cp1y = fromY;
+                const cp2x = fromX + 80;
+                const cp2y = toY;
+                
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, toX, toY);
+                
+                // Rational Rose风格的线条
+                ctx.strokeStyle = '#1a365d';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([]);
+                ctx.stroke();
+                
+                // 箭头
+                drawRationalRoseArrow(ctx, toX, toY, Math.PI);
+                
+                // 关系标签
+                if (showLabels) {
+                    const labelX = fromX + 40;
+                    const labelY = (fromY + toY) / 2;
+                    
+                    // 创建或更新标签
+                    updateOrCreateLabel(rel, labelX, labelY);
+                }
+                
+                return;
+            }
+            
+            // 标准关系的连接点计算 - 更智能的定位
+            let sourcePoint = findIntersectionPoint(fromCenterX, fromCenterY, toCenterX, toCenterY, fromRect, diagramRect);
+            let targetPoint = findIntersectionPoint(toCenterX, toCenterY, fromCenterX, fromCenterY, toRect, diagramRect);
+            
+            fromX = sourcePoint.x;
+            fromY = sourcePoint.y;
+            toX = targetPoint.x;
+            toY = targetPoint.y;
+            
+            // 绘制带箭头的曲线
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            
+            // 控制点 - 更自然的曲线
+            const distance = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+            const midPoint = distance * 0.4;
+            
+            let cp1x, cp1y, cp2x, cp2y;
+            
+            // 水平方向关系
+            if (Math.abs(angle) < Math.PI/4 || Math.abs(angle) > 3 * Math.PI/4) {
+                // 根据从左到右或从右到左的方向调整控制点
+                if (fromX < toX) {
+                    // 从左向右
+                    cp1x = fromX + midPoint;
+                    cp1y = fromY;
+                    cp2x = toX - midPoint;
+                    cp2y = toY;
+                } else {
+                    // 从右向左
+                    cp1x = fromX - midPoint;
+                    cp1y = fromY;
+                    cp2x = toX + midPoint;
+                    cp2y = toY;
+                }
+            } else {
+                // 垂直方向关系
+                cp1x = fromX;
+                cp1y = fromY + (toY > fromY ? midPoint : -midPoint);
+                cp2x = toX;
+                cp2y = toY - (toY > fromY ? midPoint : -midPoint);
+            }
+            
+            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, toX, toY);
+            
+            // Rational Rose风格的线条
+            ctx.strokeStyle = '#1a365d';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([]);
+            ctx.stroke();
+            
+            // 计算箭头角度 - 根据曲线终点切线
+            // 使用切线方向来确定箭头方向
+            const arrowAngle = Math.atan2(toY - cp2y, toX - cp2x);
+            
+            // 绘制Rational Rose风格的箭头
+            drawRationalRoseArrow(ctx, toX, toY, arrowAngle);
+            
+            // 添加关系标签
+            if (showLabels) {
+                // 计算标签位置 - 曲线中间点
+                const labelX = (fromX + toX) / 2;
+                const labelY = (fromY + toY) / 2 - 15;
+                
+                // 创建或更新标签
+                updateOrCreateLabel(rel, labelX, labelY);
+            } else {
+                // 移除标签
+                removeLabels();
+            }
+        }
+        
+        // 查找实体边缘与连线的交点
+        function findIntersectionPoint(x1, y1, x2, y2, rect, diagramRect) {
+            // 计算实体的四个边
+            const left = rect.left - diagramRect.left;
+            const right = rect.left + rect.width - diagramRect.left;
+            const top = rect.top - diagramRect.top;
+            const bottom = rect.top + rect.height - diagramRect.top;
+            
+            // 方向向量
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            
+            // 假设从中心到实体外的线与实体的某一边相交
+            let intersectX, intersectY;
+            let foundIntersection = false;
+            
+            // 检查与右边的交点
+            if (dx > 0) {
+                const t = (right - x1) / dx;
+                intersectY = y1 + t * dy;
+                if (intersectY >= top && intersectY <= bottom) {
+                    intersectX = right;
+                    foundIntersection = true;
+                }
+            }
+            
+            // 检查与左边的交点
+            if (dx < 0 && !foundIntersection) {
+                const t = (left - x1) / dx;
+                intersectY = y1 + t * dy;
+                if (intersectY >= top && intersectY <= bottom) {
+                    intersectX = left;
+                    foundIntersection = true;
+                }
+            }
+            
+            // 检查与底边的交点
+            if (dy > 0 && !foundIntersection) {
+                const t = (bottom - y1) / dy;
+                intersectX = x1 + t * dx;
+                if (intersectX >= left && intersectX <= right) {
+                    intersectX = intersectX;
+                    intersectY = bottom;
+                    foundIntersection = true;
+                }
+            }
+            
+            // 检查与顶边的交点
+            if (dy < 0 && !foundIntersection) {
+                const t = (top - y1) / dy;
+                intersectX = x1 + t * dx;
+                if (intersectX >= left && intersectX <= right) {
+                    intersectX = intersectX;
+                    intersectY = top;
+                    foundIntersection = true;
+                }
+            }
+            
+            // 如果找不到交点，就使用实体中心点
+            if (!foundIntersection) {
+                intersectX = x1;
+                intersectY = y1;
+            }
+            
+            return { x: intersectX, y: intersectY };
+        }
+        
+        // 绘制Rational Rose风格的箭头
+        function drawRationalRoseArrow(ctx, x, y, angle) {
+            const arrowSize = 15;
+            
+            // 直接使用传入的角度
+            const arrowAngle = angle;
+            
+            // 更符合Rational Rose风格的菱形箭头头部
+            ctx.beginPath();
+            ctx.moveTo(x, y); // 箭头尖端
+            
+            // 箭头的两个边
+            const x1 = x - arrowSize * Math.cos(arrowAngle - Math.PI/6);
+            const y1 = y - arrowSize * Math.sin(arrowAngle - Math.PI/6);
+            const x2 = x - arrowSize * Math.cos(arrowAngle + Math.PI/6);
+            const y2 = y - arrowSize * Math.sin(arrowAngle + Math.PI/6);
+            
+            // 箭头的后部点
+            const backX = x - arrowSize * 0.7 * Math.cos(arrowAngle);
+            const backY = y - arrowSize * 0.7 * Math.sin(arrowAngle);
+            
+            // 绘制封闭的箭头形状
+            ctx.lineTo(x1, y1);
+            ctx.lineTo(backX, backY);
+            ctx.lineTo(x2, y2);
+            ctx.closePath();
+            
+            // 填充箭头
+            ctx.fillStyle = '#1a365d';
+            ctx.fill();
+            
+            // 边框轮廓
+            ctx.strokeStyle = '#1a365d';
+            ctx.stroke();
+        }
+        
+        // 创建或更新关系标签
+        function updateOrCreateLabel(rel, x, y) {
+            // 创建一个新标签
+            const labelId = `label-${rel.from}-${rel.to}`;
+            let label = document.getElementById(labelId);
+            
+            if (!label) {
+                label = document.createElement('div');
+                label.className = 'relationship-label';
+                label.id = labelId;
+                label.dataset.from = rel.from;
+                label.dataset.to = rel.to;
+                label.textContent = `${rel.type} ${rel.label}`;
+                document.querySelector('.er-diagram').appendChild(label);
+            }
+            
+            // 设置位置 - 需要在元素添加到DOM后再计算位置
+            setTimeout(() => {
+                const labelWidth = label.offsetWidth;
+                const labelHeight = label.offsetHeight;
+                
+                // 避免标签位置为0,0
+                if (x > 0 && y > 0) {
+                    label.style.left = (x - labelWidth / 2) + 'px';
+                    label.style.top = (y - labelHeight / 2) + 'px';
+                }
+            }, 0);
+        }
+        
+        // 移除所有关系标签
+        function removeLabels() {
+            document.querySelectorAll('.relationship-label').forEach(label => {
+                label.remove();
+            });
+        }
+        
+        // 初始化画布
+        window.onload = function() {
+            const canvas = document.createElement('canvas');
+            canvas.style.position = 'absolute';
+            canvas.style.top = '0';
+            canvas.style.left = '0';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            
+            const canvasContainer = document.querySelector('.canvas-container');
+            canvasContainer.appendChild(canvas);
+            
+            // 设置canvas尺寸
+            const diagram = document.querySelector('.er-diagram');
+            canvas.width = diagram.offsetWidth;
+            canvas.height = diagram.offsetHeight;
+            
+            // 延迟绘制，确保DOM完全加载
+            setTimeout(() => {
+                drawAllRelationships();
+                
+                // 添加动画效果
+                document.querySelectorAll('.entity').forEach(entity => {
+                    entity.style.opacity = '0';
+                    entity.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => {
+                        entity.style.opacity = '1';
+                    }, 100);
+                });
+            }, 100);
+        }
+        
+        // 响应窗口调整
+        window.addEventListener('resize', function() {
+            const canvas = document.querySelector('canvas');
+            const diagram = document.querySelector('.er-diagram');
+            canvas.width = diagram.offsetWidth;
+            canvas.height = diagram.offsetHeight;
+            drawAllRelationships();
+        });
+    </script>
+</body>
+</html> 

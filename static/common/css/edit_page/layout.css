@@ -1,0 +1,65 @@
+/* 页面布局相关样式定义 */
+
+/* 容器基础布局 */
+.container {
+    min-height: 100vh;  /* 最小高度占满视口 */
+    background-color: #f2f2f2;  /* 浅灰色背景 */
+}
+
+/* 主要内容区域样式 */
+.main-content {
+    min-height: 100vh;  /* 最小高度占满视口 */
+    background-color: #ffffff;  /* 白色背景 */
+    padding: 20px;      /* 内容区域四周留白 */
+}
+
+/* 页面头部导航样式 */
+.header {
+    display: flex;      /* 弹性布局 */
+    justify-content: space-between;  /* 两端对齐 */
+    align-items: center;  /* 垂直居中 */
+    padding: 10px;      /* 内边距 */
+    background-color: #ffffff;  /* 白色背景 */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);  /* 轻微阴影效果 */
+    margin-bottom: 20px;  /* 与下方内容间距 */
+}
+
+/* 头部标题样式 */
+.header h2 {
+    color: #333;        /* 深灰色文字 */
+    display: flex;      /* 弹性布局 */
+    align-items: center;  /* 垂直居中 */
+    gap: 10px;         /* 图标与文字间距 */
+}
+
+/* 头部图标样式 */
+.header h2 i {
+    color: #0078D7;    /* 微软蓝 */
+}
+
+/* 页面内容容器样式 */
+.page-container {
+    margin: 10px;
+    padding: 20px;     /* 内容区域留白 */
+    background-color: white;  /* 白色背景 */
+    border-radius: 4px;  
+}
+
+/* 页面头部区域样式 */
+.page-header {
+    display: flex;     /* 弹性布局 */
+    justify-content: space-between;  /* 两端对齐 */
+    align-items: center;  /* 垂直居中 */
+    margin-bottom: 20px;  /* 下方间距 */
+    padding-bottom: 10px;  /* 底部内边距 */
+    border-bottom: 1px solid #eee;  /* 底部分隔线 */
+}
+
+/* 头部标题文字样式 */
+.header-title h2 {
+    margin: 0;         /* 清除默认边距 */
+    font-size: 14px;
+    font-weight: bold;
+    color: #8B0000;
+    text-shadow: 2px 2px 2px #FFFFFF;
+} 

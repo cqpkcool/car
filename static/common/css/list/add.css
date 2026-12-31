@@ -1,0 +1,244 @@
+@import "/static/common/css/list/scrollbar.css";
+@import "/static/common/css/font/font.css";
+
+:root {
+    --primary-color: #D6B656;
+    --primary-gradient: linear-gradient(to bottom, #ffeebb, #ffcc66);
+    --border-color: #e8e8e8;
+    --text-color: #333;
+    --font-size-base: 13px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: transparent;
+    min-height: 100vh;
+    font-size: var(--font-size-base);
+    overflow: hidden;
+}
+
+.container {
+    width: 100%;
+    margin: 0 auto;
+}
+
+.panel {
+    background: white;
+    width: 100%;
+}
+
+.panel-body {
+    padding: 20px;
+    overflow-y: auto;
+    height: calc(100vh - 45px);
+}
+
+.info-section {
+    margin-bottom: 24px;
+}
+
+.section-title {
+    font-weight: bold;
+    color: var(--text-color);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.group-title {
+    font-weight: bold;
+    color: var(--text-color);
+    padding-top: 16px;
+    padding-bottom: 16px;
+    /*background: #f5f5f5;*/
+}
+
+.info-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border-color);
+    margin-bottom: 20px;
+}
+
+.info-table th, .info-table td {
+    padding: 12px 16px;
+    border: 1px solid var(--border-color);
+}
+
+.info-table th {
+    text-align: left;
+    font-weight: normal;
+    width: 150px;
+    background-color: #f5f5f5;
+}
+
+.form-control {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    transition: all 0.3s;
+}
+
+.form-control:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(214, 182, 86, 0.1);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.switch input {
+    display: none;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 24px;
+}
+
+.slider:before {
+    content: "";
+    position: absolute;
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background: var(--primary-gradient);
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+.switch-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-tips {
+    margin-top: 4px;
+    color: #666;
+    font-size: 12px;
+    font-style: italic;
+}
+
+.actions {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.actions-right {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 10px;
+    justify-content: right;
+}
+
+.btn-primary {
+    background: var(--primary-gradient);
+    color: var(--text-color);
+    border: 1px solid var(--primary-color);
+    padding: 8px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(to bottom, #fff3cc, #ffd980);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(214, 182, 86, 0.2);
+}
+
+.btn-cancel {
+    background: linear-gradient(to bottom, #f5f5f5, #e8e8e8);
+    color: #666;
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.3s;
+}
+
+.btn-cancel:hover {
+    background: linear-gradient(to bottom, #eaeaea, #d5d5d5);
+    color: #333;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.required-label::after {
+    content: '*';
+    color: #ff4d4f;
+    margin-left: 4px;
+}
+
+
+
+.panel-header {
+    padding: 0px 20px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    background: linear-gradient(to bottom, #f0f0f0, #e0e0e0);
+    border-bottom: 1px solid #ddd;
+    justify-content: space-between;  /* 两端对齐 */
+}
+
+.header-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #cc0000;
+    text-shadow: 2px 2px 2px rgba(139, 0, 0, 0.1);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+}
+
+.btn-back {
+    font-size: 22px;
+    color: #8B0000;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+}
+
+.btn-back:hover {
+    transform: scale(1.1);
+}

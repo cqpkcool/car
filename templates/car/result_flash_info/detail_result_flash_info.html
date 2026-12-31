@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>刷写结果详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            编辑
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+
+                <tr>
+                    <th>序号</th>
+                    <td id="mEcuVehicleInfoId">-</td>
+                </tr>
+                <tr>
+                    <th>VIN码</th>
+                    <td id="mVin">-</td>
+                </tr>
+                <tr>
+                    <th>软件号</th>
+                    <td id="mSoftwareNo">-</td>
+                </tr>
+                <tr>
+                    <th>文件名</th>
+                    <td id="mFileName">-</td>
+                </tr>
+                <tr>
+                    <th>刷写时间</th>
+                    <td id="mBrushDate">-</td>
+                </tr>
+                <tr>
+                    <th>结果</th>
+                    <td id="mBrushResult">-</td>
+                </tr>
+                <tr>
+                    <th>用户</th>
+                    <td id="mCUserid">-</td>
+                </tr>
+                <tr>
+                    <th>创建时间</th>
+                    <td id="mCDate">-</td>
+                </tr>
+                <tr>
+                    <th>用户</th>
+                    <td id="mUUserid">-</td>
+                </tr>
+                <tr>
+                    <th>更新时间</th>
+                    <td id="mUDate">-</td>
+                </tr>
+                <tr>
+                    <th>标志</th>
+                    <td id="mUploadFlag">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  mEcuVehicleInfoId= urlParams.get('mEcuVehicleInfoId');
+            
+            
+            fetch(`/api/car/resultflashinfo/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                   mEcuVehicleInfoId : mEcuVehicleInfoId
+                    
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const param = data.data;
+                     	document.getElementById('mEcuVehicleInfoId').textContent = param.mEcuVehicleInfoId || '-';
+                     	document.getElementById('mVin').textContent = param.mVin || '-';
+                     	document.getElementById('mSoftwareNo').textContent = param.mSoftwareNo || '-';
+                     	document.getElementById('mFileName').textContent = param.mFileName || '-';
+                     	document.getElementById('mBrushDate').textContent = param.mBrushDate || '-';
+                     	document.getElementById('mBrushResult').textContent = param.mBrushResult || '-';
+                     	document.getElementById('mCUserid').textContent = param.mCUserid || '-';
+                     	document.getElementById('mCDate').textContent = param.mCDate || '-';
+                     	document.getElementById('mUUserid').textContent = param.mUUserid || '-';
+                     	document.getElementById('mUDate').textContent = param.mUDate || '-';
+                     	document.getElementById('mUploadFlag').textContent = param.mUploadFlag || '-';
+   
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        dialog.error(data.message || '获取参数信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                })
+                .finally(() => {
+                    
+                });
+        });
+        
+	function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+    </script>
+</body>
+</html> 

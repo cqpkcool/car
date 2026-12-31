@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据类型的示例表详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            编辑
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+
+                <tr>
+                    <th>主键ID</th>
+                    <td id="id">-</td>
+                </tr>
+                <tr>
+                    <th>小整数类型</th>
+                    <td id="tinyNum">-</td>
+                </tr>
+                <tr>
+                    <th>中等大小整数类型</th>
+                    <td id="smallNum">-</td>
+                </tr>
+                <tr>
+                    <th>中型整数类型</th>
+                    <td id="mediumNum">-</td>
+                </tr>
+                <tr>
+                    <th>大整数类型</th>
+                    <td id="bigNum">-</td>
+                </tr>
+                <tr>
+                    <th>单精度浮点数类型</th>
+                    <td id="floatNum">-</td>
+                </tr>
+                <tr>
+                    <th>双精度浮点数类型</th>
+                    <td id="doubleNum">-</td>
+                </tr>
+                <tr>
+                    <th>定点数类型</th>
+                    <td id="decimalNum">-</td>
+                </tr>
+                <tr>
+                    <th>固定长度字符串</th>
+                    <td id="charCol">-</td>
+                </tr>
+                <tr>
+                    <th>可变长度字符串</th>
+                    <td id="varcharCol">-</td>
+                </tr>
+                <tr>
+                    <th>文本类型</th>
+                    <td id="textCol">-</td>
+                </tr>
+                <tr>
+                    <th>短文本类型</th>
+                    <td id="tinyText">-</td>
+                </tr>
+                <tr>
+                    <th>中等长度文本</th>
+                    <td id="mediumText">-</td>
+                </tr>
+                <tr>
+                    <th>长文本类型</th>
+                    <td id="longText">-</td>
+                </tr>
+                <tr>
+                    <th>固定长度二进制数据</th>
+                    <td id="binaryCol">-</td>
+                </tr>
+                <tr>
+                    <th>可变长度二进制数据</th>
+                    <td id="varbinaryCol">-</td>
+                </tr>
+                <tr>
+                    <th>小型BLOB</th>
+                    <td id="tinyBlobCol">-</td>
+                </tr>
+                <tr>
+                    <th>BLOB类型</th>
+                    <td id="blobCol">-</td>
+                </tr>
+                <tr>
+                    <th>中型BLOB</th>
+                    <td id="mediumBlobCol">-</td>
+                </tr>
+                <tr>
+                    <th>大型BLOB</th>
+                    <td id="longBlobCol">-</td>
+                </tr>
+                <tr>
+                    <th>日期值</th>
+                    <td id="dateCol">-</td>
+                </tr>
+                <tr>
+                    <th>时间值</th>
+                    <td id="timeCol">-</td>
+                </tr>
+                <tr>
+                    <th>年份值</th>
+                    <td id="yearCol">-</td>
+                </tr>
+                <tr>
+                    <th>日期时间</th>
+                    <td id="datetimeCol">-</td>
+                </tr>
+                <tr>
+                    <th>时间戳</th>
+                    <td id="timestampCol">-</td>
+                </tr>
+                <tr>
+                    <th>JSON格式数据类型</th>
+                    <td id="jsonCol">-</td>
+                </tr>
+                <tr>
+                    <th>枚举类型</th>
+                    <td id="enumCol">-</td>
+                </tr>
+                <tr>
+                    <th>集合类型</th>
+                    <td id="setCol">-</td>
+                </tr>
+                <tr>
+                    <th>位字段类型</th>
+                    <td id="bitCol">-</td>
+                </tr>
+                <tr>
+                    <th>空间点类型</th>
+                    <td id="pointCol">-</td>
+                </tr>
+                <tr>
+                    <th>线段类型</th>
+                    <td id="linestringCol">-</td>
+                </tr>
+                <tr>
+                    <th>多边形类型</th>
+                    <td id="polygonCol">-</td>
+                </tr>
+                <tr>
+                    <th>多个点组成的集合</th>
+                    <td id="multipointCol">-</td>
+                </tr>
+                <tr>
+                    <th>多条线组成的集合</th>
+                    <td id="multilinestringCol">-</td>
+                </tr>
+                <tr>
+                    <th>多个多边形组成的集合</th>
+                    <td id="multipolygonCol">-</td>
+                </tr>
+                <tr>
+                    <th>通用几何类型</th>
+                    <td id="geometryCol">-</td>
+                </tr>
+                <tr>
+                    <th>几何对象集合类型</th>
+                    <td id="geometrycollectionCol">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  id= urlParams.get('id');
+            
+            
+            fetch(`/api/test/datatypesdemo/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                   id : id
+                    
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const param = data.data;
+                     	document.getElementById('id').textContent = param.id || '-';
+                     	document.getElementById('tinyNum').textContent = param.tinyNum || '-';
+                     	document.getElementById('smallNum').textContent = param.smallNum || '-';
+                     	document.getElementById('mediumNum').textContent = param.mediumNum || '-';
+                     	document.getElementById('bigNum').textContent = param.bigNum || '-';
+                     	document.getElementById('floatNum').textContent = param.floatNum || '-';
+                     	document.getElementById('doubleNum').textContent = param.doubleNum || '-';
+                     	document.getElementById('decimalNum').textContent = param.decimalNum || '-';
+                     	document.getElementById('charCol').textContent = param.charCol || '-';
+                     	document.getElementById('varcharCol').textContent = param.varcharCol || '-';
+                     	document.getElementById('textCol').textContent = param.textCol || '-';
+                     	document.getElementById('tinyText').textContent = param.tinyText || '-';
+                     	document.getElementById('mediumText').textContent = param.mediumText || '-';
+                     	document.getElementById('longText').textContent = param.longText || '-';
+                     	document.getElementById('binaryCol').textContent = param.binaryCol || '-';
+                     	document.getElementById('varbinaryCol').textContent = param.varbinaryCol || '-';
+                     	document.getElementById('tinyBlobCol').textContent = param.tinyBlobCol || '-';
+                     	document.getElementById('blobCol').textContent = param.blobCol || '-';
+                     	document.getElementById('mediumBlobCol').textContent = param.mediumBlobCol || '-';
+                     	document.getElementById('longBlobCol').textContent = param.longBlobCol || '-';
+                     	document.getElementById('dateCol').textContent = param.dateCol || '-';
+                     	document.getElementById('timeCol').textContent = param.timeCol || '-';
+                     	document.getElementById('yearCol').textContent = param.yearCol || '-';
+                     	document.getElementById('datetimeCol').textContent = param.datetimeCol || '-';
+                     	document.getElementById('timestampCol').textContent = param.timestampCol || '-';
+                     	document.getElementById('jsonCol').textContent = param.jsonCol || '-';
+                     	document.getElementById('enumCol').textContent = param.enumCol || '-';
+                     	document.getElementById('setCol').textContent = param.setCol || '-';
+                     	document.getElementById('bitCol').textContent = param.bitCol || '-';
+                     	document.getElementById('pointCol').textContent = param.pointCol || '-';
+                     	document.getElementById('linestringCol').textContent = param.linestringCol || '-';
+                     	document.getElementById('polygonCol').textContent = param.polygonCol || '-';
+                     	document.getElementById('multipointCol').textContent = param.multipointCol || '-';
+                     	document.getElementById('multilinestringCol').textContent = param.multilinestringCol || '-';
+                     	document.getElementById('multipolygonCol').textContent = param.multipolygonCol || '-';
+                     	document.getElementById('geometryCol').textContent = param.geometryCol || '-';
+                     	document.getElementById('geometrycollectionCol').textContent = param.geometrycollectionCol || '-';
+   
+                    } else {
+                        dialog.error(data.message || '获取参数信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                })
+                .finally(() => {
+                    
+                });
+        });
+        
+	function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+    </script>
+</body>
+</html> 

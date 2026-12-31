@@ -1,0 +1,42 @@
+# Go build output
+*.exe
+*.dll
+*.so
+*.dylib
+mbs
+mbs.exe
+*.test
+*.out
+
+# Binaries / artifacts
+/bin/
+/dist/
+
+# Go workspace / caches
+vendor/
+*.coverprofile
+cover.out
+
+# IDE / editor
+.idea/
+.vscode/
+.cursor/
+*.lnk
+.cursorrules
+
+# Runtime data (local)
+logs/
+log/
+uploads/
+*.log
+
+# Local config with real secrets (keep config/config.yaml.example in repo)
+config/config.yaml
+config/*.local.yaml
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.bak
+*~

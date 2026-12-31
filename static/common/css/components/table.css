@@ -1,0 +1,92 @@
+.table-compact {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    border-bottom: 50px solid #fff;
+    border-left: 5px solid #fff;
+    border-right: 5px solid #fff;
+    border-top: 5px solid #fff;
+    outline: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table-compact th:first-child {
+    border-top-left-radius: 8px;
+}
+
+.table-compact th:last-child {
+    border-top-right-radius: 8px;
+}
+
+.table-compact th {
+    background: linear-gradient(to bottom, #6E101D 0%, #B41725 65%, #B51725 70%, #B51725 73%, #5B0D16 97%);
+    color: white;
+    padding: 12px 8px;
+    text-align: left;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    border: none;
+}
+
+.table-compact tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.table-compact tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.table-compact tbody tr:hover {
+    background-color: rgba(139, 0, 0, 0.05);
+}
+
+.table-compact td {
+    padding: 4px 8px;
+    border-bottom: 1px solid #eee;
+    color: #666;
+    background: transparent;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.table-compact tbody tr:nth-child(even) td {
+    color: #444;
+}
+
+.table-compact tbody tr:nth-child(odd) td {
+    color: #333;
+}
+
+.table-compact tbody tr:hover td {
+    color: #8B0000;
+}
+
+.action-btn {
+    padding: 4px 8px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    color: white;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+/* 按钮样式 */
+.action-btn-view {
+    background: linear-gradient(to bottom, #e3f2fd, #bbdefb);
+    color: #1976d2;
+}
+
+.action-btn-view:hover {
+    background-color: #bbdefb;
+}
+
+.action-btn-edit {
+    background: linear-gradient(to bottom, #4c4c4c, #2c2c2c);
+}
+
+.action-btn-delete {
+    background: linear-gradient(to bottom, #8B0000, #660000);
+}
+

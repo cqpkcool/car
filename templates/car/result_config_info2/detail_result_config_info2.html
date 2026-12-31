@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检测结果详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            编辑
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+
+                <tr>
+                    <th>序号</th>
+                    <td id="id">-</td>
+                </tr>
+                <tr>
+                    <th>VIN码</th>
+                    <td id="vin">-</td>
+                </tr>
+                <tr>
+                    <th>时间</th>
+                    <td id="creationDate">-</td>
+                </tr>
+                <tr>
+                    <th>车辆系列</th>
+                    <td id="typeCode">-</td>
+                </tr>
+                <tr>
+                    <th>车辆型号</th>
+                    <td id="carCode">-</td>
+                </tr>
+                <tr>
+                    <th>车辆状态</th>
+                    <td id="optionCode">-</td>
+                </tr>
+                <tr>
+                    <th>定制编码</th>
+                    <td id="attributeCode">-</td>
+                </tr>
+                <tr>
+                    <th>ECU类型</th>
+                    <td id="ecuType">-</td>
+                </tr>
+                <tr>
+                    <th>ECU名称</th>
+                    <td id="ecuModel">-</td>
+                </tr>
+                <tr>
+                    <th>检测结果</th>
+                    <td id="ecuResult">-</td>
+                </tr>
+                <tr>
+                    <th>结果标志</th>
+                    <td id="ecuResultFlag">-</td>
+                </tr>
+                <tr>
+                    <th>零件号</th>
+                    <td id="ecuPartsCode">-</td>
+                </tr>
+                <tr>
+                    <th>硬件号</th>
+                    <td id="ecuHandwareNumber">-</td>
+                </tr>
+                <tr>
+                    <th>软件号</th>
+                    <td id="ecuSoftwareNumber">-</td>
+                </tr>
+                <tr>
+                    <th>产品时间</th>
+                    <td id="ecuProductionData">-</td>
+                </tr>
+                <tr>
+                    <th>供应商代码</th>
+                    <td id="ecuVendorCode">-</td>
+                </tr>
+                <tr>
+                    <th>工位</th>
+                    <td id="serverPosition">-</td>
+                </tr>
+                <tr>
+                    <th>时间</th>
+                    <td id="lastUpdateDate">-</td>
+                </tr>
+                <tr>
+                    <th>服务器上传标志</th>
+                    <td id="serverMesUpFlag">-</td>
+                </tr>
+                <tr>
+                    <th>本地上传标志</th>
+                    <td id="localServerUpFlag">-</td>
+                </tr>
+                <tr>
+                    <th>打印标志</th>
+                    <td id="printFlag">-</td>
+                </tr>
+                <tr>
+                    <th>设备号</th>
+                    <td id="deviceType">-</td>
+                </tr>
+                <tr>
+                    <th>设备信息</th>
+                    <td id="deviceId">-</td>
+                </tr>
+                <tr>
+                    <th>检测结果信息</th>
+                    <td id="ecuCheckInfo">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  id= urlParams.get('id');
+            const  vin= urlParams.get('vin');
+            const  creationDate= urlParams.get('creationDate');
+            
+            
+            fetch(`/api/car/resultconfiginfo2/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                   id : id,
+                   vin : vin,
+                   creationDate : creationDate
+                    
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const param = data.data;
+                     	document.getElementById('id').textContent = param.id || '-';
+                     	document.getElementById('vin').textContent = param.vin || '-';
+                     	document.getElementById('creationDate').textContent = param.creationDate || '-';
+                     	document.getElementById('typeCode').textContent = param.typeCode || '-';
+                     	document.getElementById('carCode').textContent = param.carCode || '-';
+                     	document.getElementById('optionCode').textContent = param.optionCode || '-';
+                     	document.getElementById('attributeCode').textContent = param.attributeCode || '-';
+                     	document.getElementById('ecuType').textContent = param.ecuType || '-';
+                     	document.getElementById('ecuModel').textContent = param.ecuModel || '-';
+                     	document.getElementById('ecuResult').textContent = param.ecuResult || '-';
+                     	document.getElementById('ecuResultFlag').textContent = param.ecuResultFlag || '-';
+                     	document.getElementById('ecuPartsCode').textContent = param.ecuPartsCode || '-';
+                     	document.getElementById('ecuHandwareNumber').textContent = param.ecuHandwareNumber || '-';
+                     	document.getElementById('ecuSoftwareNumber').textContent = param.ecuSoftwareNumber || '-';
+                     	document.getElementById('ecuProductionData').textContent = param.ecuProductionData || '-';
+                     	document.getElementById('ecuVendorCode').textContent = param.ecuVendorCode || '-';
+                     	document.getElementById('serverPosition').textContent = param.serverPosition || '-';
+                     	document.getElementById('lastUpdateDate').textContent = param.lastUpdateDate || '-';
+                     	document.getElementById('serverMesUpFlag').textContent = param.serverMesUpFlag || '-';
+                     	document.getElementById('localServerUpFlag').textContent = param.localServerUpFlag || '-';
+                     	document.getElementById('printFlag').textContent = param.printFlag || '-';
+                     	document.getElementById('deviceType').textContent = param.deviceType || '-';
+                     	document.getElementById('deviceId').textContent = param.deviceId || '-';
+                     	document.getElementById('ecuCheckInfo').textContent = param.ecuCheckInfo || '-';
+   
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        dialog.error(data.message || '获取参数信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                })
+                .finally(() => {
+                    
+                });
+        });
+        
+	function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+    </script>
+</body>
+</html> 

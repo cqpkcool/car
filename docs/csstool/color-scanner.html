@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片颜色扫描器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            flex-direction: row-reverse;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .control-panel {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .preview-area {
+            flex: 2;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .preview-container {
+            position: relative;
+            display: inline-block;
+            margin: 0;
+            padding: 0;
+            background: none;
+            box-shadow: none;
+            border-radius: 0;
+            text-align: center;
+            line-height: 0;
+            width: fit-content;
+        }
+
+        #preview {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 0;
+            padding: 0;
+            vertical-align: top;
+        }
+
+        .control-point {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border: 2px solid #4CAF50;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: move;
+            z-index: 100;
+            transition: background-color 0.2s, transform 0.2s;
+            touch-action: none;
+        }
+
+        .control-point:hover {
+            background: #4CAF50;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        .control-point:active {
+            transform: translate(-50%, -50%) scale(0.9);
+        }
+
+        .control-line {
+            position: absolute;
+            width: 2px;
+            background: rgba(76, 175, 80, 0.5);
+            pointer-events: none;
+            z-index: 99;
+            transition: background-color 0.2s;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            padding: 8px 15px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            margin-bottom: -1px;
+            background: transparent;
+            color: #666;
+        }
+
+        .tab.active {
+            border-color: #ddd;
+            border-bottom-color: white;
+            color: #333;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+        }
+
+        .control-group h3 {
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+
+        .control-item {
+            margin-bottom: 10px;
+        }
+
+        .control-item label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .control-item input[type="number"],
+        .control-item input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .color-container {
+            display: flex;
+            gap: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        #colorDisplay,
+        #linearGradient {
+            width: 60px;
+            height: 100px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        #colorValues {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            max-height: 100px;
+            min-width: 0;
+        }
+
+        .color-value {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .color-box {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+
+        .color-info {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .gradient-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .gradient-button:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transform: translateY(-1px);
+        }
+
+        .gradient-curve {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+
+        .curve-point {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .curve-point:hover {
+            transform: scale(1.5);
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .file-input-container {
+            margin-bottom: 15px;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .file-input-label:hover {
+            background: #45a049;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .gradient-button-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="control-panel">
+            <div class="control-group">
+                <h3>图片选择</h3>
+                <div class="file-input-container">
+                    <label for="imageInput" class="file-input-label">选择图片文件</label>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+            </div>
+            <div class="control-group">
+                <div class="control-item">
+                    <button id="gradientButton" class="gradient-button">渐变按钮</button>
+                    <button id="newgradientButton" class="gradient-button">优化渐变</button>
+                </div>
+            </div>
+            <div class="control-group">
+                <h3>扫描控制</h3>
+                <div class="control-item">
+                    <label>采样点数量</label>
+                    <input type="number" id="scanLinesInput" min="2" max="50" value="10">
+                </div>
+                <div class="control-item">
+                    <label>起始位置</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" id="startX" placeholder="X" min="0" value="0">
+                        <input type="number" id="startY" placeholder="Y" min="0" value="0">
+                    </div>
+                </div>
+                <div class="control-item">
+                    <label>结束位置</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" id="endX" placeholder="X" min="0" value="0">
+                        <input type="number" id="endY" placeholder="Y" min="0" value="0">
+                    </div>
+                </div>
+                <div class="control-item">
+                    <label>Y轴距离</label>
+                    <div style="display: flex; align-items: center;">
+                        <span id="yDistance" style="font-size: 16px; color: #4CAF50; font-weight: bold;">0</span>
+                        <span style="margin-left: 5px; color: #666;">像素</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-area">
+            <div class="preview-container">
+                <img id="preview">
+                <div id="startPoint" class="control-point"></div>
+                <div id="endPoint" class="control-point"></div>
+                <div id="controlLine" class="control-line"></div>
+            </div>
+
+            <div class="color-container">
+                <div>
+                    <div id="colorDisplay"></div>
+                </div>
+                <div>
+                    <div id="linearGradient"></div>
+                </div>
+                <div id="colorValues"></div>
+            </div>
+
+            
+
+            <div class="gradient-curve" id="gradientCurve">
+                <div class="curve-axis y-axis"></div>
+                <div class="curve-axis x-axis"></div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+        const preview = document.getElementById('preview');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const colorDisplay = document.getElementById('colorDisplay');
+        const linearGradient = document.getElementById('linearGradient');
+        const colorValues = document.getElementById('colorValues');
+        const gradientButton = document.getElementById('gradientButton');
+        const newgradientButton = document.getElementById('newgradientButton');
+        const gradientCode = document.getElementById('gradientCode');
+        const startX = document.getElementById('startX');
+        const startY = document.getElementById('startY');
+        const endX = document.getElementById('endX');
+        const endY = document.getElementById('endY');
+        const scanLinesInput = document.getElementById('scanLinesInput');
+        const yDistance = document.getElementById('yDistance');
+
+        // 添加新的全局变量用于存储颜色点数据
+        // 存储红色通道的数据点,每个点包含[x坐标, R值(0-255)]
+        let globalRPoints = [];
+        // 存储绿色通道的数据点,每个点包含[x坐标, G值(0-255)]
+        let globalGPoints = [];
+        // 存储蓝色通道的数据点,每个点包含[x坐标, B值(0-255)]
+        let globalBPoints = [];
+        // 存储扫描线上每个点的完整RGB颜色值,格式为'rgb(r,g,b)'
+        let globalColors = [];
+        // 存储每个扫描点的完整颜色信息
+        let globalColorInfo = [];
+        // 存储当前的渐变色停止点
+        let currentGradientStops = new Set();
+        // 存储拐点信息的全局变量
+        let globalInflectionPoints = [];
+
+        // 将RGB转换为16进制颜色值
+        function rgbToHex(r, g, b) {
+            const toHex = (n) => {
+                const hex = n.toString(16).toUpperCase();
+                return hex.length === 1 ? '0' + hex : hex;
+            };
+            return '#' + toHex(r) + toHex(g) + toHex(b);
+        }
+
+        function updatePositionInputs() {
+            if (!preview.naturalWidth || !preview.naturalHeight) return;
+            
+            startX.max = preview.naturalWidth;
+            startY.max = preview.naturalHeight;
+            endX.max = preview.naturalWidth;
+            endY.max = preview.naturalHeight;
+            
+            // 默认值设置
+            if (!startX.value) startX.value = Math.floor(preview.naturalWidth / 2);
+            if (!startY.value) startY.value = 0;
+            if (!endX.value) endX.value = Math.floor(preview.naturalWidth / 2);
+            if (!endY.value) endY.value = preview.naturalHeight;
+        }
+
+        function updateControlPoints() {
+            if (!preview.width || !preview.height) return;
+            
+            const startPoint = document.getElementById('startPoint');
+            const endPoint = document.getElementById('endPoint');
+            const controlLine = document.getElementById('controlLine');
+            
+            // 获取图片的实际显示尺寸和缩放比例
+            const scaleX = preview.offsetWidth / preview.naturalWidth;
+            const scaleY = preview.offsetHeight / preview.naturalHeight;
+            
+            // 更新控制点位置
+            const x1 = Math.min(Math.max(parseInt(startX.value) || Math.floor(preview.width / 2), 0), preview.width - 1);
+            const y1 = Math.min(Math.max(parseInt(startY.value) || 0, 0), preview.height - 1);
+            const x2 = Math.min(Math.max(parseInt(endX.value) || Math.floor(preview.width / 2), 0), preview.width - 1);
+            const y2 = Math.min(Math.max(parseInt(endY.value) || preview.height, 0), preview.height - 1);
+            
+            // 将实际坐标转换为显示坐标
+            startPoint.style.left = (x1 * scaleX) + 'px';
+            startPoint.style.top = (y1 * scaleY) + 'px';
+            endPoint.style.left = (x2 * scaleX) + 'px';
+            endPoint.style.top = (y2 * scaleY) + 'px';
+            
+            // 更新连接线
+            const dx = (x2 - x1) * scaleX;
+            const dy = (y2 - y1) * scaleY;
+            const length = Math.sqrt(dx * dx + dy * dy);
+            const angle = Math.atan2(dy, dx);
+            
+            controlLine.style.width = '2px';
+            controlLine.style.height = length + 'px';
+            controlLine.style.left = (x1 * scaleX) + 'px';
+            controlLine.style.top = (y1 * scaleY) + 'px';
+            controlLine.style.transform = `rotate(${angle}rad)`;
+            controlLine.style.transformOrigin = 'top left';
+        }
+
+        function initDragAndDrop() {
+            const startPoint = document.getElementById('startPoint');
+            const endPoint = document.getElementById('endPoint');
+            let isDragging = false;
+            let currentPoint = null;
+
+            function getImageCoordinates(clientX, clientY) {
+                const rect = preview.getBoundingClientRect();
+                
+                // 计算相对于图片的坐标
+                let x = clientX - rect.left;
+                let y = clientY - rect.top;
+                
+                // 限制在图片范围内
+                x = Math.max(0, Math.min(x, preview.offsetWidth));
+                y = Math.max(0, Math.min(y, preview.offsetHeight));
+                
+                // 转换为实际图片坐标
+                x = Math.round((x / preview.offsetWidth) * preview.naturalWidth);
+                y = Math.round((y / preview.offsetHeight) * preview.naturalHeight);
+                
+                return { x, y };
+            }
+
+            function handleDragStart(e, point) {
+                e.preventDefault();
+                isDragging = true;
+                currentPoint = point;
+                point.style.backgroundColor = '#4CAF50';
+                document.body.style.cursor = 'move';
+                
+                const coords = getImageCoordinates(e.clientX, e.clientY);
+                updatePointPosition(coords.x, coords.y);
+            }
+
+            function handleDrag(e) {
+                if (!isDragging || !currentPoint) return;
+                
+                const coords = getImageCoordinates(e.clientX, e.clientY);
+                updatePointPosition(coords.x, coords.y);
+            }
+
+            function updatePointPosition(x, y) {
+                if (currentPoint === startPoint) {
+                    startX.value = x;
+                    startY.value = y;
+                } else {
+                    endX.value = x;
+                    endY.value = y;
+                }
+                
+                updateControlPoints();
+                updateYDistance();
+                scanImage();
+            }
+
+            function handleDragEnd() {
+                if (!isDragging || !currentPoint) return;
+                isDragging = false;
+                currentPoint.style.backgroundColor = 'white';
+                document.body.style.cursor = 'default';
+                currentPoint = null;
+            }
+
+            // 触摸事件处理
+            function handleTouchStart(e, point) {
+                const touch = e.touches[0];
+                handleDragStart({
+                    clientX: touch.clientX,
+                    clientY: touch.clientY,
+                    preventDefault: () => e.preventDefault()
+                }, point);
+            }
+
+            function handleTouchMove(e) {
+                if (!isDragging) return;
+                const touch = e.touches[0];
+                handleDrag({
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                e.preventDefault();
+            }
+
+            // 事件监听
+            startPoint.addEventListener('mousedown', (e) => handleDragStart(e, startPoint));
+            endPoint.addEventListener('mousedown', (e) => handleDragStart(e, endPoint));
+            document.addEventListener('mousemove', handleDrag);
+            document.addEventListener('mouseup', handleDragEnd);
+            startPoint.addEventListener('touchstart', (e) => handleTouchStart(e, startPoint));
+            endPoint.addEventListener('touchstart', (e) => handleTouchStart(e, endPoint));
+            document.addEventListener('touchmove', handleTouchMove, { passive: false });
+            document.addEventListener('touchend', handleDragEnd);
+            document.addEventListener('touchcancel', handleDragEnd);
+        }
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    preview.src = event.target.result;
+                    preview.onload = function() {
+                        canvas.width = preview.naturalWidth;
+                        canvas.height = preview.naturalHeight;
+                        ctx.drawImage(preview, 0, 0);
+                        
+                        // 设置默认值并更新UI
+                        const centerX = Math.floor(preview.naturalWidth / 2);
+                        startX.value = centerX;
+                        startY.value = 0;
+                        endX.value = centerX;
+                        endY.value = preview.naturalHeight;
+                        
+                        updatePositionInputs();
+                        updateControlPoints();
+                        updateYDistance();
+                        scanImage();
+                        initDragAndDrop();
+                    };
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function updateGradientCurve() {
+            const curveContainer = document.getElementById('gradientCurve');
+            curveContainer.style.height = '200px';
+            curveContainer.style.position = 'relative';
+            curveContainer.style.padding = '20px 40px';
+            
+            // 清除旧的点和线，但保留坐标轴
+            const axes = curveContainer.querySelectorAll('.curve-axis');
+            curveContainer.innerHTML = '';
+            axes.forEach(axis => curveContainer.appendChild(axis));
+
+            // 设置坐标轴样式
+            const yAxis = curveContainer.querySelector('.y-axis');
+            const xAxis = curveContainer.querySelector('.x-axis');
+            
+            yAxis.style.position = 'absolute';
+            yAxis.style.width = '1px';
+            yAxis.style.height = '100%';
+            yAxis.style.left = '40px';
+            yAxis.style.top = '0';
+            yAxis.style.background = '#ddd';
+
+            xAxis.style.position = 'absolute';
+            xAxis.style.width = '100%';
+            xAxis.style.height = '1px';
+            xAxis.style.left = '40px';
+            xAxis.style.bottom = '20px';
+            xAxis.style.background = '#ddd';
+            
+            // 添加Y轴刻度
+            const yLabels = [0, 64, 128, 192, 255];
+            yLabels.forEach(value => {
+                const label = document.createElement('div');
+                label.style.position = 'absolute';
+                label.style.left = '5px';
+                label.style.top = `${100 - (value / 255 * 100)}%`;
+                label.style.transform = 'translateY(-50%)';
+                label.style.fontSize = '12px';
+                label.style.color = '#666';
+                label.textContent = value;
+                curveContainer.appendChild(label);
+            });
+
+            // 添加X轴刻度
+            for (let i = 0; i <= 100; i += 20) {
+                const label = document.createElement('div');
+                label.style.position = 'absolute';
+                label.style.bottom = '5px';
+                label.style.left = `${i}%`;
+                label.style.transform = 'translateX(-50%)';
+                label.style.fontSize = '12px';
+                label.style.color = '#666';
+                label.textContent = i + '%';
+                curveContainer.appendChild(label);
+            }
+
+            // 添加图例
+            const legend = document.createElement('div');
+            legend.style.display = 'flex';
+            legend.style.gap = '20px';
+            legend.style.justifyContent = 'center';
+            legend.style.marginTop = '10px';
+            
+            const legendItems = [
+                { color: 'rgba(255,0,0,0.8)', label: 'R值' },
+                { color: 'rgba(0,255,0,0.8)', label: 'G值' },
+                { color: 'rgba(0,0,255,0.8)', label: 'B值' }
+            ];
+            
+            legendItems.forEach(item => {
+                const legendItem = document.createElement('div');
+                legendItem.style.display = 'flex';
+                legendItem.style.alignItems = 'center';
+                legendItem.style.gap = '5px';
+                legendItem.style.fontSize = '12px';
+                legendItem.style.color = '#666';
+                
+                const colorBox = document.createElement('div');
+                colorBox.style.width = '20px';
+                colorBox.style.height = '2px';
+                colorBox.style.background = item.color;
+                
+                const label = document.createElement('span');
+                label.textContent = item.label;
+                
+                legendItem.appendChild(colorBox);
+                legendItem.appendChild(label);
+                legend.appendChild(legendItem);
+            });
+            
+            curveContainer.appendChild(legend);
+
+            // 使用全局数据绘制三条曲线
+            function drawCurve(points, color) {
+                for (let i = 1; i < points.length; i++) {
+                    const line = document.createElement('div');
+                    line.style.position = 'absolute';
+                    line.style.height = '2px';
+                    line.style.pointerEvents = 'none';
+                    
+                    const x1 = (i - 1) / (points.length - 1) * 100;
+                    const y1 = 100 - (points[i-1][1] / 255 * 100);
+                    const x2 = i / (points.length - 1) * 100;
+                    const y2 = 100 - (points[i][1] / 255 * 100);
+                    
+                    const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                    const angle = Math.atan2(y2 - y1, x2 - x1);
+                    
+                    line.style.width = `${length}%`;
+                    line.style.background = color;
+                    line.style.left = `${x1}%`;
+                    line.style.top = `${y1}%`;
+                    line.style.transform = `rotate(${angle}rad)`;
+                    line.style.transformOrigin = 'left center';
+                    
+                    curveContainer.appendChild(line);
+                }
+
+                // 修改点击事件处理
+                points.forEach((point, index) => {
+                    const x = index / (points.length - 1) * 100;
+                    const value = point[1];
+                    
+                    const pointElement = document.createElement('div');
+                    pointElement.style.position = 'absolute';
+                    pointElement.style.width = '8px';
+                    pointElement.style.height = '8px';
+                    pointElement.style.background = color;
+                    pointElement.style.borderRadius = '50%';
+                    pointElement.style.cursor = 'pointer';
+                    pointElement.style.left = `${x}%`;
+                    pointElement.style.top = `${100 - (value / 255 * 100)}%`;
+                    pointElement.style.transform = 'translate(-50%, -50%)';
+                    pointElement.style.transition = 'transform 0.2s';
+                    
+                    const hexColor = color === 'rgba(255,0,0,0.8)' ? rgbToHex(value, 0, 0) :
+                                    color === 'rgba(0,255,0,0.8)' ? rgbToHex(0, value, 0) :
+                                    rgbToHex(0, 0, value);
+                    const position = Math.round(x);
+                    pointElement.title = `位置: ${position}%\n颜色: ${hexColor}\n值: ${value}`;
+                    
+                    pointElement.addEventListener('mouseover', () => {
+                        pointElement.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    });
+                    
+                    pointElement.addEventListener('mouseout', () => {
+                        pointElement.style.transform = 'translate(-50%, -50%)';
+                    });
+                    
+                    pointElement.addEventListener('click', () => {
+                        const notification = document.createElement('div');
+                        notification.className = 'copy-notification';
+                        notification.textContent = `已添加颜色点：${hexColor} ${position}%`;
+                        document.body.appendChild(notification);
+                        
+                        setTimeout(() => notification.style.opacity = '1', 0);
+                        setTimeout(() => {
+                            notification.style.opacity = '0';
+                            setTimeout(() => notification.remove(), 300);
+                        }, 2000);
+                    });
+                    
+                    curveContainer.appendChild(pointElement);
+                });
+            }
+
+            drawCurve(globalRPoints, 'rgba(255,0,0,0.8)');
+            drawCurve(globalGPoints, 'rgba(0,255,0,0.8)');
+            drawCurve(globalBPoints, 'rgba(0,0,255,0.8)');
+        }
+
+        function scanImage() {
+            if (!preview.width || !preview.height) return;
+
+            canvas.width = preview.width;
+            canvas.height = preview.height;
+            ctx.drawImage(preview, 0, 0);
+
+            // 重置渐变色停止点
+            currentGradientStops.clear();
+            
+            // 清空之前的数据
+            globalRPoints = [];
+            globalGPoints = [];
+            globalBPoints = [];
+            globalColors = [];
+            globalColorInfo = [];
+            
+            const x1 = Math.min(Math.max(parseInt(startX.value) || Math.floor(preview.width / 2), 0), preview.width - 1);
+            const y1 = Math.min(Math.max(parseInt(startY.value) || 0, 0), preview.height - 1);
+            const x2 = Math.min(Math.max(parseInt(endX.value) || Math.floor(preview.width / 2), 0), preview.width - 1);
+            const y2 = Math.min(Math.max(parseInt(endY.value) || preview.height, 0), preview.height - 1);
+            
+            // 计算实际可用的扫描线数量
+            const verticalDistance = Math.abs(y2 - y1);
+            const actualScanLines = Math.min(parseInt(scanLinesInput.value) || 10, verticalDistance);
+            
+            colorValues.innerHTML = '';
+            
+            // 扫描并存储颜色数据
+            for (let i = 0; i < actualScanLines; i++) {
+                const t = i / (actualScanLines - 1);
+                const x = Math.min(Math.max(Math.floor(x1 + (x2 - x1) * t), 0), preview.width - 1);
+                const y = Math.min(Math.max(Math.floor(y1 + (y2 - y1) * t), 0), preview.height - 1);
+                
+                const imageData = ctx.getImageData(x, y, 1, 1).data;
+                const [r, g, b] = [imageData[0], imageData[1], imageData[2]];
+                const color = `rgb(${r}, ${g}, ${b})`;
+                const hexColor = rgbToHex(r, g, b);
+
+                // 使用实际的Y轴位置计算百分比
+                const totalDistance = Math.abs(y2 - y1);
+                const currentDistance = Math.abs(y - y1);
+                const position = Math.round((currentDistance / totalDistance) * 100);
+                
+                // 存储到全局数组
+                globalColors.push(color);
+                globalRPoints.push([x, r]);
+                globalGPoints.push([x, g]);
+                globalBPoints.push([x, b]);
+        
+
+                // 显示颜色值
+                const colorValueDiv = document.createElement('div');
+                colorValueDiv.className = 'color-value';
+                colorValueDiv.innerHTML = `
+                    <div class="color-box" style="background-color: ${color}"></div>
+                    <div class="color-info">
+                        <span class="rgb-value">R: ${r} G: ${g} B: ${b}</span>
+                        <span class="hex-value">HEX: ${hexColor}</span>
+                        <span class="position-value">位置: ${position}%</span>
+                    </div>
+                `;
+                //sumRBB: `${r+g+b}`
+                globalColorInfo.push({
+                    sumRBB: `${r+g+b}`,
+                    hex: hexColor,
+                    position: `${position}%`
+                });
+                
+                colorValues.appendChild(colorValueDiv);
+            }
+
+            // 更新渐变显示
+            const gradient = `linear-gradient(to bottom, ${globalColors.join(', ')})`;
+            colorDisplay.style.background = gradient;
+            linearGradient.style.background = gradient;
+            gradientButton.style.background = gradient;
+
+            // 更新渐变曲线，使用全局存储的点数据
+            updateGradientCurve();
+            
+            // 自动生成曲线渐变按钮
+            generateGradientFromCurvePoints();
+        }
+
+        function updateYDistance() {
+            const y1 = parseInt(startY.value) || 0;
+            const y2 = parseInt(endY.value) || 0;
+            const distance = Math.abs(y2 - y1);
+            yDistance.textContent = distance;
+        }
+
+        // 修改位置输入事件监听
+        [startX, startY, endX, endY].forEach(input => {
+            input.addEventListener('input', () => {
+                const value = parseInt(input.value);
+                if (!isNaN(value) && value >= 0 && value <= parseInt(input.max)) {
+                    updateControlPoints();
+                    updateYDistance();
+                    scanImage();
+                }
+            });
+        });
+
+        // 为原始渐变按钮添加点击复制功能
+        gradientButton.addEventListener('click', () => {
+            const colors = globalColors.map((color, index) => {
+                const position = Math.round((index / (globalColors.length - 1)) * 100);
+                return `${color} ${position}%`;
+            });
+
+            const buttonStyle = `
+/* 颜色扫描渐变按钮样式 */
+.color-scan-gradient-button {
+    padding: 10px 30px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: linear-gradient(to bottom, ${colors.join(', ')});
+}
+
+.color-scan-gradient-button:hover {
+    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+}`;
+
+            navigator.clipboard.writeText(buttonStyle).then(() => {
+                const notification = document.createElement('div');
+                notification.className = 'copy-notification';
+                notification.textContent = '已复制按钮样式到剪贴板';
+                document.body.appendChild(notification);
+                
+                setTimeout(() => notification.style.opacity = '1', 0);
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 2000);
+            });
+        });
+
+        // 添加扫描线数量变化时的重新扫描
+        scanLinesInput.addEventListener('input', () => {
+            const value = parseInt(scanLinesInput.value);
+            if (!isNaN(value) && value >= 2 && value <= 50) {
+                scanImage();
+                updateGradientCurve();
+                generateGradientFromCurvePoints();
+            }
+        });
+
+        function togglePanel(header) {
+            const panel = header.nextElementSibling;
+            const icon = header.querySelector('.panel-icon');
+            if (panel.classList.contains('expanded')) {
+                panel.classList.remove('expanded');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                panel.classList.add('expanded');
+                icon.style.transform = 'rotate(-45deg)';
+            }
+        }
+
+        // 添加曲线渐变生成功能
+        function generateGradientFromCurvePoints() {
+            // 计算每个点的RGB总和作为亮度参考
+            const colorPoints = globalColorInfo.map((info, index) => ({
+                index,
+                sumRGB: parseInt(info.sumRBB),
+                hex: info.hex,
+                position: info.position
+            }));
+
+            // 存储拐点的索引
+            const inflectionIndices = new Set([0]); // 始终包含起始点
+
+            // 计算每个点的曲率变化并记录拐点
+            for (let i = 1; i < colorPoints.length - 1; i++) {
+                const prev = colorPoints[i - 1];
+                const curr = colorPoints[i];
+                const next = colorPoints[i + 1];
+
+                // 计算RGB空间中的向量变化
+                const v1 = curr.sumRGB - prev.sumRGB;
+                const v2 = next.sumRGB - curr.sumRGB;
+
+                // 判断是否为拐点
+                if ((v1 > 0 && v2 <= 0) || 
+                    (v1 === 0 && v2 !== 0) || 
+                    (v1 < 0 && v2 >= 0)) {
+                    inflectionIndices.add(i - 1);
+                    //debugger
+                    if(prev.position !== curr.position) {
+                        inflectionIndices.add(i);
+                    }
+                }
+            }
+
+            // 添加结束点
+            inflectionIndices.add(colorPoints.length - 1);
+            // 更新全局拐点数组
+            globalInflectionPoints = Array.from(inflectionIndices)
+                .sort((a, b) => a - b)
+                .map(index => colorPoints[index])
+                .filter((point, index, arr) => {
+                    // 如果是最后一个点,保留
+                    if (index === arr.length - 1) return true;
+                    // 如果当前点的hex和下一个点不同,保留
+                    return point.hex !== arr[index + 1].hex;
+                });
+
+            // 生成渐变停止点
+            const gradientStops = globalInflectionPoints.map(point => `${point.hex} ${point.position}`);
+
+            // 创建新的渐变按钮
+            const newButton = newgradientButton;
+            newButton.className = 'curve-gradient-button';
+            newButton.textContent = '点击复制样式';
+            newButton.style.background = `linear-gradient(to bottom, ${gradientStops.join(', ')})`;
+            newButton.style.padding = '10px 30px';
+            newButton.style.border = '2px solid #ccc';
+            newButton.style.borderRadius = '5px';
+            newButton.style.color = 'white';
+            newButton.style.cursor = 'pointer';
+            newButton.style.transition = 'all 0.3s ease';
+            newButton.style.margin = '10px 0';
+            newButton.style.marginLeft = '10px';
+            newButton.style.fontSize = '16px';
+
+            // 将新按钮添加到gradientButton后面
+            gradientButton.parentNode.insertBefore(newButton, gradientButton.nextSibling);
+
+            // 添加点击复制功能
+            newButton.addEventListener('click', () => {
+                const buttonStyle = `
+/* 颜色扫描渐变按钮样式 */
+.color-scan-gradient-button {
+    padding: 10px 30px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: linear-gradient(to bottom, ${gradientStops.join(', ')});
+}
+
+.color-scan-gradient-button:hover {
+    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+}`;
+
+                navigator.clipboard.writeText(buttonStyle).then(() => {
+                    const notification = document.createElement('div');
+                    notification.className = 'copy-notification';
+                    notification.textContent = '已复制按钮样式到剪贴板';
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => notification.style.opacity = '1', 0);
+                    setTimeout(() => {
+                        notification.style.opacity = '0';
+                        setTimeout(() => notification.remove(), 300);
+                    }, 2000);
+                });
+            });
+        }
+    </script>
+</body>
+</html> 

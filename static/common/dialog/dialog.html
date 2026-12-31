@@ -1,0 +1,86 @@
+<!-- 引入样式文件 -->
+<link rel="stylesheet" href="/static/common/dialog/css/dialog.css">
+
+<!-- 错误对话框 -->
+<div id="errorDialog" class="dialog-overlay">
+    <div class="dialog-container dialog-error">
+        <div class="dialog-header">
+            <h3 class="dialog-title">错误</h3>
+            <button class="dialog-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="dialog-content"></div>
+        <div class="dialog-buttons">
+            <button class="dialog-btn dialog-btn-primary" data-action="confirm">确定</button>
+        </div>
+    </div>
+</div>
+
+<!-- 成功对话框 -->
+<div id="successDialog" class="dialog-overlay">
+    <div class="dialog-container dialog-success">
+        <div class="dialog-header">
+            <h3 class="dialog-title">成功</h3>
+            <button class="dialog-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="dialog-content"></div>
+        <div class="dialog-buttons">
+            <button class="dialog-btn dialog-btn-primary" data-action="confirm">确定</button>
+        </div>
+    </div>
+</div>
+
+<!-- 确认对话框 -->
+<div id="confirmDialog" class="dialog-overlay">
+    <div class="dialog-container dialog-confirm">
+        <div class="dialog-header">
+            <h3 class="dialog-title">确认</h3>
+            <button class="dialog-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="dialog-content"></div>
+        <div class="dialog-buttons">
+            <button class="dialog-btn dialog-btn-secondary" data-action="cancel">取消</button>
+            <button class="dialog-btn dialog-btn-primary" data-action="confirm">确定</button>
+        </div>
+    </div>
+</div>
+
+<!-- 选择对话框 -->
+<div id="selectDialog" class="dialog-overlay">
+    <div class="dialog-container dialog-select">
+        <div class="dialog-header">
+            <h3 class="dialog-title">请选择</h3>
+            <button class="dialog-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="dialog-content"></div>
+        <div class="dialog-select-options"></div>
+        <div class="dialog-buttons">
+            <button class="dialog-btn dialog-btn-secondary" data-action="cancel">取消</button>
+            <button class="dialog-btn dialog-btn-primary" data-action="confirm">确定</button>
+        </div>
+    </div>
+</div>
+
+<!-- 通用对话框模板 -->
+<template id="dialogTemplate">
+    <div class="dialog-overlay fade">
+        <div class="dialog-container slide-down">
+            <div class="dialog-header">
+                <i class="dialog-icon"></i>
+                <h3 class="dialog-title"></h3>
+                <button class="dialog-close" aria-label="关闭">&times;</button>
+            </div>
+            <div class="dialog-content"></div>
+            <div class="dialog-buttons"></div>
+        </div>
+    </div>
+</template>
+
+<!-- Loading对话框 -->
+<div id="loadingDialog" class="dialog-overlay">
+    <div class="dialog-container dialog-loading">
+        <div class="dialog-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text"></div>
+        </div>
+    </div>
+</div> 

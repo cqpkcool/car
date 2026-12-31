@@ -1,0 +1,27 @@
+/* 列表页面通用样式
+ * 导入所有组件样式：
+ * - base.css: 基础样式，包含全局设置
+ * - search.css: 搜索区域样式
+ * - table.css: 表格组件样式
+ * - button.css: 按钮组件样式
+ * - status.css: 状态标签样式
+ * - pagination.css: 分页组件样式
+ */
+
+/* 导入基础样式 */
+@import url('/static/common/css/components/base.css');
+
+/* 导入搜索区域样式 */
+@import url('/static/common/css/components/search.css');
+
+/* 导入表格样式 */
+@import url('/static/common/css/components/table.css');
+
+/* 导入按钮样式 */
+@import url('/static/common/css/components/button.css');
+
+/* 导入状态标签样式 */
+@import url('/static/common/css/components/status.css');
+
+/* 导入分页样式 */
+@import url('/static/common/css/components/pagination.css');

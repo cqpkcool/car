@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>样式控制面板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            flex-direction: row-reverse;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .control-panel {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .preview-area {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 500px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .image-preview-container {
+            width: 300px;
+            height: 200px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            cursor: move;
+            background: #f5f5f5;
+        }
+        .image-preview {
+            position: absolute;
+            max-width: none;
+            max-height: none;
+            user-select: none;
+            pointer-events: none;
+        }
+        .image-upload-btn {
+            padding: 8px 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            width: fit-content;
+        }
+        .image-upload-btn:hover {
+            background: #45a049;
+        }
+        .image-preview-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #999;
+            font-size: 14px;
+            text-align: center;
+            pointer-events: none;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+        .tab {
+            padding: 8px 15px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            margin-bottom: -1px;
+            background: transparent;
+            color: #666;
+        }
+        .tab.active {
+            border-color: #ddd;
+            border-bottom-color: white;
+            color: #333;
+            background: white;
+        }
+        .tab-content {
+            display: none;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .control-group {
+            margin-bottom: 20px;
+        }
+        .control-group h3 {
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .control-item {
+            margin-bottom: 10px;
+        }
+        .control-item label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .control-item input[type="range"],
+        .control-item select {
+            width: 100%;
+        }
+        .preview-element {
+            width: 200px;
+            height: 200px;
+            background: #4CAF50;
+            margin: 50px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .preview-element:hover {
+            transform: scale(1.02);
+        }
+        .copy-tooltip {
+            position: fixed;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .sub-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .sub-tab {
+            padding: 5px 10px;
+            margin-right: 10px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: #666;
+        }
+        .sub-tab.active {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+        }
+        .sub-tab-content {
+            display: none;
+        }
+        .sub-tab-content.active {
+            display: block;
+        }
+        .angle-control {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .angle-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .angle-indicator {
+            position: absolute;
+            width: 2px;
+            height: 50%;
+            background: #4CAF50;
+            top: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translate(-50%, -100%) rotate(45deg);
+        }
+        .angle-indicator::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #4CAF50;
+            border-radius: 50%;
+            top: 0;
+            left: -2px;
+        }
+        #angleValue {
+            margin-left: 10px;
+            min-width: 40px;
+            display: inline-block;
+        }
+        .radius-controls {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .radius-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .radius-item span {
+            width: 40px;
+            font-size: 12px;
+        }
+        .radius-item input[type="range"] {
+            flex: 1;
+        }
+        .link-radius {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        .gradient-controls {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .gradient-item {
+            margin-bottom: 5px;
+        }
+        .gradient-item label {
+            font-size: 12px;
+        }
+        .gradient-item input[type="color"],
+        .gradient-item select {
+            width: 100%;
+        }
+        .gradient-stops {
+            position: relative;
+            height: 40px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .gradient-preview {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .gradient-stop {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #fff;
+            border: 2px solid #666;
+            border-radius: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            z-index: 1;
+        }
+        .gradient-stop.active {
+            border-color: #4CAF50;
+        }
+        .gradient-stop-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .add-stop-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .add-stop-btn:hover {
+            background: #45a049;
+        }
+        .stop-controls {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: none;
+        }
+        .stop-controls.active {
+            display: block;
+        }
+        .levels-control {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .levels-histogram {
+            width: 256px;
+            height: 100px;
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .levels-sliders {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 20px 0;
+        }
+        .level-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            position: absolute;
+        }
+        .level-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 20px;
+            background: #fff;
+            border: 2px solid #666;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+        .level-slider.black::-webkit-slider-thumb {
+            border-color: #000;
+        }
+        .level-slider.gray::-webkit-slider-thumb {
+            border-color: #666;
+        }
+        .level-slider.white::-webkit-slider-thumb {
+            border-color: #999;
+        }
+        .levels-output {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .output-slider {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 4px;
+            background: #ddd;
+            border-radius: 2px;
+        }
+        .output-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border: 2px solid #666;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .sub-controls {
+            margin-left: 20px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        .sub-controls label {
+            font-size: 12px;
+            color: #666;
+        }
+        .sub-controls input[type="range"] {
+            width: 100%;
+            margin: 5px 0 10px 0;
+        }
+        .sub-controls select {
+            width: 100%;
+            margin: 5px 0 10px 0;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <svg style="position: absolute; width: 0; height: 0;">
+        <defs>
+            <!-- 液化效果 -->
+            <filter id="liquid">
+                <feTurbulence type="turbulence" baseFrequency="0.01" numOctaves="3" result="turbulence"/>
+                <feDisplacementMap in2="turbulence" in="SourceGraphic" scale="50" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+
+            <!-- 波浪效果 -->
+            <filter id="wave">
+                <feTurbulence type="turbulence" baseFrequency="0.01" numOctaves="5" result="turbulence"/>
+                <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+
+            <!-- 云彩效果 -->
+            <filter id="cloud">
+                <feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="5"/>
+                <feColorMatrix values="0 0 0 9 -4 0 0 0 9 -4 0 0 0 9 -4 0 0 0 0 1"/>
+                <feGaussianBlur stdDeviation="2"/>
+            </filter>
+
+            <!-- 光照效果 -->
+            <filter id="light">
+                <feSpecularLighting surfaceScale="5" specularConstant="1" specularExponent="20" lighting-color="#white">
+                    <fePointLight x="50" y="50" z="200"/>
+                </feSpecularLighting>
+                <feComposite in2="SourceGraphic" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/>
+            </filter>
+
+            <!-- 油画效果 -->
+            <filter id="oilPaint">
+                <feMorphology operator="dilate" radius="2"/>
+                <feColorMatrix type="saturate" values="1.4"/>
+                <feGaussianBlur stdDeviation="0.5"/>
+            </filter>
+
+            <!-- 木刻效果 -->
+            <filter id="woodcut">
+                <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 1 0"/>
+                <feMorphology operator="dilate" radius="1"/>
+            </filter>
+
+            <!-- 喷溅效果 -->
+            <filter id="splash">
+                <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2"/>
+                <feDisplacementMap in="SourceGraphic" scale="10"/>
+                <feGaussianBlur stdDeviation="1"/>
+            </filter>
+
+            <!-- 炭笔效果 -->
+            <filter id="charcoal">
+                <feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/>
+                <feMorphology operator="dilate" radius="1"/>
+                <feGaussianBlur stdDeviation="1"/>
+            </filter>
+
+            <!-- 粉笔效果 -->
+            <filter id="chalk">
+                <feTurbulence type="fractalNoise" baseFrequency="1" numOctaves="5" stitchTiles="stitch"/>
+                <feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/>
+                <feComposite operator="in" in2="SourceGraphic"/>
+            </filter>
+
+            <!-- 纹理效果 -->
+            <filter id="texture">
+                <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2"/>
+                <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 5 -1"/>
+                <feComposite operator="in" in2="SourceGraphic"/>
+            </filter>
+        </defs>
+    </svg>
+    <div class="container">
+        <div class="control-panel">
+            <div class="tabs">
+                <button class="tab active" data-tab="layer-styles">图层样式</button>
+                <button class="tab" data-tab="filters">滤镜效果</button>
+                <button class="tab" data-tab="adjustments">调整图层</button>
+                <button class="tab" data-tab="blend-modes">混合模式</button>
+                <button class="tab" data-tab="effects">特效功能</button>
+            </div>
+
+            <div class="tab-content active" id="layer-styles">
+                <div class="control-group">
+                    <div class="sub-tabs">
+                        <button class="sub-tab active" data-subtab="basic">基础样式</button>
+                        <button class="sub-tab" data-subtab="shadow">投影控制</button>
+                    </div>
+                    
+                    <div class="sub-tab-content active" id="basic">
+                        <div class="control-item">
+                            <label>圆角</label>
+                            <div class="radius-controls">
+                                <div class="radius-item">
+                                    <span>左上</span>
+                                    <input type="range" id="radiusTopLeft" min="0" max="100" value="0">
+                                </div>
+                                <div class="radius-item">
+                                    <span>右上</span>
+                                    <input type="range" id="radiusTopRight" min="0" max="100" value="0">
+                                </div>
+                                <div class="radius-item">
+                                    <span>左下</span>
+                                    <input type="range" id="radiusBottomLeft" min="0" max="100" value="0">
+                                </div>
+                                <div class="radius-item">
+                                    <span>右下</span>
+                                    <input type="range" id="radiusBottomRight" min="0" max="100" value="0">
+                                </div>
+                                <label class="link-radius">
+                                    <input type="checkbox" id="linkRadius" checked>
+                                    <span>统一圆角</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="control-item">
+                            <label>背景类型</label>
+                            <select id="backgroundType">
+                                <option value="color">纯色</option>
+                                <option value="gradient">渐变</option>
+                            </select>
+                        </div>
+                        <div class="control-item" id="bgColorControl">
+                            <label>背景颜色</label>
+                            <input type="color" id="backgroundColor" value="#4CAF50">
+                        </div>
+                        <div class="control-item" id="bgGradientControl" style="display: none;">
+                            <div class="gradient-controls">
+                                <div class="gradient-item">
+                                    <label>渐变类型</label>
+                                    <select id="bgGradientType">
+                                        <option value="linear">线性渐变</option>
+                                        <option value="radial">径向渐变</option>
+                                    </select>
+                                </div>
+                                <div class="gradient-item">
+                                    <label>渐变角度</label>
+                                    <input type="range" id="bgGradientAngle" min="0" max="360" value="90">
+                                </div>
+                                <div class="gradient-item">
+                                    <label>渐变点</label>
+                                    <div class="gradient-stops" id="gradientStops">
+                                        <div class="gradient-preview"></div>
+                                    </div>
+                                    <button class="add-stop-btn" id="addGradientStop">添加渐变点</button>
+                                </div>
+                                <div class="stop-controls" id="stopControls">
+                                    <div class="gradient-item">
+                                        <label>颜色</label>
+                                        <input type="color" id="stopColor">
+                                    </div>
+                                    <div class="gradient-item">
+                                        <label>位置 (<span id="stopPositionValue">0</span>%)</label>
+                                        <input type="range" id="stopPosition" min="0" max="100" value="0">
+                                    </div>
+                                    <button class="add-stop-btn" id="removeGradientStop" style="background: #f44336;">删除渐变点</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="control-item">
+                            <label>内发光</label>
+                            <input type="range" id="innerGlow" min="0" max="20" value="0">
+                        </div>
+                        <div class="control-item">
+                            <label>外发光</label>
+                            <input type="range" id="outerGlow" min="0" max="20" value="0">
+                        </div>
+                        <div class="control-item">
+                            <label>描边宽度</label>
+                            <input type="range" id="strokeWidth" min="0" max="10" value="0">
+                        </div>
+                        <div class="control-item">
+                            <label>描边颜色</label>
+                            <input type="color" id="strokeColor" value="#000000">
+                        </div>
+                    </div>
+
+                    <div class="sub-tab-content" id="shadow">
+                        <div class="control-item">
+                            <label>光源角度</label>
+                            <div class="angle-control">
+                                <input type="range" id="shadowAngle" min="0" max="360" value="45">
+                                <div class="angle-preview">
+                                    <div class="angle-indicator"></div>
+                                </div>
+                            </div>
+                            <span id="angleValue">45°</span>
+                        </div>
+                        <div class="control-item">
+                            <label>投影距离</label>
+                            <input type="range" id="shadowDistance" min="0" max="50" value="10">
+                        </div>
+                        <div class="control-item">
+                            <label>投影模糊半径</label>
+                            <input type="range" id="shadowBlur" min="0" max="50" value="0">
+                        </div>
+                        <div class="control-item">
+                            <label>投影扩散</label>
+                            <input type="range" id="shadowSpread" min="0" max="50" value="0">
+                        </div>
+                        <div class="control-item">
+                            <label>投影颜色</label>
+                            <input type="color" id="shadowColor" value="#000000">
+                        </div>
+                        <div class="control-item">
+                            <label>投影不透明度</label>
+                            <input type="range" id="shadowOpacity" min="0" max="100" value="30">
+                        </div>
+                        <div class="control-item">
+                            <label>内阴影</label>
+                            <input type="checkbox" id="isInnerShadow">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="filters">
+                <div class="control-group">
+                    <div class="control-item">
+                        <label>智能锐化</label>
+                        <input type="range" id="smartSharpen" min="0" max="100" value="0">
+                    </div>
+                    <div class="control-item">
+                        <label>模糊</label>
+                        <input type="range" id="blur" min="0" max="10" value="0">
+                    </div>
+                    <div class="control-item">
+                        <label>亮度</label>
+                        <input type="range" id="brightness" min="0" max="200" value="100">
+                    </div>
+                    <div class="control-item">
+                        <label>对比度</label>
+                        <input type="range" id="contrast" min="0" max="200" value="100">
+                    </div>
+                    <div class="control-item">
+                        <label>饱和度</label>
+                        <input type="range" id="saturate" min="0" max="200" value="100">
+                    </div>
+                    <div class="control-item">
+                        <label>色相旋转</label>
+                        <input type="range" id="hueRotate" min="0" max="360" value="0">
+                    </div>
+                    <div class="control-item">
+                        <label>灰度</label>
+                        <input type="range" id="grayscale" min="0" max="100" value="0">
+                    </div>
+                    <div class="control-item">
+                        <label>反相</label>
+                        <input type="range" id="invert" min="0" max="100" value="0">
+                    </div>
+                    <div class="control-item">
+                        <label>透明度</label>
+                        <input type="range" id="opacity" min="0" max="100" value="100">
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="adjustments">
+                <div class="control-group">
+                    <div class="control-item">
+                        <h3>色阶调整</h3>
+                        <div class="levels-control">
+                            <div class="levels-histogram">
+                                <canvas id="levelsHistogram" width="256" height="100"></canvas>
+                            </div>
+                            <div class="levels-sliders">
+                                <input type="range" id="levelBlack" min="0" max="255" value="0" class="level-slider black">
+                                <input type="range" id="levelGray" min="0" max="255" value="128" class="level-slider gray">
+                                <input type="range" id="levelWhite" min="0" max="255" value="255" class="level-slider white">
+                            </div>
+                            <div class="levels-output">
+                                <input type="range" id="outputBlack" min="0" max="255" value="0" class="output-slider">
+                                <input type="range" id="outputWhite" min="0" max="255" value="255" class="output-slider">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="control-item">
+                        <label>颜色叠加</label>
+                        <input type="color" id="colorOverlay" value="#000000">
+                        <input type="range" id="colorOverlayOpacity" min="0" max="100" value="0">
+                    </div>
+                    <div class="control-item">
+                        <label>渐变类型</label>
+                        <select id="gradientType">
+                            <option value="linear">线性渐变</option>
+                            <option value="radial">径向渐变</option>
+                        </select>
+                    </div>
+                    <div class="control-item">
+                        <label>渐变起始颜色</label>
+                        <input type="color" id="gradientColor1" value="#ff0000">
+                    </div>
+                    <div class="control-item">
+                        <label>渐变结束颜色</label>
+                        <input type="color" id="gradientColor2" value="#0000ff">
+                    </div>
+                    <div class="control-item">
+                        <label>渐变角度</label>
+                        <input type="range" id="gradientAngle" min="0" max="360" value="0">
+                    </div>
+                    <div class="control-item">
+                        <label>渐变透明度</label>
+                        <input type="range" id="gradientOpacity" min="0" max="100" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="blend-modes">
+                <div class="control-group">
+                    <div class="control-item">
+                        <label>混合模式</label>
+                        <select id="blendMode">
+                            <option value="normal">正常</option>
+                            <option value="multiply">正片叠底</option>
+                            <option value="screen">滤色</option>
+                            <option value="overlay">叠加</option>
+                            <option value="darken">变暗</option>
+                            <option value="lighten">变亮</option>
+                            <option value="color-dodge">颜色减淡</option>
+                            <option value="color-burn">颜色加深</option>
+                            <option value="hard-light">强光</option>
+                            <option value="soft-light">柔光</option>
+                            <option value="difference">差值</option>
+                            <option value="exclusion">排除</option>
+                            <option value="hue">色相</option>
+                            <option value="saturation">饱和度</option>
+                            <option value="color">颜色</option>
+                            <option value="luminosity">明度</option>
+                        </select>
+                    </div>
+                    <div class="control-item">
+                        <label>混合模式不透明度</label>
+                        <input type="range" id="blendModeOpacity" min="0" max="100" value="100">
+                        <span id="blendModeOpacityValue">100%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="effects">
+                <div class="control-group">
+                    <div class="control-item">
+                        <label>液化效果</label>
+                        <input type="range" id="liquidEffect" min="0" max="100" value="0">
+                    </div>
+                    <div class="control-item">
+                        <label>波浪效果</label>
+                        <input type="range" id="waveEffect" min="0" max="100" value="0">
+                        <div class="sub-controls">
+                            <label>波浪频率</label>
+                            <input type="range" id="waveFrequency" min="1" max="20" value="5">
+                            <label>波浪速度</label>
+                            <input type="range" id="waveSpeed" min="1" max="10" value="5">
+                        </div>
+                    </div>
+                    <div class="control-item">
+                        <label>云彩效果</label>
+                        <input type="range" id="cloudEffect" min="0" max="100" value="0">
+                        <div class="sub-controls">
+                            <label>云彩密度</label>
+                            <input type="range" id="cloudDensity" min="1" max="10" value="5">
+                        </div>
+                    </div>
+                    <div class="control-item">
+                        <label>光照效果</label>
+                        <input type="range" id="lightEffect" min="0" max="100" value="0">
+                        <div class="sub-controls">
+                            <label>光照角度</label>
+                            <input type="range" id="lightAngle" min="0" max="360" value="45">
+                            <label>光照强度</label>
+                            <input type="range" id="lightIntensity" min="1" max="10" value="5">
+                        </div>
+                    </div>
+                    <div class="control-item">
+                        <label>油画效果</label>
+                        <input type="range" id="oilPaintEffect" min="0" max="100" value="0">
+                        <div class="sub-controls">
+                            <label>笔触大小</label>
+                            <input type="range" id="brushSize" min="1" max="20" value="5">
+                        </div>
+                    </div>
+                    <div class="control-item">
+                        <label>木刻效果</label>
+                        <input type="range" id="woodcutEffect" min="0" max="100" value="0">
+                        <div class="sub-controls">
+                            <label>线条密度</label>
+                            <input type="range" id="lineDensity" min="1" max="20" value="10">
+                        </div>
+                    </div>
+                    <div class="control-item">
+                        <label>喷溅效果</label>
+                        <input type="range" id="splashEffect" min="0" max="100" value="0">
+                        <div class="sub-controls">
+                            <label>喷溅大小</label>
+                            <input type="range" id="splashSize" min="1" max="20" value="5">
+                            <label>喷溅数量</label>
+                            <input type="range" id="splashCount" min="1" max="50" value="10">
+                        </div>
+                    </div>
+                    <div class="control-item">
+                        <label>炭笔效果</label>
+                        <input type="range" id="charcoalEffect" min="0" max="100" value="0">
+                        <div class="sub-controls">
+                            <label>线条粗细</label>
+                            <input type="range" id="charcoalThickness" min="1" max="10" value="3">
+                        </div>
+                    </div>
+                    <div class="control-item">
+                        <label>粉笔效果</label>
+                        <input type="range" id="chalkEffect" min="0" max="100" value="0">
+                        <div class="sub-controls">
+                            <label>粉笔纹理</label>
+                            <input type="range" id="chalkTexture" min="1" max="10" value="5">
+                        </div>
+                    </div>
+                    <div class="control-item">
+                        <label>纹理效果</label>
+                        <input type="range" id="textureEffect" min="0" max="100" value="0">
+                        <div class="sub-controls">
+                            <label>纹理类型</label>
+                            <select id="textureType">
+                                <option value="noise">噪点</option>
+                                <option value="paper">纸张</option>
+                                <option value="canvas">画布</option>
+                                <option value="concrete">混凝土</option>
+                                <option value="leather">皮革</option>
+                            </select>
+                            <label>纹理强度</label>
+                            <input type="range" id="textureStrength" min="1" max="10" value="5">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-area">
+            <div class="preview-element" id="previewElement">
+                预览元素
+            </div>
+            <div class="image-preview-container" id="imagePreviewContainer">
+                <div class="image-preview-label">图片预览</div>
+                <img class="image-preview" id="imagePreview" style="display: none;">
+            </div>
+            <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+            <button class="image-upload-btn" id="uploadButton">上传参考图片</button>
+        </div>
+    </div>
+
+    <script>
+        // 标签页切换功能
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // 移除所有活动状态
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+
+                // 添加当前标签的活动状态
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // 获取所有控制元素
+        const controls = {
+            innerGlow: document.getElementById('innerGlow'),
+            outerGlow: document.getElementById('outerGlow'),
+            strokeWidth: document.getElementById('strokeWidth'),
+            strokeColor: document.getElementById('strokeColor'),
+            smartSharpen: document.getElementById('smartSharpen'),
+            blur: document.getElementById('blur'),
+            brightness: document.getElementById('brightness'),
+            contrast: document.getElementById('contrast'),
+            saturate: document.getElementById('saturate'),
+            hueRotate: document.getElementById('hueRotate'),
+            grayscale: document.getElementById('grayscale'),
+            invert: document.getElementById('invert'),
+            opacity: document.getElementById('opacity'),
+            blendMode: document.getElementById('blendMode'),
+            blendModeOpacity: document.getElementById('blendModeOpacity'),
+            colorOverlay: document.getElementById('colorOverlay'),
+            colorOverlayOpacity: document.getElementById('colorOverlayOpacity'),
+            gradientType: document.getElementById('gradientType'),
+            gradientColor1: document.getElementById('gradientColor1'),
+            gradientColor2: document.getElementById('gradientColor2'),
+            gradientAngle: document.getElementById('gradientAngle'),
+            gradientOpacity: document.getElementById('gradientOpacity'),
+            shadowAngle: document.getElementById('shadowAngle'),
+            shadowDistance: document.getElementById('shadowDistance'),
+            shadowBlur: document.getElementById('shadowBlur'),
+            shadowSpread: document.getElementById('shadowSpread'),
+            shadowColor: document.getElementById('shadowColor'),
+            shadowOpacity: document.getElementById('shadowOpacity'),
+            isInnerShadow: document.getElementById('isInnerShadow'),
+            radiusTopLeft: document.getElementById('radiusTopLeft'),
+            radiusTopRight: document.getElementById('radiusTopRight'),
+            radiusBottomLeft: document.getElementById('radiusBottomLeft'),
+            radiusBottomRight: document.getElementById('radiusBottomRight'),
+            linkRadius: document.getElementById('linkRadius'),
+            backgroundType: document.getElementById('backgroundType'),
+            backgroundColor: document.getElementById('backgroundColor'),
+            bgGradientType: document.getElementById('bgGradientType'),
+            bgGradientAngle: document.getElementById('bgGradientAngle'),
+            levelBlack: document.getElementById('levelBlack'),
+            levelGray: document.getElementById('levelGray'),
+            levelWhite: document.getElementById('levelWhite'),
+            outputBlack: document.getElementById('outputBlack'),
+            outputWhite: document.getElementById('outputWhite'),
+            liquidEffect: document.getElementById('liquidEffect'),
+            waveEffect: document.getElementById('waveEffect'),
+            waveFrequency: document.getElementById('waveFrequency'),
+            waveSpeed: document.getElementById('waveSpeed'),
+            cloudEffect: document.getElementById('cloudEffect'),
+            cloudDensity: document.getElementById('cloudDensity'),
+            lightEffect: document.getElementById('lightEffect'),
+            lightAngle: document.getElementById('lightAngle'),
+            lightIntensity: document.getElementById('lightIntensity'),
+            oilPaintEffect: document.getElementById('oilPaintEffect'),
+            brushSize: document.getElementById('brushSize'),
+            woodcutEffect: document.getElementById('woodcutEffect'),
+            lineDensity: document.getElementById('lineDensity'),
+            splashEffect: document.getElementById('splashEffect'),
+            splashSize: document.getElementById('splashSize'),
+            splashCount: document.getElementById('splashCount'),
+            charcoalEffect: document.getElementById('charcoalEffect'),
+            charcoalThickness: document.getElementById('charcoalThickness'),
+            chalkEffect: document.getElementById('chalkEffect'),
+            chalkTexture: document.getElementById('chalkTexture'),
+            textureEffect: document.getElementById('textureEffect'),
+            textureType: document.getElementById('textureType'),
+            textureStrength: document.getElementById('textureStrength')
+        };
+
+        // 获取预览元素
+        const previewElement = document.getElementById('previewElement');
+
+        // 子标签页切换功能
+        const subTabs = document.querySelectorAll('.sub-tab');
+        const subTabContents = document.querySelectorAll('.sub-tab-content');
+
+        subTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                subTabs.forEach(t => t.classList.remove('active'));
+                subTabContents.forEach(content => content.classList.remove('active'));
+
+                tab.classList.add('active');
+                const subTabId = tab.getAttribute('data-subtab');
+                document.getElementById(subTabId).classList.add('active');
+            });
+        });
+
+        // 更新角度指示器
+        function updateAngleIndicator() {
+            const angle = controls.shadowAngle.value;
+            const indicator = document.querySelector('.angle-indicator');
+            if (indicator) {
+                indicator.style.transform = `translate(-50%, -100%) rotate(${angle}deg)`;
+                document.getElementById('angleValue').textContent = `${angle}°`;
+            }
+        }
+
+        // 添加角度指示器拖动功能
+        const anglePreview = document.querySelector('.angle-preview');
+        const indicator = document.querySelector('.angle-indicator');
+        
+        if (anglePreview && indicator) {
+            let isDragging = false;
+            
+            anglePreview.addEventListener('mousedown', startDragging);
+            document.addEventListener('mousemove', handleDragging);
+            document.addEventListener('mouseup', stopDragging);
+            
+            function startDragging(e) {
+                isDragging = true;
+                anglePreview.style.cursor = 'grabbing';
+                updateAngleFromMouse(e);
+            }
+            
+            function handleDragging(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                updateAngleFromMouse(e);
+            }
+            
+            function stopDragging() {
+                isDragging = false;
+                anglePreview.style.cursor = 'grab';
+            }
+            
+            function updateAngleFromMouse(e) {
+                const rect = anglePreview.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                // 计算鼠标相对于中心点的角度
+                const deltaX = e.clientX - centerX;
+                const deltaY = e.clientY - centerY;
+                let angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI) + 90;
+                
+                // 确保角度在 0-360 范围内
+                angle = (angle + 360) % 360;
+                
+                // 更新角度控制器的值
+                controls.shadowAngle.value = Math.round(angle);
+                updateAngleIndicator();
+                updateStyles();
+            }
+            
+            // 添加鼠标样式
+            anglePreview.style.cursor = 'grab';
+        }
+
+        // 为角度控制器添加事件监听
+        if (controls.shadowAngle) {
+            controls.shadowAngle.addEventListener('input', () => {
+                updateAngleIndicator();
+                updateStyles();
+            });
+        }
+
+        // 初始化角度指示器
+        updateAngleIndicator();
+
+        // 计算投影偏移
+        function calculateShadowOffset(angle, distance) {
+            const angleRad = (angle - 90) * (Math.PI / 180); // 转换为弧度，减90度使0度朝上
+            const offsetX = Math.cos(angleRad) * distance;
+            const offsetY = Math.sin(angleRad) * distance;
+            return { x: offsetX, y: offsetY };
+        }
+
+        // 背景类型切换
+        controls.backgroundType.addEventListener('change', function() {
+            const isGradient = this.value === 'gradient';
+            document.getElementById('bgColorControl').style.display = isGradient ? 'none' : 'block';
+            document.getElementById('bgGradientControl').style.display = isGradient ? 'block' : 'none';
+            updateStyles();
+        });
+
+        // 圆角联动
+        function updateLinkedRadius(value) {
+            if (controls.linkRadius.checked) {
+                controls.radiusTopLeft.value = value;
+                controls.radiusTopRight.value = value;
+                controls.radiusBottomLeft.value = value;
+                controls.radiusBottomRight.value = value;
+            }
+        }
+
+        controls.radiusTopLeft.addEventListener('input', e => updateLinkedRadius(e.target.value));
+        controls.radiusTopRight.addEventListener('input', e => updateLinkedRadius(e.target.value));
+        controls.radiusBottomLeft.addEventListener('input', e => updateLinkedRadius(e.target.value));
+        controls.radiusBottomRight.addEventListener('input', e => updateLinkedRadius(e.target.value));
+
+        // 渐变点管理
+        const gradientStops = [];
+        let activeStop = null;
+        const gradientStopsContainer = document.getElementById('gradientStops');
+        const stopControls = document.getElementById('stopControls');
+        const stopColor = document.getElementById('stopColor');
+        const stopPosition = document.getElementById('stopPosition');
+        const stopPositionValue = document.getElementById('stopPositionValue');
+
+        // 初始化两个默认渐变点
+        function initGradientStops() {
+            addGradientStop('#4CAF50', 0);
+            addGradientStop('#2196F3', 100);
+            updateGradientPreview();
+        }
+
+        // 添加渐变点
+        function addGradientStop(color = '#ffffff', position = 50) {
+            const stop = {
+                color: color,
+                position: position,
+                element: document.createElement('div')
+            };
+            
+            stop.element.className = 'gradient-stop';
+            stop.element.style.left = `${position}%`;
+            
+            const colorIndicator = document.createElement('div');
+            colorIndicator.className = 'gradient-stop-color';
+            colorIndicator.style.backgroundColor = color;
+            
+            stop.element.appendChild(colorIndicator);
+            gradientStopsContainer.appendChild(stop.element);
+            gradientStops.push(stop);
+            
+            // 拖拽功能
+            stop.element.addEventListener('mousedown', (e) => {
+                const startX = e.clientX;
+                const startLeft = stop.position;
+                
+                function onMouseMove(e) {
+                    const delta = e.clientX - startX;
+                    const containerWidth = gradientStopsContainer.offsetWidth;
+                    let newPosition = startLeft + (delta / containerWidth * 100);
+                    newPosition = Math.max(0, Math.min(100, newPosition));
+                    
+                    stop.position = newPosition;
+                    stop.element.style.left = `${newPosition}%`;
+                    updateGradientPreview();
+                    
+                    if (stop === activeStop) {
+                        stopPosition.value = Math.round(newPosition);
+                        stopPositionValue.textContent = Math.round(newPosition);
+                    }
+                }
+                
+                function onMouseUp() {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                }
+                
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+            
+            // 点击选中
+            stop.element.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectGradientStop(stop);
+            });
+            
+            return stop;
+        }
+
+        // 选中渐变点
+        function selectGradientStop(stop) {
+            if (activeStop) {
+                activeStop.element.classList.remove('active');
+            }
+            activeStop = stop;
+            stop.element.classList.add('active');
+            stopControls.classList.add('active');
+            
+            stopColor.value = stop.color;
+            stopPosition.value = Math.round(stop.position);
+            stopPositionValue.textContent = Math.round(stop.position);
+        }
+
+        // 更新渐变预览
+        function updateGradientPreview() {
+            const sortedStops = [...gradientStops].sort((a, b) => a.position - b.position);
+            const gradientString = sortedStops.map(stop => `${stop.color} ${Math.round(stop.position)}%`).join(', ');
+            
+            const preview = gradientStopsContainer.querySelector('.gradient-preview');
+            const angle = controls.bgGradientAngle.value;
+            
+            if (controls.bgGradientType.value === 'linear') {
+                const gradientCSS = `linear-gradient(${angle}deg, ${gradientString})`;
+                preview.style.background = gradientCSS;
+                if (controls.backgroundType.value === 'gradient') {
+                    previewElement.style.background = gradientCSS;
+                }
+            } else {
+                const gradientCSS = `radial-gradient(circle, ${gradientString})`;
+                preview.style.background = gradientCSS;
+                if (controls.backgroundType.value === 'gradient') {
+                    previewElement.style.background = gradientCSS;
+                }
+            }
+        }
+
+        // 为渐变角度控制器添加事件监听
+        if (controls.bgGradientAngle) {
+            controls.bgGradientAngle.addEventListener('input', updateGradientPreview);
+        }
+        if (controls.bgGradientType) {
+            controls.bgGradientType.addEventListener('change', updateGradientPreview);
+        }
+
+        // 添加渐变点按钮
+        document.getElementById('addGradientStop').addEventListener('click', () => {
+            const stop = addGradientStop();
+            selectGradientStop(stop);
+            updateGradientPreview();
+        });
+
+        // 删除渐变点按钮
+        document.getElementById('removeGradientStop').addEventListener('click', () => {
+            if (activeStop && gradientStops.length > 2) {
+                const index = gradientStops.indexOf(activeStop);
+                gradientStops.splice(index, 1);
+                activeStop.element.remove();
+                activeStop = null;
+                stopControls.classList.remove('active');
+                updateGradientPreview();
+            }
+        });
+
+        // 渐变点颜色变化
+        stopColor.addEventListener('input', () => {
+            if (activeStop) {
+                activeStop.color = stopColor.value;
+                activeStop.element.querySelector('.gradient-stop-color').style.backgroundColor = stopColor.value;
+                updateGradientPreview();
+            }
+        });
+
+        // 渐变点位置变化
+        stopPosition.addEventListener('input', () => {
+            if (activeStop) {
+                const position = parseInt(stopPosition.value);
+                activeStop.position = position;
+                activeStop.element.style.left = `${position}%`;
+                stopPositionValue.textContent = position;
+                updateGradientPreview();
+            }
+        });
+
+        // 点击空白区域取消选中
+        gradientStopsContainer.addEventListener('click', (e) => {
+            if (e.target === gradientStopsContainer || e.target.classList.contains('gradient-preview')) {
+                if (activeStop) {
+                    activeStop.element.classList.remove('active');
+                    activeStop = null;
+                    stopControls.classList.remove('active');
+                }
+            }
+        });
+
+        // 初始化渐变点
+        initGradientStops();
+
+        // 更新样式函数
+        function updateStyles() {
+            const styles = [];
+            const filters = [];
+            
+            // 处理描边
+            if (controls.strokeWidth && controls.strokeWidth.value > 0) {
+                previewElement.style.border = `${controls.strokeWidth.value}px solid ${controls.strokeColor.value}`;
+            } else {
+                previewElement.style.border = 'none';
+            }
+            
+            // 处理内发光、外发光和投影
+            const shadowEffects = [];
+            
+            // 内发光
+            if (controls.innerGlow && controls.innerGlow.value > 0) {
+                shadowEffects.push(`inset 0 0 ${controls.innerGlow.value}px ${controls.innerGlow.value/2}px rgba(255, 255, 255, 0.8)`);
+            }
+            
+            // 外发光
+            if (controls.outerGlow && controls.outerGlow.value > 0) {
+                shadowEffects.push(`0 0 ${controls.outerGlow.value}px ${controls.outerGlow.value/2}px rgba(255, 255, 255, 0.8)`);
+            }
+
+            // 投影
+            if (controls.shadowDistance && controls.shadowDistance.value > 0) {
+                const angle = parseInt(controls.shadowAngle.value);
+                const distance = parseInt(controls.shadowDistance.value);
+                const blur = parseInt(controls.shadowBlur.value);
+                const spread = parseInt(controls.shadowSpread.value);
+                const opacity = controls.shadowOpacity.value / 100;
+                const color = controls.shadowColor.value;
+                
+                // 计算投影偏移
+                const angleRad = (angle - 90) * (Math.PI / 180);
+                const offsetX = Math.round(Math.cos(angleRad) * distance);
+                const offsetY = Math.round(Math.sin(angleRad) * distance);
+                
+                // 转换颜色为 rgba
+                const r = parseInt(color.slice(1, 3), 16);
+                const g = parseInt(color.slice(3, 5), 16);
+                const b = parseInt(color.slice(5, 7), 16);
+                
+                // 构建投影效果
+                const shadowEffect = controls.isInnerShadow.checked ? 'inset ' : '';
+                shadowEffects.push(`${shadowEffect}${offsetX}px ${offsetY}px ${blur}px ${spread}px rgba(${r}, ${g}, ${b}, ${opacity})`);
+            }
+            
+            // 应用所有阴影效果
+            if (shadowEffects.length > 0) {
+                previewElement.style.boxShadow = shadowEffects.join(', ');
+            } else {
+                previewElement.style.boxShadow = 'none';
+            }
+
+            // 添加特效滤镜
+            if (controls.liquidEffect && controls.liquidEffect.value > 0) {
+                const liquid = document.querySelector('#liquid feTurbulence');
+                const displace = document.querySelector('#liquid feDisplacementMap');
+                const value = controls.liquidEffect.value;
+                liquid.setAttribute('baseFrequency', 0.01 + (value * 0.001));
+                displace.setAttribute('scale', value);
+                filters.push(`url(#liquid)`);
+            }
+
+            if (controls.waveEffect && controls.waveEffect.value > 0) {
+                const wave = document.querySelector('#wave feTurbulence');
+                const displace = document.querySelector('#wave feDisplacementMap');
+                const value = controls.waveEffect.value;
+                const frequency = controls.waveFrequency.value;
+                const speed = controls.waveSpeed.value;
+                wave.setAttribute('baseFrequency', (frequency * 0.001));
+                displace.setAttribute('scale', value * 0.5);
+                // 添加动画效果
+                wave.setAttributeNS(null, 'seed', (Date.now() * speed * 0.0001) % 100);
+                requestAnimationFrame(updateStyles);
+                filters.push(`url(#wave)`);
+            }
+
+            if (controls.cloudEffect && controls.cloudEffect.value > 0) {
+                const cloud = document.querySelector('#cloud feTurbulence');
+                const blur = document.querySelector('#cloud feGaussianBlur');
+                const value = controls.cloudEffect.value;
+                const density = controls.cloudDensity.value;
+                cloud.setAttribute('baseFrequency', (density * 0.01));
+                blur.setAttribute('stdDeviation', value * 0.1);
+                filters.push(`url(#cloud)`);
+            }
+
+            if (controls.lightEffect && controls.lightEffect.value > 0) {
+                const light = document.querySelector('#light feSpecularLighting');
+                const pointLight = document.querySelector('#light fePointLight');
+                const value = controls.lightEffect.value;
+                const angle = controls.lightAngle.value;
+                const intensity = controls.lightIntensity.value;
+                light.setAttribute('surfaceScale', value * 0.2);
+                pointLight.setAttribute('x', 100 + Math.cos(angle * Math.PI / 180) * 100);
+                pointLight.setAttribute('y', 100 + Math.sin(angle * Math.PI / 180) * 100);
+                pointLight.setAttribute('z', intensity * 50);
+                filters.push(`url(#light)`);
+            }
+
+            if (controls.oilPaintEffect && controls.oilPaintEffect.value > 0) {
+                const oil = document.querySelector('#oilPaint feMorphology');
+                const saturate = document.querySelector('#oilPaint feColorMatrix');
+                const value = controls.oilPaintEffect.value;
+                const size = controls.brushSize.value;
+                oil.setAttribute('radius', size * (value * 0.01));
+                saturate.setAttribute('values', 1 + (value * 0.02));
+                filters.push(`url(#oilPaint)`);
+            }
+
+            if (controls.woodcutEffect && controls.woodcutEffect.value > 0) {
+                const woodcut = document.querySelector('#woodcut feMorphology');
+                const value = controls.woodcutEffect.value;
+                const density = controls.lineDensity.value;
+                woodcut.setAttribute('radius', density * (value * 0.01));
+                filters.push(`url(#woodcut)`);
+            }
+
+            if (controls.splashEffect && controls.splashEffect.value > 0) {
+                const splash = document.querySelector('#splash feTurbulence');
+                const displace = document.querySelector('#splash feDisplacementMap');
+                const blur = document.querySelector('#splash feGaussianBlur');
+                const value = controls.splashEffect.value;
+                const size = controls.splashSize.value;
+                const count = controls.splashCount.value;
+                splash.setAttribute('baseFrequency', count * 0.01);
+                displace.setAttribute('scale', size * (value * 0.1));
+                blur.setAttribute('stdDeviation', value * 0.05);
+                filters.push(`url(#splash)`);
+            }
+
+            if (controls.charcoalEffect && controls.charcoalEffect.value > 0) {
+                const charcoal = document.querySelector('#charcoal feMorphology');
+                const blur = document.querySelector('#charcoal feGaussianBlur');
+                const value = controls.charcoalEffect.value;
+                const thickness = controls.charcoalThickness.value;
+                charcoal.setAttribute('radius', thickness * (value * 0.01));
+                blur.setAttribute('stdDeviation', value * 0.05);
+                filters.push(`url(#charcoal)`);
+            }
+
+            if (controls.chalkEffect && controls.chalkEffect.value > 0) {
+                const chalk = document.querySelector('#chalk feTurbulence');
+                const value = controls.chalkEffect.value;
+                const texture = controls.chalkTexture.value;
+                chalk.setAttribute('baseFrequency', texture * 0.1);
+                chalk.setAttribute('numOctaves', Math.max(1, Math.floor(value * 0.1)));
+                filters.push(`url(#chalk)`);
+            }
+
+            if (controls.textureEffect && controls.textureEffect.value > 0) {
+                const texture = document.querySelector('#texture feTurbulence');
+                const composite = document.querySelector('#texture feComposite');
+                const value = controls.textureEffect.value;
+                const type = controls.textureType.value;
+                const strength = controls.textureStrength.value;
+                
+                let baseFreq;
+                switch(type) {
+                    case 'noise': baseFreq = 0.5; break;
+                    case 'paper': baseFreq = 0.1; break;
+                    case 'canvas': baseFreq = 0.2; break;
+                    case 'concrete': baseFreq = 0.05; break;
+                    case 'leather': baseFreq = 0.15; break;
+                    default: baseFreq = 0.1;
+                }
+                
+                texture.setAttribute('baseFrequency', baseFreq * strength * 0.1);
+                texture.setAttribute('numOctaves', Math.max(1, Math.floor(value * 0.1)));
+                filters.push(`url(#texture)`);
+            }
+
+            // 设置滤镜效果
+            previewElement.style.filter = filters.join(' ');
+
+            // 设置透明度
+            previewElement.style.opacity = controls.opacity.value / 100;
+
+            // 设置混合模式和不透明度
+            if (controls.blendMode.value !== 'normal') {
+                previewElement.style.mixBlendMode = controls.blendMode.value;
+                previewElement.style.opacity = controls.blendModeOpacity.value / 100;
+            } else {
+                previewElement.style.mixBlendMode = 'normal';
+                previewElement.style.opacity = 1;
+            }
+
+            // 设置颜色叠加
+            if (controls.colorOverlayOpacity.value > 0) {
+                previewElement.style.position = 'relative';
+                let overlay = previewElement.querySelector('.color-overlay');
+                if (!overlay) {
+                    overlay = document.createElement('div');
+                    overlay.className = 'color-overlay';
+                    overlay.style.position = 'absolute';
+                    overlay.style.top = '0';
+                    overlay.style.left = '0';
+                    overlay.style.width = '100%';
+                    overlay.style.height = '100%';
+                    overlay.style.pointerEvents = 'none';
+                    previewElement.appendChild(overlay);
+                }
+                overlay.style.backgroundColor = controls.colorOverlay.value;
+                overlay.style.opacity = controls.colorOverlayOpacity.value / 100;
+            } else {
+                const overlay = previewElement.querySelector('.color-overlay');
+                if (overlay) {
+                    overlay.remove();
+                }
+            }
+
+            // 设置渐变
+            if (controls.gradientOpacity.value > 0) {
+                previewElement.style.position = 'relative';
+                let gradient = previewElement.querySelector('.gradient-overlay');
+                if (!gradient) {
+                    gradient = document.createElement('div');
+                    gradient.className = 'gradient-overlay';
+                    gradient.style.position = 'absolute';
+                    gradient.style.top = '0';
+                    gradient.style.left = '0';
+                    gradient.style.width = '100%';
+                    gradient.style.height = '100%';
+                    gradient.style.pointerEvents = 'none';
+                    previewElement.appendChild(gradient);
+                }
+                
+                const gradientType = controls.gradientType.value;
+                const color1 = controls.gradientColor1.value;
+                const color2 = controls.gradientColor2.value;
+                const angle = controls.gradientAngle.value;
+                
+                if (gradientType === 'linear') {
+                    gradient.style.background = `linear-gradient(${angle}deg, ${color1}, ${color2})`;
+                } else {
+                    gradient.style.background = `radial-gradient(circle, ${color1}, ${color2})`;
+                }
+                
+                gradient.style.opacity = controls.gradientOpacity.value / 100;
+            } else {
+                const gradient = previewElement.querySelector('.gradient-overlay');
+                if (gradient) {
+                    gradient.remove();
+                }
+            }
+
+            // 设置圆角
+            const tl = controls.radiusTopLeft.value + 'px';
+            const tr = controls.radiusTopRight.value + 'px';
+            const bl = controls.radiusBottomLeft.value + 'px';
+            const br = controls.radiusBottomRight.value + 'px';
+            previewElement.style.borderRadius = `${tl} ${tr} ${br} ${bl}`;
+
+            // 设置背景
+            if (controls.backgroundType.value === 'color') {
+                previewElement.style.background = controls.backgroundColor.value;
+            } else {
+                const gradientType = controls.bgGradientType.value;
+                const angle = controls.bgGradientAngle.value;
+                const sortedStops = [...gradientStops].sort((a, b) => a.position - b.position);
+                const gradientString = sortedStops.map(stop => `${stop.color} ${Math.round(stop.position)}%`).join(', ');
+                
+                if (gradientType === 'linear') {
+                    previewElement.style.background = `linear-gradient(${angle}deg, ${gradientString})`;
+                } else {
+                    previewElement.style.background = `radial-gradient(circle, ${gradientString})`;
+                }
+            }
+
+            // 应用所有滤镜效果
+            if (filters.length > 0) {
+                previewElement.style.filter = filters.join(' ');
+            } else {
+                previewElement.style.filter = 'none';
+            }
+        }
+
+        // 辅助函数：将HEX颜色转换为RGBA
+        function hexToRgba(hex, alpha) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        // 为所有控制元素添加事件监听
+        Object.values(controls).forEach(control => {
+            control.addEventListener('input', updateStyles);
+        });
+
+        // 生成CSS样式文本
+        function generateCSSText() {
+            const styles = [];
+            
+            // 基础样式
+            styles.push(`width: 200px;`);
+            styles.push(`height: 200px;`);
+            
+            // 圆角
+            const tl = controls.radiusTopLeft.value + 'px';
+            const tr = controls.radiusTopRight.value + 'px';
+            const bl = controls.radiusBottomLeft.value + 'px';
+            const br = controls.radiusBottomRight.value + 'px';
+            styles.push(`border-radius: ${tl} ${tr} ${br} ${bl};`);
+            
+            // 背景
+            const gradientString = gradientStops.map(stop => `${stop.color} ${Math.round(stop.position)}%`).join(', ');
+            styles.push(`background: linear-gradient(${gradientString});`);
+            
+            // 描边
+            if (controls.strokeWidth.value > 0) {
+                styles.push(`border: ${controls.strokeWidth.value}px solid ${controls.strokeColor.value};`);
+            }
+            
+            // 阴影效果
+            const shadowStyles = [];
+            
+            // 内发光
+            if (controls.innerGlow.value > 0) {
+                shadowStyles.push(`inset 0 0 ${controls.innerGlow.value}px rgba(255,255,255,0.5)`);
+            }
+            
+            // 外发光
+            if (controls.outerGlow.value > 0) {
+                shadowStyles.push(`0 0 ${controls.outerGlow.value}px rgba(255,255,255,0.5)`);
+            }
+            
+            // 投影
+            const shadowColor = controls.shadowColor.value;
+            const shadowOpacity = controls.shadowOpacity.value / 100;
+            const rgba = hexToRgba(shadowColor, shadowOpacity);
+            const angle = parseInt(controls.shadowAngle.value);
+            const distance = parseInt(controls.shadowDistance.value);
+            const { x, y } = calculateShadowOffset(angle, distance);
+            const blur = controls.shadowBlur.value;
+            const spread = controls.shadowSpread.value;
+            const isInner = controls.isInnerShadow.checked;
+            
+            shadowStyles.push(`${isInner ? 'inset ' : ''}${Math.round(x)}px ${Math.round(y)}px ${blur}px ${spread}px ${rgba}`);
+            
+            if (shadowStyles.length > 0) {
+                styles.push(`box-shadow: ${shadowStyles.join(', ')};`);
+            }
+            
+            // 滤镜效果
+            const filters = [];
+            if (controls.smartSharpen.value > 0) {
+                const amount = controls.smartSharpen.value / 100;
+                filters.push(`contrast(${100 + amount * 50}%) brightness(${100 + amount * 10}%)`);
+            }
+            if (controls.blur.value > 0) filters.push(`blur(${controls.blur.value}px)`);
+            if (controls.brightness.value !== 100) filters.push(`brightness(${controls.brightness.value}%)`);
+            if (controls.contrast.value !== 100) filters.push(`contrast(${controls.contrast.value}%)`);
+            if (controls.saturate.value !== 100) filters.push(`saturate(${controls.saturate.value}%)`);
+            if (controls.hueRotate.value > 0) filters.push(`hue-rotate(${controls.hueRotate.value}deg)`);
+            if (controls.grayscale.value > 0) filters.push(`grayscale(${controls.grayscale.value}%)`);
+            if (controls.invert.value > 0) filters.push(`invert(${controls.invert.value}%)`);
+            
+            if (filters.length > 0) {
+                styles.push(`filter: ${filters.join(' ')};`);
+            }
+            
+            // 透明度
+            if (controls.opacity.value !== 100) {
+                styles.push(`opacity: ${controls.opacity.value / 100};`);
+            }
+            
+            // 混合模式
+            if (controls.blendMode && controls.blendMode.value !== 'normal') {
+                styles.push(`mix-blend-mode: ${controls.blendMode.value};`);
+            }
+            
+            return `.element {\n    ${styles.join('\n    ')}\n}`;
+        }
+
+        // 复制样式到剪贴板
+        function copyStylesToClipboard() {
+            const cssText = generateCSSText();
+            navigator.clipboard.writeText(cssText).then(() => {
+                showCopyTooltip('样式已复制到剪贴板！');
+            }).catch(err => {
+                showCopyTooltip('复制失败，请重试！');
+                console.error('复制失败:', err);
+            });
+        }
+
+        // 显示提示框
+        function showCopyTooltip(text) {
+            let tooltip = document.querySelector('.copy-tooltip');
+            if (!tooltip) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'copy-tooltip';
+                document.body.appendChild(tooltip);
+            }
+            
+            tooltip.textContent = text;
+            tooltip.style.opacity = '1';
+            
+            // 定位提示框
+            const previewElement = document.getElementById('previewElement');
+            const rect = previewElement.getBoundingClientRect();
+            tooltip.style.left = rect.left + (rect.width - tooltip.offsetWidth) / 2 + 'px';
+            tooltip.style.top = rect.top - tooltip.offsetHeight - 10 + 'px';
+            
+            // 3秒后隐藏提示框
+            setTimeout(() => {
+                tooltip.style.opacity = '0';
+            }, 3000);
+        }
+
+        // 为预览元素添加点击事件
+        previewElement.addEventListener('click', copyStylesToClipboard);
+
+        // 初始化色阶直方图
+        const histogramCanvas = document.getElementById('levelsHistogram');
+        const histogramCtx = histogramCanvas.getContext('2d');
+
+        function drawHistogram() {
+            // 清空画布
+            histogramCtx.clearRect(0, 0, histogramCanvas.width, histogramCanvas.height);
+            
+            // 绘制背景
+            histogramCtx.fillStyle = '#f0f0f0';
+            histogramCtx.fillRect(0, 0, histogramCanvas.width, histogramCanvas.height);
+            
+            // 模拟直方图数据
+            const data = new Array(256).fill(0);
+            for(let i = 0; i < 256; i++) {
+                data[i] = Math.random() * histogramCanvas.height;
+            }
+            
+            // 绘制直方图
+            histogramCtx.beginPath();
+            histogramCtx.moveTo(0, histogramCanvas.height);
+            
+            for(let i = 0; i < 256; i++) {
+                histogramCtx.lineTo(i, histogramCanvas.height - data[i]);
+            }
+            
+            histogramCtx.lineTo(255, histogramCanvas.height);
+            histogramCtx.closePath();
+            
+            histogramCtx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            histogramCtx.fill();
+        }
+
+        // 更新色阶效果
+        function updateLevels() {
+            const black = parseInt(controls.levelBlack.value);
+            const gray = parseInt(controls.levelGray.value);
+            const white = parseInt(controls.levelWhite.value);
+            const outputBlack = parseInt(controls.outputBlack.value);
+            const outputWhite = parseInt(controls.outputWhite.value);
+            
+            // 计算色阶调整的CSS滤镜值
+            const contrast = ((outputWhite - outputBlack) / 255) * 100;
+            const brightness = (((outputBlack + outputWhite) / 2) / 255) * 100;
+            
+            // 应用滤镜效果
+            const filters = [];
+            filters.push(`brightness(${brightness}%)`);
+            filters.push(`contrast(${contrast}%)`);
+            
+            if(black > 0) {
+                filters.push(`brightness(${100 - (black / 255 * 100)}%)`);
+            }
+            if(white < 255) {
+                filters.push(`brightness(${255 / white * 100}%)`);
+            }
+            if(gray !== 128) {
+                const gamma = Math.pow(2, (gray - 128) / 32);
+                filters.push(`brightness(${100 * gamma}%)`);
+            }
+            
+            previewElement.style.filter = filters.join(' ');
+        }
+
+        // 初始化色阶直方图
+        drawHistogram();
+
+        // 为色阶控件添加事件监听
+        controls.levelBlack.addEventListener('input', updateLevels);
+        controls.levelGray.addEventListener('input', updateLevels);
+        controls.levelWhite.addEventListener('input', updateLevels);
+        controls.outputBlack.addEventListener('input', updateLevels);
+        controls.outputWhite.addEventListener('input', updateLevels);
+
+        // 添加混合模式不透明度值显示更新
+        controls.blendModeOpacity.addEventListener('input', function() {
+            document.getElementById('blendModeOpacityValue').textContent = this.value + '%';
+            updateStyles();
+        });
+
+        // 添加图片预览相关的代码
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const imageUpload = document.getElementById('imageUpload');
+        const uploadButton = document.getElementById('uploadButton');
+        const previewLabel = document.querySelector('.image-preview-label');
+
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let imageX = 0;
+        let imageY = 0;
+
+        // 上传按钮点击事件
+        uploadButton.addEventListener('click', () => {
+            imageUpload.click();
+        });
+
+        // 文件上传处理
+        imageUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    imagePreview.src = event.target.result;
+                    imagePreview.style.display = 'block';
+                    previewLabel.style.display = 'none';
+                    
+                    // 重置图片位置
+                    imageX = 0;
+                    imageY = 0;
+                    updateImagePosition();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 拖拽开始
+        imagePreviewContainer.addEventListener('mousedown', (e) => {
+            if (imagePreview.src) {
+                isDragging = true;
+                startX = e.clientX - imageX;
+                startY = e.clientY - imageY;
+                imagePreviewContainer.style.cursor = 'grabbing';
+            }
+        });
+
+        // 拖拽中
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                e.preventDefault();
+                imageX = e.clientX - startX;
+                imageY = e.clientY - startY;
+                updateImagePosition();
+            }
+        });
+
+        // 拖拽结束
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            imagePreviewContainer.style.cursor = 'move';
+        });
+
+        // 更新图片位置
+        function updateImagePosition() {
+            imagePreview.style.transform = `translate(${imageX}px, ${imageY}px)`;
+        }
+
+        // 拖放文件处理
+        imagePreviewContainer.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            imagePreviewContainer.style.borderColor = '#4CAF50';
+        });
+
+        imagePreviewContainer.addEventListener('dragleave', () => {
+            imagePreviewContainer.style.borderColor = '#ddd';
+        });
+
+        imagePreviewContainer.addEventListener('drop', (e) => {
+            e.preventDefault();
+            imagePreviewContainer.style.borderColor = '#ddd';
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    imagePreview.src = event.target.result;
+                    imagePreview.style.display = 'block';
+                    previewLabel.style.display = 'none';
+                    
+                    // 重置图片位置
+                    imageX = 0;
+                    imageY = 0;
+                    updateImagePosition();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 图片加载完成后的处理
+        imagePreview.addEventListener('load', () => {
+            const containerWidth = imagePreviewContainer.offsetWidth;
+            const containerHeight = imagePreviewContainer.offsetHeight;
+            const imgWidth = imagePreview.naturalWidth;
+            const imgHeight = imagePreview.naturalHeight;
+            
+            // 计算适合容器的图片尺寸
+            const scale = Math.min(
+                containerWidth / imgWidth,
+                containerHeight / imgHeight
+            );
+            
+            imagePreview.style.width = `${imgWidth * scale}px`;
+            imagePreview.style.height = `${imgHeight * scale}px`;
+            
+            // 居中显示
+            imageX = (containerWidth - imgWidth * scale) / 2;
+            imageY = (containerHeight - imgHeight * scale) / 2;
+            updateImagePosition();
+        });
+    </script>
+</body>
+</html> 

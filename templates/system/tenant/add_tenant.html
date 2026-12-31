@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加租户</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="header-title">
+                    添加租户
+                </div>
+                <div class="header-actions">
+                    <button class="btn-back" onclick="onBackClick()">&times;</button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div id="tenantForm">
+                    <div class="info-section">
+                        <div class="section-title">基本信息</div>
+                        <table class="form-table">
+                            <tr>
+                                <th class="required-label">租户名称</th>
+                                <td>
+                                    <input id="tenantName" type="text" placeholder="请输入租户名称">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>状态</th>
+                                <td>
+                                    <select id="status">
+                                        <option value="1">启用</option>
+                                        <option value="0">禁用</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary" onclick="saveTenant(event)">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查URL参数中是否有id
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            
+            if (id) {
+                // 如果有id，则获取租户信息并填充表单
+                fetch(`/api/system/systenant/info?id=${id}`)
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.code === 0) {
+                            const data = result.data;
+                            // 不设置id，因为是新增
+                            document.getElementById('tenantName').value = data.tenant_name;
+                            document.getElementById('status').value = data.status;
+                        } else {
+                            dialog.error(result.msg || '获取租户信息失败');
+                        }
+                    })
+                    .catch(error => {
+                        dialog.error('系统错误，请稍后再试');
+                        console.error('Error:', error);
+                    });
+            }
+        });
+        
+        function onBackClick() {
+            if (window.parent && window.parent.tenant && typeof window.parent.tenant.loadTenants === 'function') {
+                window.parent.tenant.loadTenants();
+            }
+            if (window.parent && window.parent.dialog && window.parent.dialog.layer) {
+                window.parent.dialog.layer.closeAll();
+            } else {
+                window.close();
+            }
+        }
+        
+        function saveTenant(event) {
+            event.preventDefault();
+            
+            // 获取表单数据
+            const tenantName = document.getElementById('tenantName').value.trim();
+            const status = document.getElementById('status').value;
+            
+            // 表单验证
+            if (!tenantName) {
+                dialog.error('租户名称不能为空');
+                return;
+            }
+            
+            // 构建请求数据
+            const data = {
+                TenantName: tenantName,
+                status: parseInt(status)
+            };
+            
+            // 发送请求
+            fetch('/api/system/systenant/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.code === 0) {
+                    onBackClick();
+                } else {
+                    dialog.error(result.msg || '添加失败');
+                }
+            })
+            .catch(error => {
+                dialog.error('系统错误，请稍后再试');
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</body>
+</html> 

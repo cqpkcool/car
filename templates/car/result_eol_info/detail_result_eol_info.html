@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECU信息详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            编辑
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+
+                <tr>
+                    <th>序号</th>
+                    <td id="number">-</td>
+                </tr>
+                <tr>
+                    <th>VIN码</th>
+                    <td id="djVin">-</td>
+                </tr>
+                <tr>
+                    <th>车辆系列</th>
+                    <td id="djCxxl">-</td>
+                </tr>
+                <tr>
+                    <th>车辆型号</th>
+                    <td id="djClxh">-</td>
+                </tr>
+                <tr>
+                    <th>车辆状态</th>
+                    <td id="djCxzt">-</td>
+                </tr>
+                <tr>
+                    <th>ECU名称</th>
+                    <td id="djEcuName">-</td>
+                </tr>
+                <tr>
+                    <th>ECU类型</th>
+                    <td id="djEcuType">-</td>
+                </tr>
+                <tr>
+                    <th>ECU序号</th>
+                    <td id="djEcuId">-</td>
+                </tr>
+                <tr>
+                    <th>检测结果</th>
+                    <td id="djResultFlag">-</td>
+                </tr>
+                <tr>
+                    <th>零件号</th>
+                    <td id="djEcuPartNumber">-</td>
+                </tr>
+                <tr>
+                    <th>硬件版本</th>
+                    <td id="djEcuHardwareNumber">-</td>
+                </tr>
+                <tr>
+                    <th>软件号</th>
+                    <td id="djEcuSoftwarePartNumber">-</td>
+                </tr>
+                <tr>
+                    <th>软件版本</th>
+                    <td id="djEcuSoftwareNumber">-</td>
+                </tr>
+                <tr>
+                    <th>TUID</th>
+                    <td id="djEcuTuid">-</td>
+                </tr>
+                <tr>
+                    <th>产品日期</th>
+                    <td id="djEcuProductionDate">-</td>
+                </tr>
+                <tr>
+                    <th>供应商代码</th>
+                    <td id="djEcuSupplier">-</td>
+                </tr>
+                <tr>
+                    <th>设备代码</th>
+                    <td id="djStationCode">-</td>
+                </tr>
+                <tr>
+                    <th>设备号</th>
+                    <td id="djDeviceNumber">-</td>
+                </tr>
+                <tr>
+                    <th>测试时间</th>
+                    <td id="djTestDate">-</td>
+                </tr>
+                <tr>
+                    <th>打印标志</th>
+                    <td id="djPrintFlag">-</td>
+                </tr>
+                <tr>
+                    <th>上传标志</th>
+                    <td id="djUpFlag">-</td>
+                </tr>
+                <tr>
+                    <th>时间</th>
+                    <td id="djCDate">-</td>
+                </tr>
+                <tr>
+                    <th>时间</th>
+                    <td id="djUDate">-</td>
+                </tr>
+                <tr>
+                    <th>标志</th>
+                    <td id="mesuploadFlag1">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  number= urlParams.get('number');
+            
+            
+            fetch(`/api/car/resulteolinfo/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                   number : number
+                    
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const param = data.data;
+                     	document.getElementById('number').textContent = param.number || '-';
+                     	document.getElementById('djVin').textContent = param.djVin || '-';
+                     	document.getElementById('djCxxl').textContent = param.djCxxl || '-';
+                     	document.getElementById('djClxh').textContent = param.djClxh || '-';
+                     	document.getElementById('djCxzt').textContent = param.djCxzt || '-';
+                     	document.getElementById('djEcuName').textContent = param.djEcuName || '-';
+                     	document.getElementById('djEcuType').textContent = param.djEcuType || '-';
+                     	document.getElementById('djEcuId').textContent = param.djEcuId || '-';
+                     	document.getElementById('djResultFlag').textContent = param.djResultFlag || '-';
+                     	document.getElementById('djEcuPartNumber').textContent = param.djEcuPartNumber || '-';
+                     	document.getElementById('djEcuHardwareNumber').textContent = param.djEcuHardwareNumber || '-';
+                     	document.getElementById('djEcuSoftwarePartNumber').textContent = param.djEcuSoftwarePartNumber || '-';
+                     	document.getElementById('djEcuSoftwareNumber').textContent = param.djEcuSoftwareNumber || '-';
+                     	document.getElementById('djEcuTuid').textContent = param.djEcuTuid || '-';
+                     	document.getElementById('djEcuProductionDate').textContent = param.djEcuProductionDate || '-';
+                     	document.getElementById('djEcuSupplier').textContent = param.djEcuSupplier || '-';
+                     	document.getElementById('djStationCode').textContent = param.djStationCode || '-';
+                     	document.getElementById('djDeviceNumber').textContent = param.djDeviceNumber || '-';
+                     	document.getElementById('djTestDate').textContent = param.djTestDate || '-';
+                     	document.getElementById('djPrintFlag').textContent = param.djPrintFlag || '-';
+                     	document.getElementById('djUpFlag').textContent = param.djUpFlag || '-';
+                     	document.getElementById('djCDate').textContent = param.djCDate || '-';
+                     	document.getElementById('djUDate').textContent = param.djUDate || '-';
+                     	document.getElementById('mesuploadFlag1').textContent = param.mesuploadFlag1 || '-';
+   
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        dialog.error(data.message || '获取参数信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                })
+                .finally(() => {
+                    
+                });
+        });
+        
+	function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+    </script>
+</body>
+</html> 

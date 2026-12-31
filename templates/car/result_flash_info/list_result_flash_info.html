@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>刷写结果管理</title>
+    <script src="/static/common/js/utils.js"></script>
+    <script src="/static/common/js/table-resize.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/list.css">
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <div class="panel-header">
+             <h2 class="panel-title">刷写结果</h2>
+        </div>
+        <div class="panel-body">
+            <div class="table-toolbar">
+                <div class="search-container">
+                    <!-- 常用查询部分 -->
+                    <div class="quick-search">
+
+                        <div class="search-group" style="display: none">
+                            <label>序号</label>
+                            <input type="text" id="mEcuVehicleInfoId" placeholder="请输入序号">
+                        </div>
+                        <div class="search-group">
+                            <label>VIN码</label>
+                            <input type="text" id="mVin" placeholder="请输入VIN码">
+                        </div>
+                        <div class="search-group">
+                            <label>软件号</label>
+                            <input type="text" id="mSoftwareNo" placeholder="请输入软件号">
+                        </div>
+                        <div class="search-group">
+                            <label>文件名</label>
+                            <input type="text" id="mFileName" placeholder="请输入文件名">
+                        </div>
+                        <div class="search-group">
+                            <label>结果</label>
+                            <input type="text" id="mBrushResult" placeholder="请输入结果">
+                        </div>
+                        <div class="search-group">
+                            <label>刷写时间</label>
+                            <input type="datetime-local" id="mBrushDateStart" placeholder="请选择开始时间">
+                        </div>
+                        <div class="search-group">
+                            <label>至</label>
+                            <input type="datetime-local" id="mBrushDateEnd" placeholder="请选择结束时间">
+                        </div>
+
+                        <div class="search-group"  style="display: none">
+                            <label>用户</label>
+                            <input type="text" id="mCUserid" placeholder="请输入用户">
+                        </div>
+                        <div class="search-group" style="display: none">
+                            <label>创建时间</label>
+                            <input type="text" id="mCDate" placeholder="请输入创建时间">
+                        </div>
+                        <div class="search-group"  style="display: none">
+                            <label>用户</label>
+                            <input type="text" id="mUUserid" placeholder="请输入用户">
+                        </div>
+                        <div class="search-group" style="display: none">
+                            <label>更新时间</label>
+                            <input type="text" id="mUDate" placeholder="请输入更新时间">
+                        </div>
+                        <div class="search-group" style="display: none">
+                            <label>标志</label>
+                            <input type="text" id="mUploadFlag" placeholder="请输入标志">
+                        </div>
+                        <div class="search-group">
+                            <div class="search-header" style="display: none">
+                                <button class="search-toggle collapsed" onclick="resultFlashInfo.toggleSearch()">高级查询</button>
+                            </div>
+                            <div class="quick-search-buttons">
+                                <button class="search-btn search-btn-reset" onclick="resultFlashInfo.resetSearch()">重置</button>
+                                <button class="search-btn search-btn-primary" onclick="resultFlashInfo.doSearch()">搜索</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 高级查询表单 -->
+                    <div class="search-form collapsed" id="searchForm">
+                        <div class="search-section">
+
+                        </div>
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    {{if .add}}
+                    <button class="add-btn" onclick="resultFlashInfo.addParamDetail()">新增</button>
+                    {{end}}
+                    {{if .exportExcel}}
+                    <button class="export-btn" onclick="resultFlashInfo.exportToExcel()">导出</button>
+                    {{end}}
+                    {{if .importExcel}}
+                    <button class="export-btn" onclick="resultFlashInfo.showImportDialog()">导入</button>
+                    {{end}}
+                    {{if .delete}}
+                    <button class="batch-delete-btn" onclick="resultFlashInfo.deleteSelected()" id="batchDeleteBtn">删除</button>
+                    {{end}}
+                    <input type="file" id="importExcel" accept=".xls,.xlsx" style="display:none;"
+                           >
+                </div>
+            </div>
+            <div class="table-container">
+                <div class="loading-spinner" style="display: none;"></div>
+                <div class="table-area">
+                <table id="paramTable" data-table-id="list_result_flash_info"  class="table-compact">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="selectAll" onclick="resultFlashInfo.toggleSelectAll()">
+                            </th>
+
+                            <th>序号</th>
+                            <th>VIN码</th>
+                            <th>软件号</th>
+                            <th>文件名</th>
+                            <th>刷写时间</th>
+                            <th>结果</th>
+                            <th>用户</th>
+                            <th>创建时间</th>
+                            <th>用户</th>
+                            <th>更新时间</th>
+                            <th>标志</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paramTableBody">
+                        <!-- 数据将通过JS动态填充 -->
+                    </tbody>
+                </table>
+                </div>
+                <div id="pagination" class="table-pagination">
+                    <span class="pagination-info">
+                        共 <span id="totalRecords">0</span> 条记录，
+                        共 <span id="totalPages">0</span> 页，
+                        每页 
+                        <select id="pageSize" onchange="changePageSize()">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100" selected>100</option>
+                        </select>
+                        条
+                    </span>
+                    <button class="page-btn" onclick="resultFlashInfo.goToPage('prev')">上一页</button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn" onclick="resultFlashInfo.goToPage('next')">下一页</button>
+                    <span class="pagination-goto">
+                        跳至 <input type="number" id="pageInput" min="1" max="1" value="1"> 页
+                        <button class="page-btn" onclick="resultFlashInfo.goToSpecificPage()">确定</button>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+	class ResultFlashInfo {
+    constructor() {
+        this.colspan=11+2;
+        // 初始化配置
+        this.config = {
+            apiUrls: {
+                list: '/api/car/resultflashinfo/index',
+                delete: '/api/car/resultflashinfo/delete',
+                export: '/api/car/resultflashinfo/exportExcel',
+                import: '/api/car/resultflashinfo/importExcel',
+                add: '/view/car/resultflashinfo/add',
+                edit: '/view/car/resultflashinfo/edit',
+                detail: '/view/car/resultflashinfo/detail'
+            },
+            searchFields: ['mEcuVehicleInfoId','mVin','mSoftwareNo','mFileName'
+                ,'mBrushDate','mBrushResult','mCUserid','mCDate','mUUserid'
+                ,'mUDate','mUploadFlag','mBrushDateStart','mBrushDateEnd'],
+            defaultPageSize: 100,
+            localStorageKey: 'result_flash_info_search_conditions'
+        };
+
+        // 初始化DOM元素引用
+        this.elements = {
+            tableBody: document.getElementById('paramTableBody'),
+            tableContainer: document.querySelector('.table-container'),
+            loadingSpinner: document.querySelector('.loading-spinner'),
+            pageInput: document.getElementById('pageInput'),
+            pageSizeSelect: document.getElementById('pageSize'),
+            totalRecords: document.getElementById('totalRecords'),
+            totalPages: document.getElementById('totalPages'),
+            batchDeleteBtn: document.getElementById('batchDeleteBtn'),
+            selectAllCheckbox: document.getElementById('selectAll'),
+            searchForm: document.getElementById('searchForm'),
+            searchToggle: document.querySelector('.search-toggle'),
+            importExcel: document.getElementById('importExcel')
+        };
+
+        // 绑定事件处理器
+        this.bindEvents();
+    }
+
+    /**
+     * 绑定事件处理器
+     */
+    bindEvents() {
+        // 页面加载完成后执行
+
+        
+        // 分页相关事件
+        this.elements.pageSizeSelect.addEventListener('change', () => this.changePageSize());
+        document.addEventListener('pageRefreshed', (event) => this.goToSpecificPage());
+        document.addEventListener('doSearch', (event) => this.doSearch());
+        // Excel导入相关事件
+        this.elements.importExcel.addEventListener('change', (event) => this.handleImportFile(event.target.files));
+    }
+
+    /**
+     * 获取分页参数
+     * @returns {Object} 包含页码和每页记录数的对象
+     */
+    getPaginationParams() {
+        return {
+            page: parseInt(this.elements.pageInput.value) || 1,
+            pageSize: parseInt(this.elements.pageSizeSelect.value) || this.config.defaultPageSize
+        };
+    }
+
+    /**
+     * 获取搜索参数
+     * @returns {Object} 搜索条件对象
+     */
+    getSearchParams() {
+        const params = {};
+        this.config.searchFields.forEach(field => {
+            const element = document.getElementById(field);
+            if (element && element.value) {
+                params[field] = element.value.trim();
+            }
+        });
+        return params;
+    }
+
+    /**
+     * 切换加载状态显示
+     * @param {boolean} show 是否显示加载状态
+     */
+    toggleLoadingState(show) {
+        this.elements.tableContainer.classList.toggle('loading', show);
+        this.elements.loadingSpinner.style.display = show ? 'block' : 'none';
+    }
+
+    /**
+     * 更新表格数据
+     * @param {Object} data 包含列表数据和分页信息的对象
+     */
+    updateTableData(data) {
+        const { list = [], total = 0, page, pageSize } = data;
+        
+        requestAnimationFrame(() => {
+            this.renderParamTable(list);
+            this.updatePaginationInfo(total, page, pageSize);
+        });
+    }
+
+    /**
+     * 更新分页信息
+     * @param {number} total 总记录数
+     * @param {number} currentPage 当前页码
+     * @param {number} pageSize 每页记录数
+     */
+    updatePaginationInfo(total, currentPage, pageSize) {
+        this.elements.totalRecords.textContent = total;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        this.elements.totalPages.textContent = totalPages;
+        this.elements.pageInput.max = totalPages;
+        this.updatePaginationButtons(currentPage, totalPages);
+    }
+
+    /**
+     * 显示错误信息
+     * @param {Error|string} error 错误信息
+     */
+    showError(error) {
+        const errorMessage = `<tr><td colspan="${this.colspan}" style="text-align: center; color: #8B0000;">加载数据失败: ${error.message || error}</td></tr>`;
+        this.elements.tableBody.innerHTML = errorMessage;
+    }
+
+    /**
+     * 加载参数列表
+     */
+    async loadParamList() {
+        const currentContent = this.elements.tableBody.innerHTML;
+        this.toggleLoadingState(true);
+
+        const paginationParams = this.getPaginationParams();
+        const searchParams = this.getSearchParams();
+        await post(this.config.apiUrls.list
+            , {
+                ...paginationParams,
+                searchCondition: searchParams
+            },(data) => {
+                if (data.code === 0) {
+                    if (!data.data) this.showError("数据格式不正确:"+data.message);
+                    this.updateTableData({
+                        ...data.data,
+                        page: paginationParams.page,
+                        pageSize: paginationParams.pageSize
+                    });
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    this.showError(data.message);
+                }
+            },
+            (error)=>{
+                this.elements.tableBody.innerHTML = currentContent;
+                this.showError(error);
+            },
+            ()=>{
+                this.toggleLoadingState(false);
+            }
+        );
+    }
+
+    /**
+     * 渲染参数表格
+     * @param {Array} params 工单参数列表
+     */
+    renderParamTable(params) {
+        let newContent = '';
+
+        if (!params || params.length === 0) {
+            newContent = `<tr><td colspan="${this.colspan}" style="text-align: center;">暂无数据</td></tr>`;
+        } else {
+            newContent = params.map(param => this.createTableRow(param)).join('');
+        }
+
+        requestAnimationFrame(() => {
+            this.elements.tableBody.innerHTML = newContent;
+        });
+    }
+
+    /**
+     * 创建表格行HTML
+     * @param {Object} param 工单参数对象
+     * @returns {string} 表格行HTML字符串
+     */
+    createTableRow(param) {
+        if (!param) return '';
+        const data = {
+            mEcuVehicleInfoId: param.mEcuVehicleInfoId
+        };
+        
+        // 对数据进行HTML转义，防止特殊字符导致JSON解析错误
+        const dataAttr = encodeURIComponent(JSON.stringify(data));
+        return `
+            <tr>
+                <td>
+                    <input type="checkbox" class="row-checkbox" data-json="${dataAttr}" onclick="resultFlashInfo.updateBatchDeleteButton()">
+                </td>
+
+                <td>${param.mEcuVehicleInfoId || '-'}</td>
+                <td>${param.mVin || '-'}</td>
+                <td>${param.mSoftwareNo || '-'}</td>
+                <td>${param.mFileName || '-'}</td>
+                <td>${param.mBrushDate || '-'}</td>
+                <td>${param.mBrushResult || '-'}</td>
+                <td>${param.mCUserid || '-'}</td>
+                <td>${param.mCDate || '-'}</td>
+                <td>${param.mUUserid || '-'}</td>
+                <td>${param.mUDate || '-'}</td>
+                <td>${param.mUploadFlag || '-'}</td>
+                <td>
+                    <div class="table-actions">
+                        {{if .detail}}
+                        <button class="action-btn action-btn-view" onclick="resultFlashInfo.viewParamDetail('${param.mEcuVehicleInfoId}')">查看</button>
+                        {{end}}
+                        {{if .edit}}
+                        <button class="action-btn action-btn-edit" onclick="resultFlashInfo.editParamDetail('${param.mEcuVehicleInfoId}')">编辑</button>
+                        {{end}}
+                        {{if .delete}}
+                        <button class="action-btn action-btn-delete" onclick="resultFlashInfo.deleteParam('${param.mEcuVehicleInfoId}')">删除</button>
+                        {{end}}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+
+    /**
+     * 查看参数详情
+     * @param {number} id 参数ID
+     */
+    viewParamDetail(mEcuVehicleInfoId) {
+        dialog.layer.open({
+            type: 2,
+            title: false,
+            area: ['100%', '100%'],
+            content: `${this.config.apiUrls.detail}?mEcuVehicleInfoId=${mEcuVehicleInfoId}`
+        });
+    }
+
+    /**
+     * 编辑参数详情
+     * @param {number} id 参数ID
+     */
+    editParamDetail(mEcuVehicleInfoId) {
+        dialog.layer.open({
+            type: 2,
+            title: false,
+            area: ['100%', '100%'],
+            content: `${this.config.apiUrls.edit}?mEcuVehicleInfoId=${mEcuVehicleInfoId}`
+        });
+    }
+
+    /**
+     * 删除参数
+     * @param {number} id 参数ID
+     */
+    deleteParam(mEcuVehicleInfoId) {
+        dialog.confirm('确定要删除该系统参数吗？').then(async confirmed => {
+            if (confirmed) {
+				await post(this.config.apiUrls.delete
+				, {
+
+                   mEcuVehicleInfoId : mEcuVehicleInfoId
+				},(data) => {
+					if (data.code === 0) {
+                        this.loadParamList();
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        dialog.error(data.message || '删除失败');
+                    }
+				},
+				(error)=>{
+                    dialog.error('删除失败，请检查网络连接');
+				},
+				()=>{
+			
+				}
+				);
+            }
+        });
+    }
+
+    /**
+     * 批量删除选中的参数
+     */
+    deleteSelected() {
+        const selectedCheckboxes = document.querySelectorAll('.row-checkbox:checked');
+        if (selectedCheckboxes.length === 0) {
+            dialog.error('请选择要删除的参数');
+            return;
+        }
+
+        dialog.confirm('确定要删除选中的系统参数吗？').then(confirmed => {
+            if (confirmed) {
+                const selectedIds = Array.from(selectedCheckboxes).map(cb => {
+                    const jsonData = cb.getAttribute('data-json');
+                    return JSON.parse(decodeURIComponent(jsonData));
+                });
+
+                Promise.all(selectedIds.map(
+                    async data => {
+                        return await post(this.config.apiUrls.delete
+                            , data, (data) => {
+                                if (data.code === 0) {
+                                    this.elements.selectAllCheckbox.checked = false;
+                                    this.loadParamList();
+                                }else if (data.code === 401) {
+                                    if (window.parent !== window) {
+                                        // 通知父页面跳转到登录页
+                                        window.top.postMessage({
+                                            type: 'AUTH_EXPIRED',
+                                            message: '登录已过期，请重新登录'
+                                        }, '*');
+                                    }
+                                }  else {
+                                    dialog.error(data.message)
+                                }
+                            },
+                            (error) => {
+                                dialog.error(error)
+                            },
+                            () => {
+                            }
+                        );
+                    }
+                ));
+            }
+        });
+    }
+
+    /**
+     * 导出Excel文件
+     */
+    exportToExcel() {
+        const searchParams = this.getSearchParams();
+        const exportBtn = document.querySelector('.export-btn[onclick="resultFlashInfo.exportToExcel()"]');
+        this.setButtonLoading(exportBtn, true);
+
+        fetch(this.config.apiUrls.export, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json;charset=UTF-8'
+                    },
+                    body: JSON.stringify({
+                        searchCondition: searchParams
+                    })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(data => {
+                                throw new Error(data.message);
+                            }
+                        )
+                    }
+                    return response.blob();
+                })
+                .then(blob => {
+                    this.downloadFile(blob, '刷写结果.xlsx');
+                })
+                .catch(error => {
+                    dialog.error(error);
+                })
+                .finally(() => {
+                    this.setButtonLoading(exportBtn, false);
+                });
+    }
+
+    /**
+     * 显示导入Excel对话框
+     */
+    showImportDialog() {
+        this.elements.importExcel.click();
+    }
+
+    /**
+     * 处理导入的Excel文件
+     * @param {FileList} files 选择的文件列表
+     */
+    handleImportFile(files) {
+            if (!files || files.length === 0) return;
+
+            const file = files[0];
+            if (!this.validateExcelFile(file)) {
+                this.elements.importExcel.value = '';
+                return;
+            }
+
+            const importBtn = document.querySelector('.export-btn[onclick="resultFlashInfo.showImportDialog()"]');
+            this.setButtonLoading(importBtn, true);
+            this.toggleLoadingState(true);
+
+            const formData = new FormData();
+            formData.append('file', file);
+            fetch(this.config.apiUrls.import, {
+                method: 'POST',
+                body: formData
+            }).then(response => {
+                // 1. 检查响应头,判断是否为Excel文件
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('application/vnd.openxml')) {
+                        // 是Excel文件,说明导入有错误,需要下载错误报告
+                        return response.blob().then(blob => {
+                            dialog.confirm('导入过程中发现错误，是否下载错误报告？').then(confirmed => {
+                                if (confirmed) {
+                                    this.downloadFile(blob, '导入刷写结果错误报告.xlsx');
+                                }
+                            });
+                        });
+                    }
+
+                // 2. 不是Excel文件,按JSON处理
+                return response.json().then(data => {
+                    if (data.code === 0) {
+                        // 导入成功
+                        dialog.success('导入成功');
+                        this.loadParamList();
+                        // 刷新数据表格等操作...
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        // 其他错误
+                        dialog.error(data.message || '导入失败');
+                    }
+                });
+            }).catch(error => {
+                dialog.error(error.message || '文件格式可能不正确或已损坏');
+            }).finally(() => {
+                this.toggleLoadingState(false);
+                this.setButtonLoading(importBtn, false);
+                this.elements.importExcel.value = '';
+            });
+        }
+
+    /**
+     * 验证Excel文件
+     * @param {File} file 文件对象
+     * @returns {boolean} 是否验证通过
+     */
+    validateExcelFile(file) {
+        const validExts = ['.xlsx', '.xls'];
+        const fileExt = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+        
+        if (!validExts.includes(fileExt)) {
+            dialog.error('请选择有效的Excel文件（.xls或.xlsx格式）');
+            return false;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            dialog.error('文件大小不能超过10MB');
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * 显示导入成功信息
+     * @param {Object|number} data 导入结果数据
+     */
+    showImportSuccess(data) {
+        let successMessage = '导入成功';
+        if (data && typeof data === 'object') {
+            successMessage += `，成功: ${data.success || 0}条, 失败: ${data.fail || 0}条`;
+        } else {
+            successMessage += `，共导入${data || 0}条记录`;
+        }
+        dialog.success(successMessage);
+    }
+
+    /**
+     * 设置按钮加载状态
+     * @param {HTMLElement} button 按钮元素
+     * @param {boolean} loading 是否处于加载状态
+     */
+    setButtonLoading(button, loading) {
+        if (loading) {
+            button.classList.add('btn-loading');
+            button.setAttribute('data-original-text', button.textContent);
+            button.disabled = true;
+        } else {
+            button.classList.remove('btn-loading');
+            button.textContent = button.getAttribute('data-original-text');
+            button.disabled = false;
+        }
+    }
+
+    /**
+     * 下载文件
+     * @param {Blob} blob 文件数据
+     * @param {string} filename 文件名
+     */
+    downloadFile1(blob, filename) {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    }
+    
+    		/**
+             * 下载文件
+             * @param {Blob} blob 文件数据
+             * @param {string} filename 文件名
+             */
+            async downloadFile(blob, filename) {
+                try {
+                    // 检查浏览器是否支持 showSaveFilePicker API
+                    if ('showSaveFilePicker' in window) {
+                        // 创建文件句柄
+                        const handle = await window.showSaveFilePicker({
+                            suggestedName: filename,
+                            types: [{
+                                description: 'Excel文件',
+                                accept: {
+                                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+                                    'application/vnd.ms-excel': ['.xls']
+                                }
+                            }]
+                        });
+                        
+                        // 创建可写流
+                        const writable = await handle.createWritable();
+                        // 写入数据
+                        await writable.write(blob);
+                        // 关闭流
+                        await writable.close();
+                        // debugger;
+                        // dialog.success('文件保存成功');
+                    } else {
+                        // 降级处理：使用传统的下载方式
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                    }
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        // 用户取消了保存操作
+                        console.log('用户取消了保存操作');
+                    } else {
+                        console.error('保存文件失败:', error);
+                        dialog.error('保存文件失败，请重试');
+                    }
+                }
+            }
+
+    /**
+     * 更新分页按钮
+     * @param {number} currentPage 当前页码
+     * @param {number} totalPages 总页数
+     */
+    updatePaginationButtons(currentPage, totalPages) {
+        const paginationDiv = document.querySelector('.table-pagination');
+        const buttons = paginationDiv.querySelectorAll('.page-btn:not([onclick*="resultFlashInfo.goToSpecificPage"])');
+
+        // 清除现有的数字按钮
+        buttons.forEach(btn => {
+            if (!btn.hasAttribute('onclick') || (!btn.getAttribute('onclick').includes('prev') && !btn.getAttribute('onclick').includes('next'))) {
+                btn.remove();
+            }
+        });
+
+        // 添加新的数字按钮
+        let startPage = Math.max(1, currentPage - 1);
+        let endPage = Math.min(startPage + 2, totalPages);
+
+        if (endPage - startPage < 2) {
+            startPage = Math.max(1, endPage - 2);
+        }
+
+        // 从小到大添加页码按钮
+        for (let i = startPage; i <= endPage; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+            btn.textContent = i;
+            btn.onclick = () => this.showPage(i);
+            // 在下一页按钮前面插入新的页码按钮
+            const nextBtn = paginationDiv.querySelector('.page-btn[onclick*="next"]');
+            nextBtn.insertAdjacentElement('beforebegin', btn);
+        }
+
+        // 更新上一页/下一页按钮状态
+        this.updateNavigationButtons(currentPage, totalPages);
+    }
+
+    /**
+     * 更新导航按钮状态（上一页/下一页）
+     * @param {number} currentPage 当前页码
+     * @param {number} totalPages 总页数
+     */
+    updateNavigationButtons(currentPage, totalPages) {
+        const prevButton = document.querySelector('.page-btn[onclick*="prev"]');
+        const nextButton = document.querySelector('.page-btn[onclick*="next"]');
+
+        if (prevButton) {
+            prevButton.disabled = currentPage === 1;
+            prevButton.style.opacity = currentPage === 1 ? '0.5' : '1';
+            prevButton.style.cursor = currentPage === 1 ? 'not-allowed' : 'pointer';
+        }
+
+        if (nextButton) {
+            nextButton.disabled = currentPage === totalPages;
+            nextButton.style.opacity = currentPage === totalPages ? '0.5' : '1';
+            nextButton.style.cursor = currentPage === totalPages ? 'not-allowed' : 'pointer';
+        }
+    }
+
+    /**
+     * 显示指定页
+     * @param {number} pageNum 页码
+     */
+    showPage(pageNum) {
+        this.elements.pageInput.value = pageNum;
+        this.loadParamList();
+    }
+
+    /**
+     * 更改每页记录数
+     */
+    changePageSize() {
+        this.elements.pageInput.value = 1; // 重置为第一页
+        this.loadParamList();
+    }
+
+    /**
+     * 跳转到指定页
+     */
+    goToSpecificPage() {
+        const pageNum = parseInt(this.elements.pageInput.value);
+        const totalPages = parseInt(this.elements.totalPages.textContent);
+
+        if (pageNum >= 1 && pageNum <= totalPages) {
+            this.loadParamList();
+        } else {
+            dialog.error('请输入有效的页码！');
+            this.elements.pageInput.value = 1;
+        }
+    }
+
+    /**
+     * 上一页/下一页导航
+     * @param {string} direction 导航方向 ('prev' 或 'next')
+     */
+    goToPage(direction) {
+        const currentPage = parseInt(this.elements.pageInput.value);
+        const totalPages = parseInt(this.elements.totalPages.textContent);
+
+        if (direction === 'prev' && currentPage > 1) {
+            this.elements.pageInput.value = currentPage - 1;
+            this.loadParamList();
+        } else if (direction === 'next' && currentPage < totalPages) {
+            this.elements.pageInput.value = currentPage + 1;
+            this.loadParamList();
+        }
+    }
+
+    /**
+     * 切换高级搜索表单显示状态
+     */
+    toggleSearch() {
+        this.elements.searchForm.classList.toggle('collapsed');
+        this.elements.searchToggle.classList.toggle('collapsed');
+    }
+
+    /**
+     * 重置搜索条件
+     */
+    resetSearch() {
+        // 清除保存的搜索条件
+        this.clearSearchConditions();
+        this.config.searchFields.forEach(field => {
+            const element = document.getElementById(field);
+            if (element) {
+                element.value = '';
+            }
+        });
+        this.elements.pageInput.value = 1;
+        this.goToSpecificPage();
+    }
+
+    /**
+     * 执行搜索
+     */
+    doSearch() {
+        // 保存搜索条件
+        this.saveSearchConditions();
+        this.elements.pageInput.value = 1;
+        this.goToSpecificPage();
+    }
+
+    /**
+     * 全选/取消全选
+     */
+    toggleSelectAll() {
+        const checkboxes = document.querySelectorAll('.row-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = this.elements.selectAllCheckbox.checked;
+        });
+        this.updateBatchDeleteButton();
+    }
+
+    /**
+     * 更新批量删除按钮显示状态
+     */
+    updateBatchDeleteButton() {
+        const selectedCount = document.querySelectorAll('.row-checkbox:checked').length;
+        //this.elements.batchDeleteBtn.style.display = selectedCount > 0 ? 'inline-block' : 'none';
+    }
+
+    /**
+     * 新增参数详情
+     */
+    addParamDetail() {
+        // 检查是否有选中的记录
+        const selectedCheckboxes = document.querySelectorAll('.row-checkbox:checked');
+        if (selectedCheckboxes.length > 0) {
+            // 获取第一个选中记录的数据
+            const jsonData = selectedCheckboxes[0].getAttribute('data-json');
+            const data = JSON.parse(decodeURIComponent(jsonData));
+            
+            // 带上主键数据打开新增页面
+            dialog.layer.open({
+                type: 2,
+                title: false,
+                area: ['100%', '100%'],
+                content: `${this.config.apiUrls.add}?mEcuVehicleInfoId=${data.mEcuVehicleInfoId}`
+            });
+        } else {
+            // 没有选中记录，正常打开新增页面
+            dialog.layer.open({
+                type: 2,
+                title: false,
+                area: ['100%', '100%'],
+                content: this.config.apiUrls.add
+            });
+        }
+    }
+
+        /**
+         * 保存搜索条件到localStorage
+         */
+        saveSearchConditions() {
+            try {
+                const searchParams = this.getSearchParams();
+                localStorage.setItem(this.config.localStorageKey, JSON.stringify(searchParams));
+            } catch (error) {
+                console.warn('保存搜索条件失败:', error);
+            }
+        }
+
+        /**
+         * 从localStorage加载搜索条件
+         */
+        loadSearchConditions() {
+            try {
+                const savedConditions = localStorage.getItem(this.config.localStorageKey);
+                if (savedConditions) {
+                    const conditions = JSON.parse(savedConditions);
+                    let hasConditions = false;
+
+                    this.config.searchFields.forEach(field => {
+                        const element = document.getElementById(field);
+                        if (element && conditions[field]) {
+                            element.value = conditions[field];
+                            hasConditions = true;
+                        }
+                    });
+
+                    return hasConditions;
+                }
+            } catch (error) {
+                console.warn('加载搜索条件失败:', error);
+            }
+            return false;
+        }
+
+        /**
+         * 清除localStorage中的搜索条件
+         */
+        clearSearchConditions() {
+            try {
+                localStorage.removeItem(this.config.localStorageKey);
+                console.log('搜索条件已清除');
+            } catch (error) {
+                console.warn('清除搜索条件失败:', error);
+            }
+        }
+}
+
+// 创建全局实例
+const resultFlashInfo = new ResultFlashInfo();
+
+// 页面加载完成后执行
+document.addEventListener('DOMContentLoaded', function () {
+    resultFlashInfo.loadSearchConditions();
+    // 加载系统参数列表
+    resultFlashInfo.loadParamList();
+});
+
+// 导出全局方法供HTML调用
+window.resultFlashInfo = resultFlashInfo;
+</script>
+</body>
+</html> 

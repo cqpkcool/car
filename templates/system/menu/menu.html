@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>菜单管理</title>
+    <script src="/static/common/js/utils.js"></script>
+    <script src="/static/common/js/table-resize.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/list.css">
+    <style>
+        /* 菜单表格样式 */
+        #menuTable th:first-child,
+        #menuTable td:first-child {
+            text-align: left;
+            padding-left: 10px;
+        }
+
+        
+        /* 高亮选中行 */
+        #menuTable tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* 表格边框样式 */
+        #menuTable {
+            border-collapse: collapse;
+        }
+        
+        #menuTable th, 
+        #menuTable td {
+            border: 1px solid #ddd;
+        }
+
+        /* 确保操作列宽度足够 */
+        #menuTable th:last-child,
+        #menuTable td:last-child {
+            min-width: 180px;
+        }
+
+        .table-compact td:first-child, .table-compact th:first-child {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <div class="panel-header">
+             <h2 class="panel-title">菜单管理</h2>
+        </div>
+        <div class="panel-body">
+            <div class="table-toolbar">
+                <div class="search-container">
+                    <!-- 常用查询部分 -->
+                    <div class="quick-search">
+                        <div class="search-group">
+                            <label>菜单名称</label>
+                            <input type="text" id="menuName" placeholder="请输入菜单名称">
+                        </div>
+                        <div class="search-group">
+                            <label>路由地址</label>
+                            <input type="text" id="menuPath" placeholder="请输入路由地址">
+                        </div>
+                        <div class="search-group">
+                            <label>组件路径</label>
+                            <input type="text" id="menuComponent" placeholder="请输入组件路径">
+                        </div>
+                        <div class="search-group">
+                            <label>状态</label>
+                            <select id="status">
+                                <option value="">全部状态</option>
+                                <option value="1">启用</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                        <div class="search-group">
+                            <div class="quick-search-buttons">
+                                <button class="search-btn search-btn-reset" id="resetSearchBtn">重置</button>
+                                <button class="search-btn search-btn-primary" id="searchBtn">搜索</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <button class="add-btn" id="addMenuBtn">新增菜单</button>
+                    <button class="expand-btn" id="expandBtn">展开所有菜单</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <div class="loading-spinner" style="display: none;"></div>
+                <div class="table-area">
+                    <table id="menuTable" data-table-id="sys_menu" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th>菜单名称</th>
+                                <th>图标</th>
+                                <th>排序</th>
+                                <th>权限标识</th>
+                                <th>路由地址</th>
+                                <th>组件路径</th>
+                                <th>菜单类型</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="menuTableBody">
+                            <!-- 数据将通过JS动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="pagination" class="table-pagination">
+                    <span class="pagination-info">
+                        共 <span id="totalRecords">0</span> 条记录，
+                        共 <span id="totalPages">0</span> 页，
+                        每页 
+                        <select id="pageSize">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100" selected>100</option>
+                        </select>
+                        条
+                    </span>
+                    <button class="page-btn" id="prevPageBtn">上一页</button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn" id="nextPageBtn">下一页</button>
+                    <span class="pagination-goto">
+                        跳至 <input type="number" id="pageInput" min="1" max="1" value="1"> 页
+                        <button class="page-btn" id="goToPageBtn">确定</button>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 先加载工具库 -->
+<script src="/static/common/js/utils.js"></script>
+<!-- 再加载菜单管理脚本 -->
+<script src="/static/system/menu/js/menu.js" onerror="console.error('菜单管理脚本加载失败')"></script>
+<script>
+    // 检查脚本是否成功加载
+    window.addEventListener('load', function() {
+        if (typeof Menu !== 'function') {
+            console.error('菜单管理脚本加载失败，尝试重新加载');
+            // 重新加载脚本
+            const script = document.createElement('script');
+            script.src = '/static/system/menu/js/menu.js';
+            document.head.appendChild(script);
+        } else {
+            console.log('菜单管理脚本已成功加载');
+        }
+    });
+</script>
+
+<!-- 初始化菜单管理对象 -->
+<script>
+// 确保全局菜单对象可用
+window.menu = null;
+
+// 在DOM加载完成后初始化菜单对象
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM加载完成，初始化菜单管理对象');
+    // 检查菜单管理脚本是否已加载
+    if (typeof Menu !== 'function') {
+        console.error('Menu类未定义，尝试重新加载菜单管理脚本');
+        // 动态加载菜单管理脚本
+        const script = document.createElement('script');
+        script.src = '/static/system/menu/js/menu.js';
+        script.onload = function() {
+            console.log('菜单管理脚本加载成功，初始化菜单管理对象');
+            window.menu = new Menu();
+            console.log('菜单管理对象初始化成功');
+        };
+        script.onerror = function() {
+            console.error('菜单管理脚本加载失败');
+        };
+        document.head.appendChild(script);
+    } else {
+        // 正常初始化菜单管理对象
+        window.menu = new Menu();
+        console.log('菜单管理对象初始化成功');
+    }
+});
+
+// 存储当前选中的菜单ID和需要展开的菜单ID
+let selectedMenuId = null;
+let expandAfterRefresh = null;
+
+// 子窗口回调函数，用于新增/编辑菜单成功后刷新列表并关闭弹窗
+function onBackClick(menuId) {
+    // 设置需要展开的菜单ID
+    if (menuId && menuId !== 0) {
+        expandAfterRefresh = menuId;
+        console.log('设置需要展开的菜单ID:', menuId);
+    }
+    
+    // 刷新菜单列表
+    if (window.menu && typeof window.menu.loadMenuList === 'function') {
+        window.menu.loadMenuList();
+    }
+    
+    // 关闭弹窗
+    if (window.dialog && window.dialog.layer) {
+        window.dialog.layer.closeAll();
+    }
+}
+
+// 添加一个全局辅助函数，用于手动展开菜单（调试用）
+window.manualToggleMenu = function(menuId) {
+    const toggleIcon = document.querySelector(`.toggle-icon[data-id="${menuId}"]`);
+    if (toggleIcon) {
+        console.log('找到菜单图标，模拟点击');
+        // 模拟点击事件
+        const clickEvent = new MouseEvent('click', {
+            bubbles: true,
+            cancelable: true,
+            view: window
+        });
+        toggleIcon.dispatchEvent(clickEvent);
+    } else {
+        console.error('未找到菜单图标:', menuId);
+    }
+};
+
+// 确保DOM加载完成后执行
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM加载完成，检查按钮是否存在');
+    const addMenuBtn = document.getElementById('addMenuBtn');
+    if (addMenuBtn) {
+        console.log('在HTML中找到了新增菜单按钮');
+        addMenuBtn.addEventListener('click', function() {
+            console.log('HTML中的事件：点击了新增菜单按钮');
+            if (window.menu && typeof window.menu.addMenu === 'function') {
+                window.menu.addMenu();
+            } else {
+                console.error('menu对象或addMenu方法不存在');
+                // 备用方案，直接使用dialog.layer打开弹窗
+                if (window.dialog && window.dialog.layer) {
+                    dialog.layer.open({
+                        type: 2,
+                        title: false,
+                        area: ['100%', '100%'],
+                        content: '/view/system/sysmenu/add'
+                    });
+                } else {
+                    console.error('dialog.layer不存在，无法打开弹窗');
+                    // 最后的备用方案，直接跳转
+                    window.location.href = '/view/system/sysmenu/add';
+                }
+            }
+        });
+    } else {
+        console.error('在HTML中未找到新增菜单按钮');
+    }
+    
+    // 绑定全选/取消全选事件
+    const selectAllCheckbox = document.getElementById('selectAll');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('click', function() {
+            if (window.menu && typeof window.menu.toggleSelectAll === 'function') {
+                window.menu.toggleSelectAll();
+            }
+        });
+    }
+    
+    // 绑定搜索按钮事件
+    const searchBtn = document.getElementById('searchBtn');
+    if (searchBtn) {
+        searchBtn.addEventListener('click', function() {
+            if (window.menu && typeof window.menu.doSearch === 'function') {
+                window.menu.doSearch();
+            }
+        });
+    }
+    
+    // 绑定重置按钮事件
+    const resetSearchBtn = document.getElementById('resetSearchBtn');
+    if (resetSearchBtn) {
+        resetSearchBtn.addEventListener('click', function() {
+            if (window.menu && typeof window.menu.resetSearch === 'function') {
+                window.menu.resetSearch();
+            }
+        });
+    }
+    
+    // 绑定展开所有菜单按钮事件
+    const expandBtn = document.getElementById('expandBtn');
+    if (expandBtn) {
+        expandBtn.addEventListener('click', function() {
+            console.log('点击了展开所有菜单按钮');
+            const selectedRow = document.querySelector('#menuTableBody tr.selected-row');
+            if (selectedRow) {
+                // 如果有选中行，则展开该菜单的所有子菜单
+                const menuId = selectedRow.querySelector('.btn-edit')?.getAttribute('data-id') || 
+                              selectedRow.querySelector('.toggle-icon')?.getAttribute('data-id');
+                if (menuId) {
+                    console.log('展开选中菜单的所有子菜单，ID:', menuId);
+                    expandAllSubMenus(menuId);
+                }
+            } else {
+                // 如果没有选中行，则展开所有菜单
+                console.log('没有选中行，展开所有菜单');
+                expandAllMenus();
+            }
+        });
+    }
+    
+    // 添加菜单项展开/折叠功能和行选中功能
+    document.addEventListener('click', function(e) {
+        console.log('点击事件触发，目标元素:', e.target.tagName, e.target.className);
+        
+        // 直接检查点击的是否为菜单图标
+        if (e.target.classList.contains('menu-toggle') || e.target.classList.contains('toggle-icon')) {
+            const menuId = e.target.getAttribute('data-menu-id') || e.target.getAttribute('data-id');
+            if (menuId) {
+                console.log('HTML中捕获到菜单点击事件，菜单ID:', menuId);
+                // 直接调用Menu类的toggleChildren方法
+                if (window.menu && typeof window.menu.toggleChildren === 'function') {
+                    console.log('使用Menu类的toggleChildren方法');
+                    window.menu.toggleChildren(menuId, e.target);
+                } else {
+                    console.log('使用备用的toggleSubMenu方法');
+                    toggleSubMenu(menuId);
+                }
+                // 阻止事件冒泡
+                e.stopPropagation();
+            }
+        }
+        
+        // 添加行选中功能
+        const row = e.target.closest('tr');
+        if (row && row.parentElement.id === 'menuTableBody') {
+            highlightRow(row);
+        }
+    });
+    
+    // 监听菜单数据加载完成事件
+    document.addEventListener('menuDataLoaded', function() {
+        console.log('菜单数据加载完成，检查是否需要展开菜单');
+        if (expandAfterRefresh) {
+            console.log('需要展开菜单ID:', expandAfterRefresh);
+            
+            // 延迟执行，确保DOM已经渲染完成
+            setTimeout(() => {
+                // 直接调用展开父级菜单的方法
+                expandParentMenus(expandAfterRefresh);
+                
+                // 重置展开标记
+                expandAfterRefresh = null;
+            }, 300);
+        }
+    });
+    
+    // 添加新增子菜单按钮到所有操作列
+    addSubMenuButtons();
+});
+
+// 展开/折叠子菜单
+function toggleSubMenu(menuId, forceExpand = false) {
+    console.log(`切换菜单 ${menuId} 的展开状态，forceExpand:`, forceExpand);
+    
+    // 尝试使用菜单对象的方法
+    if (window.menu && typeof window.menu.toggleChildren === 'function') {
+        const menuToggle = document.querySelector(`.menu-toggle[data-menu-id="${menuId}"], .toggle-icon[data-id="${menuId}"]`);
+        if (menuToggle) {
+            console.log('使用菜单对象方法展开/折叠菜单');
+            // 如果强制展开，先确保图标状态正确
+            if (forceExpand && menuToggle.textContent === '▼') {
+                // 已经是展开状态，不需要操作
+                return;
+            }
+            window.menu.toggleChildren(menuId, menuToggle);
+            return;
+        }
+    }
+    
+    // 备用方案：直接操作DOM
+    console.log('使用备用方案展开/折叠菜单');
+    const subMenus = document.querySelectorAll(`tr[data-parent="${menuId}"]`);
+    const menuToggle = document.querySelector(`.menu-toggle[data-menu-id="${menuId}"], .toggle-icon[data-id="${menuId}"]`);
+    
+    if (!subMenus.length || !menuToggle) {
+        console.log('未找到子菜单或菜单展开按钮');
+        return;
+    }
+    
+    // 根据图标状态判断当前是否为折叠状态
+    const isCollapsed = menuToggle.textContent === '►' || menuToggle.textContent === '▶' || forceExpand;
+    console.log('子菜单当前状态:', isCollapsed ? '折叠' : '展开');
+    
+    // 更新图标
+    menuToggle.textContent = isCollapsed ? '▼' : '►';
+    
+    // 切换子菜单显示状态
+    subMenus.forEach(item => {
+        // 明确设置表格行的显示状态
+        item.style.display = isCollapsed ? 'table-row' : 'none';
+    });
+    
+    if (!isCollapsed) {
+        // 同时隐藏该子菜单的所有子菜单
+        subMenus.forEach(item => {
+            const childToggles = item.querySelectorAll('.menu-toggle, .toggle-icon[data-id]');
+            childToggles.forEach(toggle => {
+                const childId = toggle.getAttribute('data-menu-id') || toggle.getAttribute('data-id');
+                if (childId) {
+                    const childSubMenus = document.querySelectorAll(`tr[data-parent="${childId}"]`);
+                    childSubMenus.forEach(childItem => {
+                        childItem.style.display = 'none';
+                    });
+                    toggle.textContent = '►';
+                }
+            });
+        });
+    }
+}
+
+// 高亮显示选中行
+function highlightRow(row) {
+    // 移除所有行的高亮
+    document.querySelectorAll('#menuTableBody tr').forEach(tr => {
+        tr.classList.remove('selected-row');
+    });
+    
+    // 添加当前行高亮
+    row.classList.add('selected-row');
+}
+
+// 递归展开所有父级菜单
+function expandParentMenus(menuId) {
+    console.log('开始展开菜单ID的所有父级菜单:', menuId);
+    
+    // 构建父级菜单链
+    const parentChain = buildParentChain(menuId);
+    console.log('父级菜单链:', parentChain);
+    
+    if (parentChain.length === 0) {
+        console.log('没有父级菜单，直接处理目标菜单');
+        expandAndHighlightMenu(menuId);
+        return;
+    }
+    
+    // 从最顶级的父菜单开始，逐级展开
+    expandMenuChain(parentChain, 0, menuId);
+}
+
+// 构建父级菜单链（从顶级到直接父级）
+function buildParentChain(menuId) {
+    const chain = [];
+    const allRows = document.querySelectorAll('#menuTableBody tr');
+    
+    // 递归查找父级菜单
+    function findParent(currentId) {
+        let parentId = null;
+        
+        // 查找当前菜单的父级ID
+        allRows.forEach(row => {
+            const editBtn = row.querySelector('.btn-edit');
+            if (editBtn && editBtn.getAttribute('data-id') == currentId) {
+                parentId = row.getAttribute('data-parent');
+            }
+        });
+        
+        if (parentId && parentId !== '0') {
+            // 递归查找更上级的父菜单
+            findParent(parentId);
+            // 将当前父级添加到链中
+            chain.push(parentId);
+        }
+    }
+    
+    findParent(menuId);
+    return chain;
+}
+
+// 按顺序展开菜单链
+function expandMenuChain(parentChain, index, targetMenuId) {
+    if (index >= parentChain.length) {
+        // 所有父级菜单都已展开，现在展开并高亮目标菜单
+        setTimeout(() => {
+            expandAndHighlightMenu(targetMenuId);
+        }, 150);
+        return;
+    }
+    
+    const currentParentId = parentChain[index];
+    console.log(`展开第 ${index + 1} 级父菜单:`, currentParentId);
+    
+    // 查找当前父级菜单的展开按钮
+    const parentToggle = document.querySelector(`.toggle-icon[data-id="${currentParentId}"]`);
+    if (parentToggle) {
+        // 如果父级菜单是收起状态，则展开它
+        if (parentToggle.textContent === '▶') {
+            console.log('展开父级菜单:', currentParentId);
+            
+            // 手动展开子菜单，确保中间层级正确显示
+            expandMenuManually(currentParentId, parentToggle);
+            
+            // 延迟展开下一级，确保DOM更新完成
+            setTimeout(() => {
+                expandMenuChain(parentChain, index + 1, targetMenuId);
+            }, 150);
+        } else {
+            console.log('父级菜单已展开:', currentParentId);
+            // 如果已经展开，直接处理下一级
+            expandMenuChain(parentChain, index + 1, targetMenuId);
+        }
+    } else {
+        console.log('未找到父级菜单展开按钮:', currentParentId);
+        // 如果找不到展开按钮，继续处理下一级
+        expandMenuChain(parentChain, index + 1, targetMenuId);
+    }
+}
+
+// 手动展开菜单，确保正确显示子菜单
+function expandMenuManually(parentId, toggleIcon) {
+    console.log('手动展开菜单:', parentId);
+    
+    // 更新图标
+    toggleIcon.textContent = '▼';
+    
+    // 查找并显示直接子菜单
+    const childRows = document.querySelectorAll(`tr[data-parent="${parentId}"]`);
+    console.log(`找到 ${childRows.length} 个子菜单`);
+    
+    childRows.forEach(row => {
+        console.log('显示子菜单行:', row.getAttribute('data-menu-id'));
+        row.style.display = 'table-row'; // 明确设置为table-row
+        
+        // 确保子菜单的父级菜单链也是可见的
+        ensureParentVisible(row);
+    });
+}
+
+// 确保父级菜单可见
+function ensureParentVisible(row) {
+    const parentId = row.getAttribute('data-parent');
+    if (parentId && parentId !== '0') {
+        // 查找父级菜单行
+        const parentRow = document.querySelector(`tr[data-menu-id="${parentId}"]`);
+        if (parentRow) {
+            const currentDisplay = parentRow.style.display;
+            console.log(`检查父级菜单 ${parentId} 的显示状态:`, currentDisplay);
+            
+            if (currentDisplay === 'none' || currentDisplay === '') {
+                console.log('设置父级菜单可见:', parentId);
+                parentRow.style.display = 'table-row';
+                
+                // 同时确保父级菜单的展开图标状态正确
+                const parentToggle = parentRow.querySelector('.toggle-icon[data-id]');
+                if (parentToggle && parentToggle.textContent === '▶') {
+                    console.log('更新父级菜单展开图标:', parentId);
+                    parentToggle.textContent = '▼';
+                }
+            }
+            
+            // 递归确保更上级的父菜单也可见
+            ensureParentVisible(parentRow);
+        } else {
+            console.log('未找到父级菜单行:', parentId);
+        }
+    }
+}
+
+// 调试函数：打印菜单的可见性状态
+function debugMenuVisibility(menuId) {
+    console.log('=== 调试菜单可见性 ===');
+    const allRows = document.querySelectorAll('#menuTableBody tr');
+    allRows.forEach(row => {
+        const rowMenuId = row.getAttribute('data-menu-id');
+        const parentId = row.getAttribute('data-parent');
+        const display = row.style.display;
+        const level = row.getAttribute('data-level');
+        
+        if (rowMenuId == menuId || parentId == menuId) {
+            console.log(`菜单ID: ${rowMenuId}, 父级ID: ${parentId}, 层级: ${level}, 显示状态: ${display || 'default'}`);
+        }
+    });
+    console.log('=== 调试结束 ===');
+}
+
+// 展开并高亮指定菜单
+function expandAndHighlightMenu(menuId) {
+    console.log('展开并高亮菜单:', menuId);
+    
+    // 调试：打印目标菜单的可见性状态
+    debugMenuVisibility(menuId);
+    
+    // 首先确保目标菜单及其所有父级菜单都是可见的
+    const targetRow = document.querySelector(`tr[data-menu-id="${menuId}"]`);
+    if (targetRow) {
+        console.log('找到目标菜单行，确保其可见性');
+        // 确保目标菜单行可见
+        targetRow.style.display = 'table-row';
+        // 确保所有父级菜单也可见
+        ensureParentVisible(targetRow);
+        
+        // 再次调试：打印处理后的可见性状态
+        setTimeout(() => {
+            debugMenuVisibility(menuId);
+        }, 100);
+    } else {
+        console.log('未找到目标菜单行，菜单ID:', menuId);
+    }
+    
+    // 查找目标菜单的展开按钮
+    const targetToggle = document.querySelector(`.toggle-icon[data-id="${menuId}"]`);
+    if (targetToggle) {
+        // 如果目标菜单有子菜单且是收起状态，则展开它
+        if (targetToggle.textContent === '▶') {
+            console.log('展开目标菜单:', menuId);
+            expandMenuManually(menuId, targetToggle);
+        }
+        
+        // 高亮显示目标行
+        const targetRow = targetToggle.closest('tr');
+        if (targetRow) {
+            console.log('高亮显示目标菜单行');
+            highlightRow(targetRow);
+            // 滚动到目标行
+            targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    } else {
+        console.log('未找到目标菜单展开按钮，可能是叶子节点');
+        // 如果没有展开按钮，说明是叶子节点，直接查找并高亮
+        const allRows = document.querySelectorAll('#menuTableBody tr');
+        allRows.forEach(row => {
+            const editBtn = row.querySelector('.btn-edit');
+            if (editBtn && editBtn.getAttribute('data-id') == menuId) {
+                console.log('找到目标叶子节点，确保可见并高亮显示');
+                // 确保叶子节点可见
+                row.style.display = 'table-row';
+                ensureParentVisible(row);
+                highlightRow(row);
+                // 滚动到目标行
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    }
+}
+
+// 添加子菜单
+function addSubMenu(parentId, parentName) {
+    console.log('添加子菜单，父菜单ID:', parentId, '父菜单名称:', parentName);
+    selectedMenuId = parentId;
+    
+    // 保存父菜单ID，以便在新增页面中自动选中
+    localStorage.setItem('selectedParentMenuId', parentId);
+    localStorage.setItem('selectedParentMenuName', parentName);
+    
+    if (window.dialog && window.dialog.layer) {
+        dialog.layer.open({
+            type: 2,
+            title: false,
+            area: ['100%', '100%'],
+            content: `/view/system/sysmenu/add?parentId=${parentId}&parentName=${encodeURIComponent(parentName)}`
+        });
+    } else {
+        // 备用方案，直接跳转
+        window.location.href = `/view/system/sysmenu/add?parentId=${parentId}&parentName=${encodeURIComponent(parentName)}`;
+    }
+}
+
+// 添加新增子菜单按钮到所有操作列
+function addSubMenuButtons() {
+    // 扩展原始的菜单渲染方法
+    if (window.menu) {
+        const originalRenderMenuTable = window.menu.renderMenuTable;
+        if (originalRenderMenuTable) {
+            window.menu.renderMenuTable = function(menuList) {
+                // 调用原始渲染方法
+                originalRenderMenuTable.call(window.menu, menuList);
+                
+                // 添加新增子菜单按钮
+                setTimeout(() => {
+                    const rows = document.querySelectorAll('#menuTableBody tr');
+                    rows.forEach(row => {
+                        const actionsCell = row.querySelector('td:last-child');
+                        if (actionsCell) {
+                            // 获取菜单ID和名称
+                            const menuId = row.querySelector('.toggle-icon')?.getAttribute('data-id') || 
+                                          row.querySelector('.btn-edit')?.getAttribute('data-id');
+                            
+                            if (menuId) {
+                                // 获取菜单名称
+                                const nameCell = row.querySelector('td:first-child');
+                                const menuName = nameCell ? nameCell.textContent.trim().replace(/^[▶▼\s]+/, '') : '';
+                                
+                                // 检查是否已经有新增子菜单按钮
+                                if (!actionsCell.querySelector('.btn-add')) {
+                                    // 创建新增子菜单按钮
+                                    const addBtn = document.createElement('button');
+                                    addBtn.className = 'btn-add';
+                                    addBtn.textContent = '新增子菜单';
+                                    addBtn.setAttribute('data-id', menuId);
+                                    addBtn.setAttribute('data-name', menuName);
+                                    addBtn.onclick = function() {
+                                        addSubMenu(menuId, menuName);
+                                    };
+                                    
+                                    // 添加到操作列
+                                    actionsCell.appendChild(addBtn);
+                                }
+                            }
+                        }
+                    });
+                    
+                    // 触发菜单数据加载完成事件
+                    document.dispatchEvent(new CustomEvent('menuDataLoaded'));
+                }, 100);
+            };
+        } else {
+            console.error('未找到原始的renderMenuTable方法');
+        }
+    }
+    
+    // 为现有的编辑和删除按钮添加样式
+    setTimeout(() => {
+        document.querySelectorAll('.btn-edit, .btn-delete').forEach(btn => {
+            btn.classList.add('action-btn');
+        });
+    }, 100);
+}
+
+// 监听菜单表格内容变化
+const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+        if (mutation.type === 'childList' && mutation.target.id === 'menuTableBody') {
+            // 表格内容发生变化，添加新增子菜单按钮
+            setTimeout(() => {
+                addSubMenuButtons();
+            }, 100);
+        }
+    });
+});
+
+// 开始监听表格变化
+setTimeout(() => {
+    const menuTableBody = document.getElementById('menuTableBody');
+    if (menuTableBody) {
+        observer.observe(menuTableBody, { childList: true, subtree: true });
+    }
+}, 500);
+
+// 展开所有菜单
+function expandAllMenus() {
+    console.log('执行展开所有菜单');
+    const allToggles = document.querySelectorAll('.menu-toggle, .toggle-icon');
+    console.log(`找到 ${allToggles.length} 个菜单展开按钮`);
+    
+    allToggles.forEach(toggle => {
+        const menuId = toggle.getAttribute('data-menu-id') || toggle.getAttribute('data-id');
+        if (menuId && (toggle.textContent === '►' || toggle.textContent === '▶')) {
+            console.log(`展开菜单ID: ${menuId}`);
+            // 如果菜单是折叠状态，则展开它
+            if (window.menu && typeof window.menu.toggleChildren === 'function') {
+                // 使用菜单对象的方法展开
+                window.menu.toggleChildren(menuId, toggle);
+                // 确保图标显示为展开状态
+                toggle.textContent = '▼';
+            } else {
+                // 备用方案：使用HTML中定义的toggleSubMenu函数
+                toggleSubMenu(menuId, true);
+            }
+        }
+    });
+    
+    console.log('所有菜单展开完成');
+}
+
+// 展开指定菜单的所有子菜单
+function expandAllSubMenus(parentId) {
+    console.log('展开菜单ID的所有子菜单:', parentId);
+    
+    // 首先展开当前菜单
+    const parentToggle = document.querySelector(`.menu-toggle[data-menu-id="${parentId}"], .toggle-icon[data-id="${parentId}"]`);
+    if (parentToggle && (parentToggle.textContent === '►' || parentToggle.textContent === '▶')) {
+        console.log('展开父级菜单:', parentId);
+        if (window.menu && typeof window.menu.toggleChildren === 'function') {
+            // 使用菜单对象的方法展开
+            window.menu.toggleChildren(parentId, parentToggle);
+            // 确保图标显示为展开状态
+            parentToggle.textContent = '▼';
+        } else {
+            // 备用方案：使用HTML中定义的toggleSubMenu函数
+            toggleSubMenu(parentId, true);
+        }
+    }
+    
+    // 递归展开所有子菜单
+    function expandChildren(id) {
+        // 查找所有直接子菜单
+        const childRows = document.querySelectorAll(`tr[data-parent="${id}"]`);
+        console.log(`找到 ${childRows.length} 个子菜单行，父级ID:`, id);
+        
+        childRows.forEach(row => {
+            const childId = row.getAttribute('data-menu-id');
+            if (childId) {
+                // 展开子菜单
+                const childToggle = document.querySelector(`.menu-toggle[data-menu-id="${childId}"], .toggle-icon[data-id="${childId}"]`);
+                if (childToggle && (childToggle.textContent === '►' || childToggle.textContent === '▶')) {
+                    console.log('展开子菜单:', childId);
+                    if (window.menu && typeof window.menu.toggleChildren === 'function') {
+                        // 使用菜单对象的方法展开
+                        window.menu.toggleChildren(childId, childToggle);
+                        // 确保图标显示为展开状态
+                        childToggle.textContent = '▼';
+                    } else {
+                        // 备用方案：使用HTML中定义的toggleSubMenu函数
+                        toggleSubMenu(childId, true);
+                    }
+                }
+                // 递归展开子菜单的子菜单
+                expandChildren(childId);
+            }
+        });
+    }
+    
+    // 开始递归展开
+    expandChildren(parentId);
+}
+</script>
+</body>
+</html>

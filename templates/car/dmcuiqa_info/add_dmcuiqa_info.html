@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加电机码IQA码</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 下拉框容器 */
+        .dropdown-container {
+            position: relative;
+            flex: 1;
+        }
+
+        /* 下拉列表 */
+        .dropdown-list {
+            position: fixed;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-list.show {
+            display: block;
+        }
+
+        /* 下拉选项 */
+        .dropdown-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(139, 0, 0, 0.05);
+            color: #8B0000;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item.selected {
+            background: rgba(139, 0, 0, 0.1);
+            color: #8B0000;
+            font-weight: bold;
+        }
+
+        /* 清除按钮 */
+        .clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #999;
+            display: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+
+        .clear-btn:hover {
+            color: #8B0000;
+            background: rgba(139, 0, 0, 0.1);
+        }
+
+        .clear-btn.show {
+            display: flex;
+        }
+
+        /* 输入框包装器 */
+        .select-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .select-wrapper input {
+            padding-right: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <div class="panel-header">
+            <div class="header-title">
+                添加电机码IQA码
+            </div>
+            <div class="header-actions">
+                <button class="btn-back" onclick="onBackClick()">&times;</button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div id="paramForm">
+                <div class="info-section">
+                    <table class="form-table">
+                        <tr>
+                            <td colspan="2" style="border: none;">
+                                <div class="group-title">基本信息</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">车型型号</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="carCode0" type="text" maxLength="255"
+                                               placeholder="输入或选择车型型号..." autocomplete="off">
+                                        <button class="clear-btn" id="carCode0ClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="carCode0DropdownList"></div>
+                                </div>
+                            </td>
+                            <th>车型状态</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="optionCode" type="text" maxLength="255"
+                                               placeholder="输入或选择车型状态..." autocomplete="off">
+                                        <button class="clear-btn" id="optionCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="optionCodeDropdownList"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>编码类型</th>
+                            <td>
+                                <input id="carCode" type="text" maxLength="50" placeholder="请输入编码类型">
+                            </td>
+                            <th>预留编码类型</th>
+                            <td>
+                                <input id="carCode1" type="text" maxLength="50" placeholder="请输入预留编码类型">
+
+                            </td>
+                        </tr>
+                        <td colspan="4" style="border: none;">
+                            <div class="actions-right">
+                                <button type="submit" class="btn btn-primary" onclick="saveParam(event)">保存</button>
+                                <button type="button" class="btn btn-cancel" onclick="onCancelClick()">取消</button>
+                            </div>
+                        </td>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const paramForm = {
+        carCode0: document.getElementById('carCode0'),
+        optionCode: document.getElementById('optionCode'),
+        carCode: document.getElementById('carCode'),
+        carCode1: document.getElementById('carCode1'),
+        datetime: document.getElementById('datetime')
+    };
+
+    // 保存参数
+    async function saveParam(event) {
+        event.preventDefault();
+        const formData = new FormData();
+        // 获取所有输入字段
+        const fields = [
+            'carCode0', 'optionCode', 'carCode', 'carCode1'
+        ];
+
+        // 只添加有值的字段
+        fields.forEach(field => {
+            const value = getField(field);
+            if (value) {
+                formData.append(field, value);
+            }
+        });
+
+        // 表单验证
+        if (!formData.get('carCode0')) return dialog.error('请输入车型型号');
+        try {
+            const response = await fetch('/api/car/dmcuiqainfo/add', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.code === 0) {
+                window.parent.dmcuiqaInfo.doSearch();
+                onBackClick();
+            }else if (data.code === 401) {
+                if (window.parent !== window) {
+                    // 通知父页面跳转到登录页
+                    window.top.postMessage({
+                        type: 'AUTH_EXPIRED',
+                        message: '登录已过期，请重新登录'
+                    }, '*');
+                }
+            }  else {
+                dialog.error(data.message || '添加电机码IQA码失败');
+            }
+        } catch (error) {
+            console.error('添加电机码IQA码失败:', error);
+            dialog.error('添加电机码IQA码失败，请检查网络连接');
+        }
+
+        return false;
+    }
+
+    function getField(field) {
+
+        const etui = document.getElementById(field);
+        if (etui) {
+            return etui.value;
+        }
+        return null;
+    }
+
+    function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+
+    function onCancelClick() {
+        onBackClick();
+    }
+
+    // 填充表单数据
+    function fillParamForm(param) {
+
+        if (paramForm.carCode0) {
+            paramForm.carCode0.value = param.carCode0 || '';
+        }
+        if (paramForm.optionCode) {
+            paramForm.optionCode.value = param.optionCode || '';
+        }
+        if (paramForm.carCode) {
+            paramForm.carCode.value = param.carCode || '';
+        }
+        if (paramForm.carCode1) {
+            paramForm.carCode1.value = param.carCode1 || '';
+        }
+    }
+
+    // 页面加载时获取参数信息
+    document.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const carCode0 = urlParams.get('carCode0');
+        const datetime = urlParams.get('datetime');
+        if (!carCode0 || !datetime) {
+            return;
+        }
+
+
+        try {
+            const response = await fetch(`/api/car/dmcuiqainfo/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                    carCode0: carCode0,
+                    datetime: datetime
+                })
+            })
+            const data = await response.json();
+
+            if (data.code === 0 && data.data) {
+                fillParamForm(data.data);
+            }else if (data.code === 401) {
+                if (window.parent !== window) {
+                    // 通知父页面跳转到登录页
+                    window.top.postMessage({
+                        type: 'AUTH_EXPIRED',
+                        message: '登录已过期，请重新登录'
+                    }, '*');
+                }
+            }  else {
+                dialog.error(data.message || '获取参数信息失败');
+            }
+        } catch (error) {
+            dialog.error('获取参数详情失败，请检查网络连接');
+        } finally {
+
+        }
+    });
+
+    // 下拉菜单功能
+    const dropdownFields = ['carCode0', 'optionCode'];
+
+    // 隐藏所有下拉列表
+    function hideAllDropdowns() {
+        dropdownFields.forEach(field => {
+            const dropdownList = document.getElementById(field + 'DropdownList');
+            if (dropdownList) {
+                dropdownList.classList.remove('show');
+            }
+        });
+    }
+
+    // 初始化下拉菜单
+    dropdownFields.forEach(field => {
+        initDropdown(field);
+    });
+
+    // 初始化下拉菜单
+    function initDropdown(fieldName) {
+        const input = document.getElementById(fieldName);
+        const clearBtn = document.getElementById(fieldName + 'ClearBtn');
+        const dropdownList = document.getElementById(fieldName + 'DropdownList');
+
+        if (!input || !clearBtn || !dropdownList) return;
+
+        let allOptions = [];
+
+        // 获取字段数据
+        async function fetchFieldData() {
+            try {
+                const response = await fetch(`/api/car/dmcuiqainfo/fieldValues/${fieldName}`);
+                const data = await response.json();
+                if (data.code === 0) {
+                    allOptions = data.data || [];
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }
+            } catch (error) {
+                console.error('获取字段数据失败:', error);
+            }
+        }
+
+        // 显示下拉列表
+        function showDropdown(options) {
+            // 先隐藏所有其他下拉列表
+            hideAllDropdowns();
+
+            dropdownList.innerHTML = '';
+
+            if (options.length === 0) {
+                dropdownList.classList.remove('show');
+                return;
+            }
+
+            options.forEach(option => {
+                const item = document.createElement('div');
+                item.className = 'dropdown-item';
+                item.textContent = option;
+                item.addEventListener('click', () => {
+                    input.value = option;
+                    hideDropdown();
+                    updateClearButton();
+                });
+                dropdownList.appendChild(item);
+            });
+
+            // 定位下拉列表
+            const rect = input.getBoundingClientRect();
+            dropdownList.style.left = rect.left + 'px';
+            dropdownList.style.top = (rect.bottom + window.scrollY) + 'px';
+            dropdownList.style.width = rect.width + 'px';
+            dropdownList.classList.add('show');
+        }
+
+        // 隐藏下拉列表
+        function hideDropdown() {
+            dropdownList.classList.remove('show');
+        }
+
+        // 过滤选项
+        function filterOptions(query) {
+            if (!query) return allOptions;
+            return allOptions.filter(option =>
+                option.toLowerCase().includes(query.toLowerCase())
+            );
+        }
+
+        // 更新清除按钮状态
+        function updateClearButton() {
+            if (input.value) {
+                clearBtn.classList.add('show');
+            } else {
+                clearBtn.classList.remove('show');
+            }
+        }
+
+        // 输入框获得焦点时
+        input.addEventListener('focus', async () => {
+            if (allOptions.length === 0) {
+                await fetchFieldData();
+            }
+            showDropdown(filterOptions(input.value));
+        });
+
+        // 输入框输入时
+        input.addEventListener('input', () => {
+            const filteredOptions = filterOptions(input.value);
+            showDropdown(filteredOptions);
+            updateClearButton();
+        });
+
+        // 清除按钮点击
+        clearBtn.addEventListener('click', () => {
+            input.value = '';
+            hideDropdown();
+            updateClearButton();
+            input.focus();
+        });
+
+        // 初始化清除按钮状态
+        updateClearButton();
+    }
+
+    // 点击其他地方隐藏下拉列表
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.dropdown-container')) {
+            hideAllDropdowns();
+        }
+    });
+</script>
+</body>
+</html> 

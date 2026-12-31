@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑系统参数</title>
+    <script src="/static/common/js/utils.js"></script>
+    <style>
+        :root {
+            --primary-color: #8B0000;
+            --primary-hover: #990000;
+            --border-color: #e8e8e8;
+            --bg-color: #f5f5f5;
+            --text-color: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: transparent;
+            min-height: 100vh;
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        .container {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: white;
+            width: 100%;
+        }
+
+        .panel-body {
+            padding: 12px 20px 0;
+        }
+
+        .info-section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .info-table th,
+        .info-table td {
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .info-table th {
+            text-align: left;
+            font-weight: normal;
+            width: 150px;
+            background-color: var(--bg-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background: linear-gradient(to bottom, var(--primary-color), #660000);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .switch-label {
+            display: flex;
+            align-items: center;
+        }
+
+        .switch-label span {
+            margin-left: 8px;
+        }
+
+        .loading {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(139, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .disabled-input {
+            background-color: var(--bg-color);
+            cursor: not-allowed;
+        }
+
+        .form-tips {
+            margin-top: 4px;
+            color: #666;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to bottom, var(--primary-color), #660000);
+            color: white;
+            border: 1px solid var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(to bottom, var(--primary-hover), #770000);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(139, 0, 0, 0.2);
+        }
+
+        .required-label::after {
+            content: '*';
+            color: #ff4d4f;
+            margin-left: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingIndicator" class="loading" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <div class="container">
+        <div class="panel">
+            <div class="panel-body">
+                <form id="paramForm" onsubmit="return updateParam(event)">
+                    <input type="hidden" id="paramId" name="id">
+                    <div class="info-section">
+                        <div class="section-title">基本信息</div>
+                        <table class="info-table">
+                            <tr>
+                                <th class="required-label">参数名称</th>
+                                <td>
+                                    <input type="text" id="paramName" name="paramName" class="form-control" required placeholder="请输入参数名称">
+                                    <div class="form-tips">建议使用简明扼要的描述性文字</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="required-label">参数键名</th>
+                                <td>
+                                    <input type="text" id="paramKey" name="paramKey" class="form-control" required placeholder="请输入参数键名">
+                                    <div class="form-tips">建议使用大写字母和下划线，例如：SYSTEM_CONFIG</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="required-label">参数键值</th>
+                                <td>
+                                    <input type="text" id="paramValue" name="paramValue" class="form-control" required placeholder="请输入参数键值">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>系统内置</th>
+                                <td>
+                                    <div class="switch-label">
+                                        <label class="switch">
+                                            <input type="checkbox" id="paramType" name="paramType">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span id="builtinText">否</span>
+                                    </div>
+                                    <div class="form-tips">系统内置参数不能被删除</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="info-section">
+                        <div class="section-title">其他信息</div>
+                        <table class="info-table">
+                            <tr>
+                                <th>备注</th>
+                                <td>
+                                    <textarea id="paramRemark" name="remark" class="form-control" rows="3" placeholder="请输入备注信息"></textarea>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const paramForm = {
+            id: document.getElementById('paramId'),
+            name: document.getElementById('paramName'),
+            key: document.getElementById('paramKey'),
+            value: document.getElementById('paramValue'),
+            type: document.getElementById('paramType'),
+            remark: document.getElementById('paramRemark'),
+            builtinText: document.getElementById('builtinText')
+        };
+
+        // 页面加载时获取参数信息
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramId = urlParams.get('id');
+            
+            if (!paramId) {
+                dialog.error('参数ID不能为空');
+                goBack();
+                return;
+            }
+            
+            showLoading();
+            
+            get(`/system/param/info/${paramId}`, 
+                (data) => {
+                    if (data.data) {
+                        fillParamForm(data.data);
+                    } else {
+                        dialog.error('获取参数信息失败');
+                        goBack();
+                    }
+                },
+                (error) => {
+                    console.error('获取参数详情失败:', error);
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                    goBack();
+                },
+                () => {
+                    hideLoading();
+                }
+            );
+        });
+
+        // 填充表单数据
+        function fillParamForm(param) {
+            paramForm.id.value = param.id;
+            paramForm.name.value = param.paramName || '';
+            paramForm.key.value = param.paramKey || '';
+            paramForm.value.value = param.paramValue || '';
+            paramForm.remark.value = param.remark || '';
+            
+            const isBuiltin = param.paramType === 1;
+            paramForm.type.checked = isBuiltin;
+            paramForm.builtinText.textContent = isBuiltin ? '是' : '否';
+            
+            if (isBuiltin) {
+                paramForm.key.readOnly = true;
+                paramForm.key.classList.add('disabled-input');
+            }
+        }
+        
+        // 处理系统内置开关状态变化
+        paramForm.type.addEventListener('change', function() {
+            const isBuiltin = this.checked;
+            paramForm.builtinText.textContent = isBuiltin ? '是' : '否';
+            
+            if (isBuiltin) {
+                paramForm.key.readOnly = true;
+                paramForm.key.classList.add('disabled-input');
+            } else {
+                paramForm.key.readOnly = false;
+                paramForm.key.classList.remove('disabled-input');
+            }
+        });
+        
+        // 更新参数
+        async function updateParam(event) {
+            event.preventDefault();
+            
+            const paramData = {
+                id: paramForm.id.value,
+                paramName: paramForm.name.value,
+                paramKey: paramForm.key.value,
+                paramValue: paramForm.value.value,
+                paramType: paramForm.type.checked ? 1 : 0,
+                remark: paramForm.remark.value
+            };
+            
+            if (!paramData.id) {
+                dialog.error('参数ID不能为空');
+                return false;
+            }
+            
+            if (!paramData.paramName) {
+                dialog.error('请输入参数名称');
+                paramForm.name.focus();
+                return false;
+            }
+            
+            if (!paramData.paramKey) {
+                dialog.error('请输入参数键名');
+                paramForm.key.focus();
+                return false;
+            }
+            
+            if (!paramData.paramValue) {
+                dialog.error('请输入参数键值');
+                paramForm.value.focus();
+                return false;
+            }
+            
+            showLoading();
+            
+            put('/system/param/update', paramData,
+                (data) => {
+                    window.top.pageManager.refreshPage();
+                    window.top.pageManager.closePage();
+                },
+                (error) => {
+                    console.error('更新系统参数失败:', error);
+                    dialog.error('更新系统参数失败，请检查网络连接');
+                },
+                () => {
+                    hideLoading();
+                }
+            );
+            
+            return false;
+        }
+        
+        function showLoading() {
+            loadingIndicator.style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            loadingIndicator.style.display = 'none';
+        }
+    </script>
+</body>
+</html> 

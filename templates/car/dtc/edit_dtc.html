@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑故障码</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 下拉框容器 */
+        .dropdown-container {
+            position: relative;
+            flex: 1;
+        }
+
+        /* 下拉列表 */
+        .dropdown-list {
+            position: fixed;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-list.show {
+            display: block;
+        }
+
+        /* 下拉选项 */
+        .dropdown-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(139, 0, 0, 0.05);
+            color: #8B0000;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item.selected {
+            background: rgba(139, 0, 0, 0.1);
+            color: #8B0000;
+            font-weight: bold;
+        }
+
+        /* 清除按钮 */
+        .clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #999;
+            display: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+
+        .clear-btn:hover {
+            color: #8B0000;
+            background: rgba(139, 0, 0, 0.1);
+        }
+
+        .clear-btn.show {
+            display: flex;
+        }
+
+        /* 输入框包装器 */
+        .select-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .select-wrapper input {
+            padding-right: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingIndicator" class="loading" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <div class="container">
+        <div class="panel">
+		    <div class="panel-header">
+		        <div class="header-title">
+		            编辑故障码
+		        </div>
+		        <div class="header-actions">
+		            <button class="btn-back" onclick="onBackClick()">&times;</button>
+		        </div>
+		    </div>
+            <div class="panel-body">
+                <div id="paramForm" >
+                    <div class="info-section">
+                        <table class="form-table">
+                        <tr>
+                            <td colspan="2" style="border: none;">
+                                <div class="group-title">基本信息</div>
+                            </td>
+                        </tr>
+                        <tr>  
+                                <th >序号</th>
+                                <td>
+                                    <input type="text" id="id" name="id" class="form-control"  placeholder="请输入序号" readonly>
+                                    <div class="form-tips">序号不可修改</div>
+                                </td>
+  
+                                <th >ECU类型</th>
+                                <td>
+                                    <input type="text" id="ecutype" name="ecutype" class="form-control"  placeholder="请输入ECU类型" readonly>
+                                    <div class="form-tips">ECU类型不可修改</div>
+                                </td>
+                        </tr>
+                        <tr>  
+                                <th >ECU名称</th>
+                                <td>
+                                    <input type="text" id="ecuname" name="ecuname" class="form-control"  placeholder="请输入ECU名称" readonly>
+                                    <div class="form-tips">ECU名称不可修改</div>
+                                </td>
+  
+                                <th >编码</th>
+                                <td>
+                                    <input type="text" id="dcode" name="dcode" class="form-control"  placeholder="请输入编码" readonly>
+                                    <div class="form-tips">编码不可修改</div>
+                                </td>
+                        </tr>                        
+                        <tr>
+                            <th >DTC编码</th>
+                            <td>
+                                <input id="dtccode" type="text" maxLength="255" placeholder="请输入DTC编码" >
+                            
+                            </td>
+
+                            <th >故障描述</th>
+                            <td>
+                                <input id="dtcdesc" type="text" maxLength="255" placeholder="请输入故障描述" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" style="border: none;">
+                                <div class="actions-right">
+                                    <button type="submit" class="btn btn-primary" onclick="updateParam(event)">保存
+                                    </button>
+                                    <button type="button" class="btn btn-cancel" onclick="onCancelClick()">取消</button>
+                                </div>
+                            </td>
+                        </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const paramForm = {
+            id: document.getElementById('id'),
+            ecutype: document.getElementById('ecutype'),
+            ecuname: document.getElementById('ecuname'),
+            dcode: document.getElementById('dcode'),
+            dtccode: document.getElementById('dtccode'),
+            dtcdesc: document.getElementById('dtcdesc'),
+            maskFromV2: document.getElementById('maskFromV2')
+        };
+
+        // 页面加载时获取参数信息
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  id= urlParams.get('id');
+            const  ecutype= urlParams.get('ecutype');
+            const  ecuname= urlParams.get('ecuname');
+            const  dcode= urlParams.get('dcode');
+            
+            if (!id) {
+                dialog.error('序号不能为空');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch(`/api/car/dtc/detail`, {
+	                method: 'POST',
+	                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+	                body: JSON.stringify({
+                   	id : id,
+                   	ecutype : ecutype,
+                   	ecuname : ecuname,
+                   	dcode : dcode
+	                })
+           		})
+                const data = await response.json();
+                
+                if (data.code === 0 && data.data) {
+                    fillParamForm(data.data);
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '获取参数信息失败');
+                }
+            } catch (error) {
+                dialog.error('获取参数详情失败，请检查网络连接');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // 填充表单数据
+        function fillParamForm(param) {
+            if(paramForm.id){
+                paramForm.id.value = param.id || '';
+            }
+            if(paramForm.ecutype){
+                paramForm.ecutype.value = param.ecutype || '';
+            }
+            if(paramForm.ecuname){
+                paramForm.ecuname.value = param.ecuname || '';
+            }
+            if(paramForm.dcode){
+                paramForm.dcode.value = param.dcode || '';
+            }
+
+            if(paramForm.id){
+                paramForm.id.value = param.id || '';
+            }
+            if(paramForm.ecutype){
+                paramForm.ecutype.value = param.ecutype || '';
+            }
+            if(paramForm.ecuname){
+                paramForm.ecuname.value = param.ecuname || '';
+            }
+            if(paramForm.dcode){
+                paramForm.dcode.value = param.dcode || '';
+            }
+            if(paramForm.dtccode){
+                paramForm.dtccode.value = param.dtccode || '';
+            }
+            if(paramForm.dtcdesc){
+                paramForm.dtcdesc.value = param.dtcdesc || '';
+            }
+        }
+        
+        // 更新参数
+        async function updateParam(event) {
+            event.preventDefault();
+            
+            const paramData = {};
+            
+            // 获取所有输入字段
+            const fields = [
+                'id','ecutype','ecuname','dcode','dtccode','dtcdesc','maskFromV2'
+            ];
+            
+            // 只添加有值的字段
+            fields.forEach(field => {
+            	const etui=document.getElementById(field);
+            	if(etui){
+                    const value = etui.value;
+                    if (value) {
+                        paramData[field] = value.trim();
+                    }
+                }
+            });
+
+            if (!paramData.id) {
+                dialog.error('序号不能为空');
+                return false;
+            }
+            if (!paramData.ecutype) {
+                dialog.error('ECU类型不能为空');
+                return false;
+            }
+            if (!paramData.ecuname) {
+                dialog.error('ECU名称不能为空');
+                return false;
+            }
+            if (!paramData.dcode) {
+                dialog.error('编码不能为空');
+                return false;
+            }            
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/car/dtc/edit', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json;charset=UTF-8'
+                    },
+                    body: JSON.stringify(paramData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.code === 0) {
+                    window.parent.dtc.doSearch();
+                    onBackClick();
+                } else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                } else {
+                    dialog.error(data.message || '更新序号失败');
+                }
+            } catch (error) {
+                dialog.error('更新系统参数失败，请检查网络连接');
+            } finally {
+                hideLoading();
+            }
+            
+            return false;
+        }
+        
+        function showLoading() {
+            loadingIndicator.style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            loadingIndicator.style.display = 'none';
+        }
+        
+		function onBackClick() {
+	        if (window.parent && window.parent.dialog.layer) {
+	            window.parent.dialog.layer.closeAll();
+	        } else {
+	            window.close();
+	        }
+	    }
+	    
+		function onCancelClick() {
+           onBackClick();
+		}
+    </script>
+</body>
+</html> 

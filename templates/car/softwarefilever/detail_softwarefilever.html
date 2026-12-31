@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>软件版本详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            编辑
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+
+                <tr>
+                    <th>软件名称</th>
+                    <td id="softwareName">-</td>
+                </tr>
+                <tr>
+                    <th>名称</th>
+                    <td id="name">-</td>
+                </tr>
+                <tr style="display: none">
+                    <th>文件</th>
+                    <td id="softwareFile">-</td>
+                </tr>
+                <tr>
+                    <th>软件文件名称</th>
+                    <td id="softwareFileName">-</td>
+                </tr>
+                <tr>
+                    <th>该exe的版本</th>
+                    <td id="softwarever">-</td>
+                </tr>
+                <tr>
+                    <th>说明</th>
+                    <td id="instructions">-</td>
+                </tr>
+                <tr>
+                    <th>时间</th>
+                    <td id="datetime">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const softwareName = urlParams.get('softwareName');
+            
+            if (!softwareName) {
+                dialog.error('软件名称不能为空');
+                return;
+            }
+            
+            fetch(`/api/car/softwarefilever/detail/${softwareName}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const param = data.data;
+                     	document.getElementById('softwareName').textContent = param.softwareName || '-';
+                     	document.getElementById('name').textContent = param.name || '-';
+                     	document.getElementById('softwareFile').textContent = param.softwareFile || '-';
+                     	document.getElementById('softwareFileName').textContent = param.softwareFileName || '-';
+                     	document.getElementById('softwarever').textContent = param.softwarever || '-';
+                     	document.getElementById('instructions').textContent = param.instructions || '-';
+                     	document.getElementById('datetime').textContent = param.datetime || '-';
+   
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        dialog.error(data.message || '获取参数信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                })
+                .finally(() => {
+                    
+                });
+        });
+        
+	function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+    </script>
+</body>
+</html> 

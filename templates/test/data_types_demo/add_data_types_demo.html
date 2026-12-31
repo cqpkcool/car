@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加数据类型的示例表</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+		    <div class="panel-header">
+		        <div class="header-title">
+		            添加数据类型的示例表
+		        </div>
+		        <div class="header-actions">
+		            <button class="btn-back" onclick="onBackClick()">&times;</button>
+		        </div>
+		    </div>
+            <div class="panel-body">
+                <div id="paramForm" >
+                    <div class="info-section">
+                        <div class="section-title">基本信息</div>
+                        <table class="form-table">
+
+                        <tr>
+                            <th >小整数类型</th>
+                            <td>
+                                <input id="tinyNum"  type="number" placeholder="请输入小整数类型">
+                            </td> 
+                            <th >中等大小整数类型</th>
+                            <td>
+                                <input id="smallNum"  type="number" placeholder="请输入中等大小整数类型">
+                            </td> 
+                            <th >中型整数类型</th>
+                            <td>
+                                <input id="mediumNum"  type="number" placeholder="请输入中型整数类型">
+                            </td>                         </tr>
+                        <tr>
+                            <th >大整数类型</th>
+                            <td>
+                                <input id="bigNum"  type="number" placeholder="请输入大整数类型">
+                            </td> 
+                            <th >单精度浮点数类型</th>
+                            <td>
+                                <input id="floatNum"  type="number"  step="0.01" placeholder="请输入单精度浮点数类型">
+                            </td> 
+                            <th >双精度浮点数类型</th>
+                            <td>
+                                <input id="doubleNum"  type="number"  step="0.01" placeholder="请输入双精度浮点数类型">
+                            </td>                         </tr>
+                        <tr>
+                            <th >定点数类型</th>
+                            <td>
+                                <input id="decimalNum"  type="number"  step="0.01" placeholder="请输入定点数类型">
+                            </td> 
+                            <th >固定长度字符串</th>
+                            <td>
+                                <input id="charCol" type="text" maxLength="50" placeholder="请输入固定长度字符串" >
+                            
+                            </td>
+
+                            <th >可变长度字符串</th>
+                            <td>
+                                <input id="varcharCol" type="text" maxLength="255" placeholder="请输入可变长度字符串" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >文本类型</th>
+                            <td>
+                                <textarea id="textCol"  maxLength="65535"  placeholder="请输入文本类型" class="custom-remark"></textarea>
+                            </td> 
+                            <th >短文本类型</th>
+                            <td>
+                                <textarea id="tinyText"  maxLength="255"  placeholder="请输入短文本类型" class="custom-remark"></textarea>
+                            </td> 
+                            <th >中等长度文本</th>
+                            <td>
+                                <textarea id="mediumText"  maxLength="16777215"  placeholder="请输入中等长度文本" class="custom-remark"></textarea>
+                            </td>                         </tr>
+                        <tr>
+                            <th >长文本类型</th>
+                            <td>
+                                <textarea id="longText"  maxLength="4294967295"  placeholder="请输入长文本类型" class="custom-remark"></textarea>
+                            </td> 
+                            <th >固定长度二进制数据</th>
+                            <td>
+                                <div id="binaryColFileUploadContainer" class="file-upload">
+                                    <label id="binaryColFileUploadBtn" class="file-upload-btn">
+                                        <span class="file-upload-icon">&#x2B06;</span>
+                                        <span class="file-upload-instructions">点击或拖拽文件到此处</span>
+                                        <span class="file-name" id="binaryColFileName"></span>
+                                        <input type="file" id="binaryColFileUpload" class="file-input">
+                                        <span class="file-clear-btn" id="binaryColFileClearBtn">&times;</span>
+                                    </label>
+                                </div>
+                            </td> 
+                            <th >可变长度二进制数据</th>
+                            <td>
+                                <div id="varbinaryColFileUploadContainer" class="file-upload">
+                                    <label id="varbinaryColFileUploadBtn" class="file-upload-btn">
+                                        <span class="file-upload-icon">&#x2B06;</span>
+                                        <span class="file-upload-instructions">点击或拖拽文件到此处</span>
+                                        <span class="file-name" id="varbinaryColFileName"></span>
+                                        <input type="file" id="varbinaryColFileUpload" class="file-input">
+                                        <span class="file-clear-btn" id="varbinaryColFileClearBtn">&times;</span>
+                                    </label>
+                                </div>
+                            </td>                         </tr>
+                        <tr>
+                            <th >小型BLOB</th>
+                            <td>
+                                <div id="tinyBlobColFileUploadContainer" class="file-upload">
+                                    <label id="tinyBlobColFileUploadBtn" class="file-upload-btn">
+                                        <span class="file-upload-icon">&#x2B06;</span>
+                                        <span class="file-upload-instructions">点击或拖拽文件到此处</span>
+                                        <span class="file-name" id="tinyBlobColFileName"></span>
+                                        <input type="file" id="tinyBlobColFileUpload" class="file-input">
+                                        <span class="file-clear-btn" id="tinyBlobColFileClearBtn">&times;</span>
+                                    </label>
+                                </div>
+                            </td> 
+                            <th >BLOB类型</th>
+                            <td>
+                                <div id="blobColFileUploadContainer" class="file-upload">
+                                    <label id="blobColFileUploadBtn" class="file-upload-btn">
+                                        <span class="file-upload-icon">&#x2B06;</span>
+                                        <span class="file-upload-instructions">点击或拖拽文件到此处</span>
+                                        <span class="file-name" id="blobColFileName"></span>
+                                        <input type="file" id="blobColFileUpload" class="file-input">
+                                        <span class="file-clear-btn" id="blobColFileClearBtn">&times;</span>
+                                    </label>
+                                </div>
+                            </td> 
+                            <th >中型BLOB</th>
+                            <td>
+                                <div id="mediumBlobColFileUploadContainer" class="file-upload">
+                                    <label id="mediumBlobColFileUploadBtn" class="file-upload-btn">
+                                        <span class="file-upload-icon">&#x2B06;</span>
+                                        <span class="file-upload-instructions">点击或拖拽文件到此处</span>
+                                        <span class="file-name" id="mediumBlobColFileName"></span>
+                                        <input type="file" id="mediumBlobColFileUpload" class="file-input">
+                                        <span class="file-clear-btn" id="mediumBlobColFileClearBtn">&times;</span>
+                                    </label>
+                                </div>
+                            </td>                         </tr>
+                        <tr>
+                            <th >大型BLOB</th>
+                            <td>
+                                <div id="longBlobColFileUploadContainer" class="file-upload">
+                                    <label id="longBlobColFileUploadBtn" class="file-upload-btn">
+                                        <span class="file-upload-icon">&#x2B06;</span>
+                                        <span class="file-upload-instructions">点击或拖拽文件到此处</span>
+                                        <span class="file-name" id="longBlobColFileName"></span>
+                                        <input type="file" id="longBlobColFileUpload" class="file-input">
+                                        <span class="file-clear-btn" id="longBlobColFileClearBtn">&times;</span>
+                                    </label>
+                                </div>
+                            </td> 
+                            <th >日期值</th>
+                            <td>
+                                <input id="dateCol" type="date">
+                            </td> 
+                            <th >时间值</th>
+                            <td>
+                                <input id="timeCol" type="time">
+                            </td>                         </tr>
+                        <tr>
+                            <th >年份值</th>
+                            <td>
+                                <input id="yearCol" type="text" maxLength="30" placeholder="请输入年份值" >
+                            
+                            </td>
+
+                            <th >日期时间</th>
+                            <td>
+                                <input id="datetimeCol"  type="datetime-local">
+                            </td> 
+                            <th >JSON格式数据类型</th>
+                            <td>
+                                <input id="jsonCol" type="text" maxLength="30" placeholder="请输入JSON格式数据类型" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >枚举类型</th>
+                            <td>
+                                <label class="custom-control custom-radio">
+                                    <input  type="radio" name="enumCol" value="选项1" >
+                                    <span class="checkmark"></span>
+                                    选项1
+                                </label>
+                                <label class="custom-control custom-radio">
+                                    <input  type="radio" name="enumCol" value="选项2" >
+                                    <span class="checkmark"></span>
+                                    选项2
+                                </label>
+                            </td> 
+                            <th >集合类型</th>
+                            <td>
+                                <div class="multiselect-group">
+                                    <div class="multiselect-container">
+                                        <div class="multiselect-toggle" id="setColmultiselectToggle">
+                                            <span class="multiselect-placeholder" id="multiselectPlaceholder">请选择集合类型</span>
+                                        </div>
+                                        <div class="multiselect-options" id="setColmultiselectOptions">
+                                            <div class="multiselect-search">
+                                                <input type="text" placeholder="搜索选项..." id="setColmultiselectSearch">
+                                                <div class="multiselect-select-all">
+                                                    <label class="select-all-label">
+                                                        <input type="checkbox" id="setColselectAllCheckbox">
+                                                        <span id="selectAllText">全部</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            
+                                        </div>
+                                        <input type="hidden" name="multiselect-values" id="setColmultiselectValues" >
+                                        <div class="tooltip" style="display: none;">请至少选择一个选项</div>
+                                    </div>
+                                </div>
+                            </td> 
+                            <th >位字段类型</th>
+                            <td>
+                                <input id="bitCol" type="text" maxLength="30" placeholder="请输入位字段类型" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >空间点类型</th>
+                            <td>
+                                <input id="pointCol" type="text" maxLength="30" placeholder="请输入空间点类型" >
+                            
+                            </td>
+
+                            <th >线段类型</th>
+                            <td>
+                                <input id="linestringCol" type="text" maxLength="30" placeholder="请输入线段类型" >
+                            
+                            </td>
+
+                            <th >多边形类型</th>
+                            <td>
+                                <input id="polygonCol" type="text" maxLength="30" placeholder="请输入多边形类型" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >多个点组成的集合</th>
+                            <td>
+                                <input id="multipointCol" type="text" maxLength="30" placeholder="请输入多个点组成的集合" >
+                            
+                            </td>
+
+                            <th >多条线组成的集合</th>
+                            <td>
+                                <input id="multilinestringCol" type="text" maxLength="30" placeholder="请输入多条线组成的集合" >
+                            
+                            </td>
+
+                            <th >多个多边形组成的集合</th>
+                            <td>
+                                <input id="multipolygonCol" type="text" maxLength="30" placeholder="请输入多个多边形组成的集合" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >通用几何类型</th>
+                            <td>
+                                <input id="geometryCol" type="text" maxLength="30" placeholder="请输入通用几何类型" >
+                            
+                            </td>
+
+                            <th >几何对象集合类型</th>
+                            <td>
+                                <input id="geometrycollectionCol" type="text" maxLength="30" placeholder="请输入几何对象集合类型" >
+                            
+                            </td>
+                        </tr>
+                        </table>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary" onclick="saveParam(event)">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const paramForm = {
+
+            id: document.getElementById('id'),
+            tinyNum: document.getElementById('tinyNum'),
+            smallNum: document.getElementById('smallNum'),
+            mediumNum: document.getElementById('mediumNum'),
+            bigNum: document.getElementById('bigNum'),
+            floatNum: document.getElementById('floatNum'),
+            doubleNum: document.getElementById('doubleNum'),
+            decimalNum: document.getElementById('decimalNum'),
+            charCol: document.getElementById('charCol'),
+            varcharCol: document.getElementById('varcharCol'),
+            textCol: document.getElementById('textCol'),
+            tinyText: document.getElementById('tinyText'),
+            mediumText: document.getElementById('mediumText'),
+            longText: document.getElementById('longText'),
+            binaryColUploader: new FileUploader({
+             fileUpload: document.getElementById('binaryColFileUpload'),
+             fileUploadBtn: document.getElementById('binaryColFileUploadBtn'),
+             fileUploadContainer: document.getElementById('binaryColFileUploadContainer'),
+             fileName: document.getElementById('binaryColFileName'),
+             fileClearBtn: document.getElementById('binaryColFileClearBtn')})
+            ,
+            varbinaryColUploader: new FileUploader({
+             fileUpload: document.getElementById('varbinaryColFileUpload'),
+             fileUploadBtn: document.getElementById('varbinaryColFileUploadBtn'),
+             fileUploadContainer: document.getElementById('varbinaryColFileUploadContainer'),
+             fileName: document.getElementById('varbinaryColFileName'),
+             fileClearBtn: document.getElementById('varbinaryColFileClearBtn')})
+            ,
+            tinyBlobColUploader: new FileUploader({
+             fileUpload: document.getElementById('tinyBlobColFileUpload'),
+             fileUploadBtn: document.getElementById('tinyBlobColFileUploadBtn'),
+             fileUploadContainer: document.getElementById('tinyBlobColFileUploadContainer'),
+             fileName: document.getElementById('tinyBlobColFileName'),
+             fileClearBtn: document.getElementById('tinyBlobColFileClearBtn')})
+            ,
+            blobColUploader: new FileUploader({
+             fileUpload: document.getElementById('blobColFileUpload'),
+             fileUploadBtn: document.getElementById('blobColFileUploadBtn'),
+             fileUploadContainer: document.getElementById('blobColFileUploadContainer'),
+             fileName: document.getElementById('blobColFileName'),
+             fileClearBtn: document.getElementById('blobColFileClearBtn')})
+            ,
+            mediumBlobColUploader: new FileUploader({
+             fileUpload: document.getElementById('mediumBlobColFileUpload'),
+             fileUploadBtn: document.getElementById('mediumBlobColFileUploadBtn'),
+             fileUploadContainer: document.getElementById('mediumBlobColFileUploadContainer'),
+             fileName: document.getElementById('mediumBlobColFileName'),
+             fileClearBtn: document.getElementById('mediumBlobColFileClearBtn')})
+            ,
+            longBlobColUploader: new FileUploader({
+             fileUpload: document.getElementById('longBlobColFileUpload'),
+             fileUploadBtn: document.getElementById('longBlobColFileUploadBtn'),
+             fileUploadContainer: document.getElementById('longBlobColFileUploadContainer'),
+             fileName: document.getElementById('longBlobColFileName'),
+             fileClearBtn: document.getElementById('longBlobColFileClearBtn')})
+            ,
+            dateCol: document.getElementById('dateCol'),
+            timeCol: document.getElementById('timeCol'),
+            yearCol: document.getElementById('yearCol'),
+            datetimeCol: document.getElementById('datetimeCol'),
+            timestampCol: document.getElementById('timestampCol'),
+            jsonCol: document.getElementById('jsonCol'),
+            enumCol: document.getElementById('enumCol'),
+            setCol: document.getElementById('setCol'),
+            bitCol: document.getElementById('bitCol'),
+            pointCol: document.getElementById('pointCol'),
+            linestringCol: document.getElementById('linestringCol'),
+            polygonCol: document.getElementById('polygonCol'),
+            multipointCol: document.getElementById('multipointCol'),
+            multilinestringCol: document.getElementById('multilinestringCol'),
+            multipolygonCol: document.getElementById('multipolygonCol'),
+            geometryCol: document.getElementById('geometryCol'),
+            geometrycollectionCol: document.getElementById('geometrycollectionCol')
+        };
+        // 保存参数
+        async function saveParam(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            // 获取所有输入字段
+            const fields = [
+                'tinyNum','smallNum','mediumNum','bigNum','floatNum','doubleNum','decimalNum','charCol','varcharCol','textCol','tinyText','mediumText','longText','dateCol','timeCol','yearCol','datetimeCol','jsonCol','enumCol','setCol','bitCol','pointCol','linestringCol','polygonCol','multipointCol','multilinestringCol','multipolygonCol','geometryCol','geometrycollectionCol'
+            ];
+            
+            // 只添加有值的字段
+            fields.forEach(field => {
+                const value = getField(field);
+                if (value) {
+                    formData.append(field, value);
+                }
+            });
+            const fileFields = [
+                {field: 'binaryCol', uploader: paramForm.binaryColUploader},
+                {field: 'varbinaryCol', uploader: paramForm.varbinaryColUploader},
+                {field: 'tinyBlobCol', uploader: paramForm.tinyBlobColUploader},
+                {field: 'blobCol', uploader: paramForm.blobColUploader},
+                {field: 'mediumBlobCol', uploader: paramForm.mediumBlobColUploader},
+                {field: 'longBlobCol', uploader: paramForm.longBlobColUploader}
+            ];
+            // 添加文件到FormData
+            fileFields.forEach(item => {
+                if (item.uploader && item.uploader.fileUpload.files.length > 0) {
+                    formData.append(item.field, item.uploader.fileUpload.files[0]);
+                }
+            });
+            // 表单验证
+
+            
+            try {
+                const response = await fetch('/api/test/datatypesdemo/add', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.code === 0) {
+                    window.parent.dataTypesDemo.doSearch();
+                    onBackClick();
+                } else if(data.code===401){
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.parent.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }else {
+                    dialog.error(data.message || '添加数据类型的示例表失败');
+                }
+            } catch (error) {
+                console.error('添加数据类型的示例表失败:', error);
+                dialog.error('添加数据类型的示例表失败，请检查网络连接');
+            }
+            
+            return false;
+        }
+        
+        function getField(field){
+            if (field==='enumCol'){
+                return getEnumCol(field);
+            }
+
+            const etui=document.getElementById(field);
+            if(etui) {
+                return etui.value;
+            }
+            return null;
+        }
+        
+                function getEnumCol(field) {
+            const radios = document.getElementsByName(field);
+            let selectedValue = null;
+            for (let i = 0; i < radios.length; i++) {
+                if (radios[i].checked) {
+                    selectedValue = radios[i].value;
+                    break;
+                }
+            }
+            return selectedValue;
+        }
+        
+		function onBackClick() {
+	        if (window.parent && window.parent.dialog.layer) {
+	            window.parent.dialog.layer.closeAll();
+	        } else {
+	            window.close();
+	        }
+	    }
+        // 填充表单数据
+        function fillParamForm(param) {
+
+            if(paramForm.tinyNum){
+                paramForm.tinyNum.value = param.tinyNum || '';
+            }
+            if(paramForm.smallNum){
+                paramForm.smallNum.value = param.smallNum || '';
+            }
+            if(paramForm.mediumNum){
+                paramForm.mediumNum.value = param.mediumNum || '';
+            }
+            if(paramForm.bigNum){
+                paramForm.bigNum.value = param.bigNum || '';
+            }
+            if(paramForm.floatNum){
+                paramForm.floatNum.value = param.floatNum || '';
+            }
+            if(paramForm.doubleNum){
+                paramForm.doubleNum.value = param.doubleNum || '';
+            }
+            if(paramForm.decimalNum){
+                paramForm.decimalNum.value = param.decimalNum || '';
+            }
+            if(paramForm.charCol){
+                paramForm.charCol.value = param.charCol || '';
+            }
+            if(paramForm.varcharCol){
+                paramForm.varcharCol.value = param.varcharCol || '';
+            }
+            if(paramForm.textCol){
+                paramForm.textCol.value = param.textCol || '';
+            }
+            if(paramForm.tinyText){
+                paramForm.tinyText.value = param.tinyText || '';
+            }
+            if(paramForm.mediumText){
+                paramForm.mediumText.value = param.mediumText || '';
+            }
+            if(paramForm.longText){
+                paramForm.longText.value = param.longText || '';
+            }
+            if(paramForm.binaryCol){
+                paramForm.binaryCol.value = param.binaryCol || '';
+            }
+            if(paramForm.varbinaryCol){
+                paramForm.varbinaryCol.value = param.varbinaryCol || '';
+            }
+            if(paramForm.tinyBlobCol){
+                paramForm.tinyBlobCol.value = param.tinyBlobCol || '';
+            }
+            if(paramForm.blobCol){
+                paramForm.blobCol.value = param.blobCol || '';
+            }
+            if(paramForm.mediumBlobCol){
+                paramForm.mediumBlobCol.value = param.mediumBlobCol || '';
+            }
+            if(paramForm.longBlobCol){
+                paramForm.longBlobCol.value = param.longBlobCol || '';
+            }
+            if(paramForm.dateCol){
+                paramForm.dateCol.value = param.dateCol || '';
+            }
+            if(paramForm.timeCol){
+                paramForm.timeCol.value = param.timeCol || '';
+            }
+            if(paramForm.yearCol){
+                paramForm.yearCol.value = param.yearCol || '';
+            }
+            if(paramForm.datetimeCol){
+                paramForm.datetimeCol.value = param.datetimeCol || '';
+            }
+            if(paramForm.jsonCol){
+                paramForm.jsonCol.value = param.jsonCol || '';
+            }
+            if(paramForm.enumCol){
+                paramForm.enumCol.value = param.enumCol || '';
+            }
+            if(paramForm.setCol){
+                paramForm.setCol.value = param.setCol || '';
+            }
+            if(paramForm.bitCol){
+                paramForm.bitCol.value = param.bitCol || '';
+            }
+            if(paramForm.pointCol){
+                paramForm.pointCol.value = param.pointCol || '';
+            }
+            if(paramForm.linestringCol){
+                paramForm.linestringCol.value = param.linestringCol || '';
+            }
+            if(paramForm.polygonCol){
+                paramForm.polygonCol.value = param.polygonCol || '';
+            }
+            if(paramForm.multipointCol){
+                paramForm.multipointCol.value = param.multipointCol || '';
+            }
+            if(paramForm.multilinestringCol){
+                paramForm.multilinestringCol.value = param.multilinestringCol || '';
+            }
+            if(paramForm.multipolygonCol){
+                paramForm.multipolygonCol.value = param.multipolygonCol || '';
+            }
+            if(paramForm.geometryCol){
+                paramForm.geometryCol.value = param.geometryCol || '';
+            }
+            if(paramForm.geometrycollectionCol){
+                paramForm.geometrycollectionCol.value = param.geometrycollectionCol || '';
+            }
+        }    
+    // 页面加载时获取参数信息
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  id= urlParams.get('id');
+            
+            if (!id) {
+                return;
+            }
+            
+            
+            try {
+                const response = await fetch(`/api/test/datatypesdemo/detail`, {
+	                method: 'POST',
+	                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+	                body: JSON.stringify({
+                   	id : id
+	                })
+           		})
+                const data = await response.json();
+                
+                if (data.code === 0 && data.data) {
+                    fillParamForm(data.data);
+                } else {
+                    dialog.error(data.message || '获取参数信息失败');
+                }
+            } catch (error) {
+                dialog.error('获取参数详情失败，请检查网络连接');
+            } finally {
+                
+            }
+        });
+    </script>
+</body>
+</html> 

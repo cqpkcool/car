@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电机码IQA码详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            编辑
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+
+                <tr>
+                    <th>车型型号</th>
+                    <td id="carCode0">-</td>
+                </tr>
+                <tr>
+                    <th>车型状态</th>
+                    <td id="optionCode">-</td>
+                </tr>
+                <tr>
+                    <th>编码类型</th>
+                    <td id="carCode">-</td>
+                </tr>
+                <tr>
+                    <th>预留编码类型</th>
+                    <td id="carCode1">-</td>
+                </tr>
+                <tr>
+                    <th>时间</th>
+                    <td id="datetime">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const  carCode0= urlParams.get('carCode0');
+            const  datetime= urlParams.get('datetime');
+
+            fetch(`/api/car/dmcuiqainfo/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                   carCode0 : carCode0,
+                   datetime : datetime
+                    
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const param = data.data;
+                     	document.getElementById('carCode0').textContent = param.carCode0 || '-';
+                     	document.getElementById('optionCode').textContent = param.optionCode || '-';
+                     	document.getElementById('carCode').textContent = param.carCode || '-';
+                     	document.getElementById('carCode1').textContent = param.carCode1 || '-';
+                     	document.getElementById('datetime').textContent = param.datetime || '-';
+   
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        dialog.error(data.message || '获取参数信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                })
+                .finally(() => {
+                    
+                });
+        });
+        
+	function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+    </script>
+</body>
+</html> 

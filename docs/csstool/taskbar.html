@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务栏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-frame {
+            flex: 1;
+            width: 100%;
+            border: none;
+        }
+
+        .taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background-color: #202020;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            z-index: 1000;
+        }
+
+        .menu-container {
+            position: relative;
+            height: 100%;
+        }
+
+        .start-button {
+            width: 48px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .start-button:hover {
+            background-color: #323232;
+        }
+
+        .start-button img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .start-menu {
+            position: fixed;
+            bottom: 40px;
+            left: 0;
+            width: 600px;
+            height: 600px;
+            background-color: #202020;
+            display: none;
+            z-index: 999;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            color: white;
+            padding: 20px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .start-menu.active {
+            display: block;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .menu-item {
+            aspect-ratio: 1;
+            background-color: #0078D7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 10px;
+            text-align: center;
+            color: white;
+            border-radius: 4px;
+        }
+
+        .menu-item:hover {
+            background-color: #1084E0;
+            transform: scale(1.05);
+        }
+
+        .menu-item img {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 8px;
+        }
+
+        .menu-item span {
+            font-size: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="contentFrame" class="content-frame" src="style-control.html"></iframe>
+    
+    <div class="taskbar">
+        <div class="menu-container">
+            <div class="start-button">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTQgNGg3djdINFY0em05IDBoN3Y3aC03VjR6TTQgMTNoN3Y3SDR2LTd6bTkgMGg3djdoLTd2LTd6Ii8+PC9zdmc+" alt="开始">
+            </div>
+        </div>
+    </div>
+    <div class="start-menu">
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDJMNCA3djEwbDggNSA4LTV2LTEwbC04LTV6bTAgMmwuNy40TDggOGwtNC0yLjVMOCA0bDQgMi41VjEybDQtMi41VjR6Ii8+PC9zdmc+" alt="样式控制">
+                <span>样式控制</span>
+            </div>
+            <div class="menu-item">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDJMNCA3djEwbDggNSA4LTV2LTEwbC04LTV6bTAgMmwuNy40TDggOGwtNC0yLjVMOCA0bDQgMi41VjEybDQtMi41VjR6Ii8+PC9zdmc+" alt="颜色扫描">
+                <span>颜色扫描</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 开始菜单功能
+        const startButton = document.querySelector('.start-button');
+        const startMenu = document.querySelector('.start-menu');
+        const menuItems = document.querySelectorAll('.menu-item');
+        const contentFrame = document.getElementById('contentFrame');
+
+        // 点击开始按钮显示/隐藏菜单
+        startButton.addEventListener('click', () => {
+            startMenu.classList.toggle('active');
+        });
+
+        // 鼠标离开菜单时隐藏菜单
+        startMenu.addEventListener('mouseleave', () => {
+            startMenu.classList.remove('active');
+        });
+
+        // 点击页面其他地方关闭菜单
+        document.addEventListener('click', (event) => {
+            if (!startMenu.contains(event.target) && !startButton.contains(event.target)) {
+                startMenu.classList.remove('active');
+            }
+        });
+
+        // 菜单项点击事件
+        menuItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const itemName = item.querySelector('span').textContent;
+                startMenu.classList.remove('active');
+                
+                // 根据点击的菜单项加载相应的页面
+                switch(itemName) {
+                    case '样式控制':
+                        contentFrame.src = 'style-control.html';
+                        break;
+                    case '颜色扫描':
+                        contentFrame.src = 'color-scanner.html';
+                        break;
+                }
+            });
+        });
+    </script>
+</body>
+</html> 

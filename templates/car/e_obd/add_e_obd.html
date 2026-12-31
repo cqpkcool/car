@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加OBD信息</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 下拉框容器 */
+        .dropdown-container {
+            position: relative;
+            flex: 1;
+        }
+
+        /* 下拉列表 */
+        .dropdown-list {
+            position: fixed;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-list.show {
+            display: block;
+        }
+
+        /* 下拉选项 */
+        .dropdown-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(139, 0, 0, 0.05);
+            color: #8B0000;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item.selected {
+            background: rgba(139, 0, 0, 0.1);
+            color: #8B0000;
+            font-weight: bold;
+        }
+
+        /* 清除按钮 */
+        .clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #999;
+            display: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+
+        .clear-btn:hover {
+            color: #8B0000;
+            background: rgba(139, 0, 0, 0.1);
+        }
+
+        .clear-btn.show {
+            display: flex;
+        }
+
+        /* 输入框包装器 */
+        .select-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .select-wrapper input {
+            padding-right: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+		    <div class="panel-header">
+		        <div class="header-title">
+		            添加OBD信息
+		        </div>
+		        <div class="header-actions">
+		            <button class="btn-back" onclick="onBackClick()">&times;</button>
+		        </div>
+		    </div>
+            <div class="panel-body">
+                <div id="paramForm" >
+                    <div class="info-section">
+                        <table class="form-table">
+                        <tr>
+                            <td colspan="2" style="border: none;">
+                                <div class="group-title">基本信息</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">序号</th>
+                            <td>
+                                <input id="id"  type="number" placeholder="请输入序号">
+                            </td> 
+                            <th class="required">VIN码</th>
+                            <td>
+                                <input id="vinCode" type="text" maxLength="17" placeholder="请输入VIN码" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >子ID</th>
+                            <td>
+                                <input id="eiFlagId"  type="number" placeholder="请输入子ID">
+                            </td> 
+                            <th >车辆系列</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="typeCode" type="text" maxLength="255"
+                                               placeholder="输入或选择车辆系列..." autocomplete="off">
+                                        <button class="clear-btn" id="typeCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="typeCodeDropdownList"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >车辆型号</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="carCode" type="text" maxLength="255"
+                                               placeholder="输入或选择车辆型号..." autocomplete="off">
+                                        <button class="clear-btn" id="carCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="carCodeDropdownList"></div>
+                                </div>
+                            </td>
+
+                            <th >车辆状态</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="optionCode" type="text" maxLength="255"
+                                               placeholder="输入或选择车辆状态..." autocomplete="off">
+                                        <button class="clear-btn" id="optionCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="optionCodeDropdownList"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >定制编码</th>
+                            <td>
+                                <input id="attributeCode" type="text" maxLength="255" placeholder="请输入定制编码" >
+                            
+                            </td>
+
+                            <th >通讯结果</th>
+                            <td>
+                                <input id="evalCommunication" type="text" maxLength="255" placeholder="请输入通讯结果" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >OBD类型</th>
+                            <td>
+                                <input id="obd"  type="number" placeholder="请输入OBD类型">
+                            </td> 
+                            <th >里程</th>
+                            <td>
+                                <input id="odo" type="text" maxLength="255" placeholder="请输入里程" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >CALID码</th>
+                            <td>
+                                <input id="ecalid" type="text" maxLength="255" placeholder="请输入CALID码" >
+                            
+                            </td>
+
+                            <th >CVN码</th>
+                            <td>
+                                <input id="ecvn" type="text" maxLength="255" placeholder="请输入CVN码" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >预留</th>
+                            <td>
+                                <input id="acalid" type="text" maxLength="255" placeholder="请输入预留" >
+                            
+                            </td>
+
+                            <th >预留</th>
+                            <td>
+                                <input id="acvn" type="text" maxLength="255" placeholder="请输入预留" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >预留</th>
+                            <td>
+                                <input id="ocalid" type="text" maxLength="255" placeholder="请输入预留" >
+                            
+                            </td>
+
+                            <th >预留</th>
+                            <td>
+                                <input id="ocvn" type="text" maxLength="255" placeholder="请输入预留" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >检测结果</th>
+                            <td>
+                                <input id="evalObdFlag" type="text" maxLength="255" placeholder="请输入检测结果" >
+                            
+                            </td>
+
+                            <th >操作员</th>
+                            <td>
+                                <input id="operator" type="text" maxLength="255" placeholder="请输入操作员" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >设备号</th>
+                            <td>
+                                <input id="machinenumber" type="text" maxLength="255" placeholder="请输入设备号" >
+                            
+                            </td>
+
+                            <th >测试时间</th>
+                            <td>
+                                <input id="testtime"  type="datetime-local">
+                            </td>                         </tr>
+                        <tr>
+                            <th >上传时间</th>
+                            <td>
+                                <input id="uploadDate"  type="datetime-local">
+                            </td> 
+                            <th >同步标志</th>
+                            <td>
+                                <input id="syncFlag"  type="number" placeholder="请输入同步标志">
+                            </td>                         </tr>
+                        <tr>
+                            <th >MES上传标志</th>
+                            <td>
+                                <input id="mesuploadFlag1" type="text" maxLength="255" placeholder="请输入MES上传标志" >
+                            
+                            </td>
+                        </tr>
+                            <td colspan="4" style="border: none;">
+                                <div class="actions-right">
+                                    <button type="submit" class="btn btn-primary" onclick="saveParam(event)">保存</button>
+                                    <button type="button" class="btn btn-cancel" onclick="onCancelClick()">取消</button>
+                                </div>
+                            </td>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const paramForm = {
+
+            id: document.getElementById('id'),
+            eiFlagId: document.getElementById('eiFlagId'),
+            vinCode: document.getElementById('vinCode'),
+            typeCode: document.getElementById('typeCode'),
+            carCode: document.getElementById('carCode'),
+            optionCode: document.getElementById('optionCode'),
+            attributeCode: document.getElementById('attributeCode'),
+            evalCommunication: document.getElementById('evalCommunication'),
+            obd: document.getElementById('obd'),
+            odo: document.getElementById('odo'),
+            ecalid: document.getElementById('ecalid'),
+            ecvn: document.getElementById('ecvn'),
+            acalid: document.getElementById('acalid'),
+            acvn: document.getElementById('acvn'),
+            ocalid: document.getElementById('ocalid'),
+            ocvn: document.getElementById('ocvn'),
+            evalObdFlag: document.getElementById('evalObdFlag'),
+            operator: document.getElementById('operator'),
+            machinenumber: document.getElementById('machinenumber'),
+            testtime: document.getElementById('testtime'),
+            uploadDate: document.getElementById('uploadDate'),
+            syncFlag: document.getElementById('syncFlag'),
+            mesuploadFlag1: document.getElementById('mesuploadFlag1')
+        };
+        // 保存参数
+        async function saveParam(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            // 获取所有输入字段
+            const fields = [
+                'id','eiFlagId','vinCode','typeCode','carCode','optionCode','attributeCode','evalCommunication','obd','odo','ecalid','ecvn','acalid','acvn','ocalid','ocvn','evalObdFlag','operator','machinenumber','testtime','uploadDate','syncFlag','mesuploadFlag1'
+            ];
+            
+            // 只添加有值的字段
+            fields.forEach(field => {
+                const value = getField(field);
+                if (value) {
+                    formData.append(field, value);
+                }
+            });
+
+
+            // 表单验证
+            if (!formData.get('id')) return dialog.error('请输入序号');
+            if (!formData.get('vinCode')) return dialog.error('请输入VIN码');
+
+            
+            try {
+                const response = await fetch('/api/car/eobd/add', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.code === 0) {
+                    window.parent.eObd.doSearch();
+                    onBackClick();
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '添加OBD信息失败');
+                }
+            } catch (error) {
+                console.error('添加OBD信息失败:', error);
+                dialog.error('添加OBD信息失败，请检查网络连接');
+            }
+            
+            return false;
+        }
+        
+        function getField(field){
+
+            const etui=document.getElementById(field);
+            if(etui) {
+                return etui.value;
+            }
+            return null;
+        }
+        
+        
+        
+		function onBackClick() {
+	        if (window.parent && window.parent.dialog.layer) {
+	            window.parent.dialog.layer.closeAll();
+	        } else {
+	            window.close();
+	        }
+	    }
+	    
+	    function onCancelClick() {
+	        onBackClick();
+	    }
+	    
+        // 填充表单数据
+        function fillParamForm(param) {
+
+            if(paramForm.id){
+                paramForm.id.value = param.id || '';
+            }
+            if(paramForm.eiFlagId){
+                paramForm.eiFlagId.value = param.eiFlagId || '';
+            }
+            if(paramForm.vinCode){
+                paramForm.vinCode.value = param.vinCode || '';
+            }
+            if(paramForm.typeCode){
+                paramForm.typeCode.value = param.typeCode || '';
+            }
+            if(paramForm.carCode){
+                paramForm.carCode.value = param.carCode || '';
+            }
+            if(paramForm.optionCode){
+                paramForm.optionCode.value = param.optionCode || '';
+            }
+            if(paramForm.attributeCode){
+                paramForm.attributeCode.value = param.attributeCode || '';
+            }
+            if(paramForm.evalCommunication){
+                paramForm.evalCommunication.value = param.evalCommunication || '';
+            }
+            if(paramForm.obd){
+                paramForm.obd.value = param.obd || '';
+            }
+            if(paramForm.odo){
+                paramForm.odo.value = param.odo || '';
+            }
+            if(paramForm.ecalid){
+                paramForm.ecalid.value = param.ecalid || '';
+            }
+            if(paramForm.ecvn){
+                paramForm.ecvn.value = param.ecvn || '';
+            }
+            if(paramForm.acalid){
+                paramForm.acalid.value = param.acalid || '';
+            }
+            if(paramForm.acvn){
+                paramForm.acvn.value = param.acvn || '';
+            }
+            if(paramForm.ocalid){
+                paramForm.ocalid.value = param.ocalid || '';
+            }
+            if(paramForm.ocvn){
+                paramForm.ocvn.value = param.ocvn || '';
+            }
+            if(paramForm.evalObdFlag){
+                paramForm.evalObdFlag.value = param.evalObdFlag || '';
+            }
+            if(paramForm.operator){
+                paramForm.operator.value = param.operator || '';
+            }
+            if(paramForm.machinenumber){
+                paramForm.machinenumber.value = param.machinenumber || '';
+            }
+            if(paramForm.testtime){
+                paramForm.testtime.value = param.testtime || '';
+            }
+            if(paramForm.uploadDate){
+                paramForm.uploadDate.value = param.uploadDate || '';
+            }
+            if(paramForm.syncFlag){
+                paramForm.syncFlag.value = param.syncFlag || '';
+            }
+            if(paramForm.mesuploadFlag1){
+                paramForm.mesuploadFlag1.value = param.mesuploadFlag1 || '';
+            }
+        }    
+    // 页面加载时获取参数信息
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  id= urlParams.get('id');
+            const  vinCode= urlParams.get('vinCode');
+            
+            if (!id||!vinCode) {
+                return;
+            }
+            
+            
+            try {
+                const response = await fetch(`/api/car/eobd/detail`, {
+	                method: 'POST',
+	                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+	                body: JSON.stringify({
+                   	id : id,
+                   	vinCode : vinCode
+	                })
+           		})
+                const data = await response.json();
+                
+                if (data.code === 0 && data.data) {
+                    fillParamForm(data.data);
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '获取参数信息失败');
+                }
+            } catch (error) {
+                dialog.error('获取参数详情失败，请检查网络连接');
+            } finally {
+                
+            }
+        });
+
+        // 下拉菜单功能
+        const dropdownFields = ['typeCode', 'carCode', 'optionCode'];
+
+        // 隐藏所有下拉列表
+        function hideAllDropdowns() {
+            dropdownFields.forEach(field => {
+                const dropdownList = document.getElementById(field + 'DropdownList');
+                if (dropdownList) {
+                    dropdownList.classList.remove('show');
+                }
+            });
+        }
+
+        // 初始化下拉菜单
+        dropdownFields.forEach(field => {
+            initDropdown(field);
+        });
+
+        // 初始化下拉菜单
+        function initDropdown(fieldName) {
+            const input = document.getElementById(fieldName);
+            const clearBtn = document.getElementById(fieldName + 'ClearBtn');
+            const dropdownList = document.getElementById(fieldName + 'DropdownList');
+
+            if (!input || !clearBtn || !dropdownList) return;
+
+            let allOptions = [];
+
+            // 获取字段数据
+            async function fetchFieldData() {
+                try {
+                    const response = await fetch(`/api/car/eobd/fieldValues/${fieldName}`);
+                    const data = await response.json();
+                    if (data.code === 0) {
+                        allOptions = data.data || [];
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }
+                } catch (error) {
+                    console.error('获取字段数据失败:', error);
+                }
+            }
+
+            // 显示下拉列表
+            function showDropdown(options) {
+                // 先隐藏所有其他下拉列表
+                hideAllDropdowns();
+
+                dropdownList.innerHTML = '';
+
+                if (options.length === 0) {
+                    dropdownList.classList.remove('show');
+                    return;
+                }
+
+                options.forEach(option => {
+                    const item = document.createElement('div');
+                    item.className = 'dropdown-item';
+                    item.textContent = option;
+                    item.addEventListener('click', () => {
+                        input.value = option;
+                        hideDropdown();
+                        updateClearButton();
+                    });
+                    dropdownList.appendChild(item);
+                });
+
+                // 定位下拉列表
+                const rect = input.getBoundingClientRect();
+                dropdownList.style.left = rect.left + 'px';
+                dropdownList.style.top = (rect.bottom + window.scrollY) + 'px';
+                dropdownList.style.width = rect.width + 'px';
+                dropdownList.classList.add('show');
+            }
+
+            // 隐藏下拉列表
+            function hideDropdown() {
+                dropdownList.classList.remove('show');
+            }
+
+            // 过滤选项
+            function filterOptions(query) {
+                if (!query) return allOptions;
+                return allOptions.filter(option =>
+                    option.toLowerCase().includes(query.toLowerCase())
+                );
+            }
+
+            // 更新清除按钮状态
+            function updateClearButton() {
+                if (input.value) {
+                    clearBtn.classList.add('show');
+                } else {
+                    clearBtn.classList.remove('show');
+                }
+            }
+
+            // 输入框获得焦点时
+            input.addEventListener('focus', async () => {
+                if (allOptions.length === 0) {
+                    await fetchFieldData();
+                }
+                showDropdown(filterOptions(input.value));
+            });
+
+            // 输入框输入时
+            input.addEventListener('input', () => {
+                const filteredOptions = filterOptions(input.value);
+                showDropdown(filteredOptions);
+                updateClearButton();
+            });
+
+            // 清除按钮点击
+            clearBtn.addEventListener('click', () => {
+                input.value = '';
+                hideDropdown();
+                updateClearButton();
+                input.focus();
+            });
+
+            // 初始化清除按钮状态
+            updateClearButton();
+        }
+
+        // 点击其他地方隐藏下拉列表
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.dropdown-container')) {
+                hideAllDropdowns();
+            }
+        });
+    </script>
+</body>
+</html> 

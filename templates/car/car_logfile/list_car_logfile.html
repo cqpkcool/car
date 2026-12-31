@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日志文件管理</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/list.css">
+    <style>
+        .file-manager {
+            display: flex;
+            height: 100%;
+            gap: 8px;
+        }
+
+        .file-tree {
+            max-width: 300px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            min-width: 250px;
+        }
+
+        .file-tree-header {
+            padding: 10px;
+            border-bottom: 1px solid #dcdfe6;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-tree-toolbar {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /*.file-tree-toolbar button {*/
+        /*    padding: 4px 8px;*/
+        /*    border: none;*/
+        /*    border-radius: 4px;*/
+        /*    cursor: pointer;*/
+        /*    background: #409eff;*/
+        /*    color: white;*/
+        /*    font-size: 12px;*/
+        /*    white-space: nowrap;*/
+        /*}*/
+
+        /*.file-tree-toolbar button:hover {*/
+        /*    background: #66b1ff;*/
+        /*}*/
+
+        .file-tree-search {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-tree-search input {
+            width: 100%;
+            height: 28px;
+            padding: 0 8px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .file-tree-content {
+            flex: 1;
+            overflow: auto;
+            padding: 10px;
+        }
+
+        .file-list {
+            flex: 1;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-list-header {
+            padding: 10px;
+            border-bottom: 1px solid #dcdfe6;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .file-list-content {
+            flex: 1;
+            overflow: auto;
+            padding: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            flex-wrap: wrap;
+        }
+
+        .file-item:hover {
+            background-color: #f5f7fa;
+        }
+
+        .file-icon {
+            margin-right: 8px;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .file-name {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 40%;
+        }
+
+        .file-name-text {
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .file-path {
+            word-wrap: break-word;
+            word-break: break-all;
+            cursor: pointer;
+            padding-right: 10px;
+            width: 100%;
+            position: relative;
+            padding-left: 25px;
+            font-size: 12px;
+        }
+
+
+        .file-path:hover {
+            color: #409eff;
+            text-decoration: underline;
+        }
+
+        .path-tip {
+            background: #409eff;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            margin-right: 8px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .file-size {
+            width: 15%;
+            text-align: right;
+            color: #909399;
+            flex-shrink: 0;
+        }
+
+        .file-date {
+            width: 25%;
+            text-align: right;
+            color: #909399;
+            flex-shrink: 0;
+        }
+
+        .file-actions {
+            width: 20%;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .file-actions button {
+            margin-left: 5px;
+            padding: 2px 8px;
+            border: none;
+            background: none;
+            color: #409eff;
+            cursor: pointer;
+        }
+
+        .file-actions button:hover {
+            color: #66b1ff;
+        }
+
+        .file-actions button.delete {
+            color: #f56c6c;
+        }
+
+        .file-actions button.delete:hover {
+            color: #f78989;
+        }
+
+        .file-checkbox {
+            width: 28px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-checkbox input {
+            cursor: pointer;
+        }
+
+        .batch-toolbar {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 0;
+        }
+
+        .batch-toolbar.visible {
+            display: flex;
+        }
+
+        .batch-toolbar .selected-count {
+            color: #606266;
+            font-size: 13px;
+        }
+
+        .batch-toolbar #batchDeleteBtn {
+            padding: 5px 12px;
+            background: #f56c6c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .batch-toolbar #batchDeleteBtn:hover:not(:disabled) {
+            background: #f78989;
+        }
+
+        .batch-toolbar #batchDeleteBtn:disabled {
+            background: #c0c4cc;
+            cursor: not-allowed;
+        }
+
+        .tree-item {
+            padding: 5px 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            user-select: none;
+        }
+
+        .tree-item:hover {
+            background-color: #f5f7fa;
+        }
+
+        .tree-item.active {
+            background-color: #ecf5ff;
+            color: #409eff;
+        }
+
+        .tree-item .expand-icon {
+            margin-right: 5px;
+            width: 16px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: #606266;
+        }
+
+        .tree-item .folder-icon {
+            margin-right: 5px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .tree-item .name {
+            flex: 1;
+        }
+
+        .tree-children {
+            padding-left: 20px;
+            display: none;
+        }
+
+        .tree-children.expanded {
+            display: block;
+        }
+
+        .upload-progress {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 20px;
+            background: #f5f7fa;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar-inner {
+            height: 100%;
+            background: #409eff;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .search-container {
+            padding: 10px;
+            border-bottom: 1px solid #dcdfe6;
+        }
+
+        .search-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .search-group label {
+            width: 80px;
+        }
+
+        .search-group input {
+            flex: 1;
+            height: 32px;
+            padding: 0 10px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+        }
+
+        .search-group{
+            margin-bottom: 0;
+        }
+
+        .toolbar {
+            padding: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .toolbar button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #409eff;
+            color: white;
+        }
+
+        .toolbar button:hover {
+            background: #66b1ff;
+        }
+
+        .toolbar button.secondary {
+            background: #909399;
+        }
+
+        .toolbar button.secondary:hover {
+            background: #a6a9ad;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* 分页样式 */
+        .pagination {
+            padding: 15px;
+            text-align: center;
+            border-top: 1px solid #dcdfe6;
+            background: #f5f7fa;
+        }
+
+        .pagination button {
+            margin: 0 5px;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            background: white;
+            color: #606266;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination button:hover {
+            background: #409eff;
+            color: white;
+            border-color: #409eff;
+        }
+
+        .pagination .current-page {
+            margin: 0 5px;
+            padding: 8px 12px;
+            background: #409eff;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .pagination .page-info {
+            margin-left: 20px;
+            color: #909399;
+            font-size: 14px;
+        }
+
+        /* 加载状态样式 */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #909399;
+        }
+
+        .loading::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #409eff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 空状态样式 */
+        .empty-tip {
+            text-align: center;
+            padding: 40px;
+            color: #909399;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">日志文件管理</h2>
+            </div>
+            <div class="panel-body">
+                <div class="file-manager">
+                    <!-- 文件树 -->
+                    <div class="file-tree">
+                        <div class="file-tree-header">
+                            <button class="search-btn search-btn-reset" onclick="refreshFileTree()">刷新</button>
+                            <div class="search-group">
+                                <input type="text" id="treeSearchKeyword" placeholder="搜索目录...">
+                            </div>
+                        </div>
+                        <div class="file-tree-content" id="fileTree"></div>
+                    </div>
+
+                    <!-- 文件列表 -->
+                    <div class="file-list">
+                        <div class="file-list-header">
+                            <div class="search-container">
+                                <div class="search-group">
+                                    <label>文件名</label>
+                                    <input type="text" id="searchKeyword" placeholder="请输入文件名，将在当前目录及子目录中搜索">
+                                    {{if .search}}
+                                    <button onclick="fileManager.searchFiles(document.getElementById('searchKeyword').value.trim(), 1)" style="margin-left: 10px; padding: 0 15px; height: 32px; background: #409eff; color: white; border: none; border-radius: 4px; cursor: pointer;">查询</button>
+                                    {{end}}
+                                </div>
+                            </div>
+                            {{if .deleteBatch}}
+                            <div class="batch-toolbar" id="batchToolbar">
+                                <label style="cursor: pointer; font-size: 13px;"><input type="checkbox" id="selectAllCheckbox"> 全选</label>
+                                <span class="selected-count" id="selectedCount">已选 0 项</span>
+                                <button type="button" id="batchDeleteBtn" disabled>批量删除</button>
+                            </div>
+                            {{end}}
+                        </div>
+                        <div class="file-list-content" id="fileList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 上传进度 -->
+    <div class="upload-progress" id="uploadProgress">
+        <div>文件上传中...</div>
+        <div class="progress-bar">
+            <div class="progress-bar-inner" id="progressBar"></div>
+        </div>
+        <div id="progressText">0%</div>
+    </div>
+
+    <!-- 下载进度 -->
+    <style>
+        .download-progress {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: none;
+            width: 400px;
+        }
+
+        .download-info {
+            margin-bottom: 10px;
+        }
+
+        .download-speed,
+        .download-eta {
+            font-size: 12px;
+            color: #606266;
+            margin-top: 5px;
+        }
+    </style>
+    <div class="download-progress" id="downloadProgress">
+        <div class="download-info">
+            <div>文件下载中: <span id="downloadFileName"></span></div>
+            <div class="download-speed">速度: <span id="downloadSpeed">0 KB/s</span></div>
+            <div class="download-eta">预计剩余时间: <span id="downloadEta">计算中...</span></div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-bar-inner" id="downloadProgressBar"></div>
+        </div>
+        <div id="downloadProgressText">0%</div>
+        <div style="text-align: center; margin-top: 10px;">
+            <button id="cancelDownload">取消下载</button>
+        </div>
+    </div>
+
+    <!-- 文件预览对话框 -->
+    <style>
+        .preview-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .preview-content {
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+            width: 80%;
+            height: 80%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .preview-header {
+            padding: 15px;
+            border-bottom: 1px solid #dcdfe6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .preview-title {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .preview-close {
+            cursor: pointer;
+            font-size: 20px;
+            color: #909399;
+        }
+        
+        .preview-body {
+            flex: 1;
+            padding: 15px;
+            overflow: auto;
+        }
+        
+        .preview-text {
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .preview-footer {
+            padding: 10px 15px;
+            border-top: 1px solid #dcdfe6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .preview-loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 14px;
+            color: #909399;
+        }
+
+        /* 添加自定义滚动条样式 */
+        .preview-body::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        .preview-body::-webkit-scrollbar-thumb {
+            background: #c0c4cc;
+            border-radius: 4px;
+        }
+        
+        .preview-body::-webkit-scrollbar-track {
+            background: #f0f2f5;
+        }
+    </style>
+    
+    <div class="preview-dialog" id="previewDialog">
+        <div class="preview-content">
+            <div class="preview-header">
+                <div class="preview-title" id="previewTitle">文件预览</div>
+                <div class="preview-close" onclick="closePreview()">×</div>
+            </div>
+            <div class="preview-body" id="previewBody">
+                <div class="preview-loading" id="previewLoading">文件加载中...</div>
+                <pre class="preview-text" id="previewText" style="display: none;"></pre>
+                <img class="preview-image" id="previewImage" style="display: none;" alt="预览图片">
+            </div>
+            <div class="preview-footer">
+                <button onclick="closePreview()">关闭</button>
+                <button id="downloadPreviewBtn">下载</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除文件上传输入 -->
+    <!-- <input type="file" id="fileInput" multiple> -->
+
+    <script>
+        // 行内删除按钮权限标识（对应 sys_menu 中 permission='delete' 的按钮节点）
+        window.__permDelete = {{if .delete}}true{{else}}false{{end}};
+
+        class FileManager {
+            constructor() {
+                this.config = {
+                    apiUrls: {
+                        tree: '/api/car/carlogfile/tree',
+                        list: '/api/car/carlogfile/list',
+                        search: '/api/car/carlogfile/search',
+                        download: '/api/car/carlogfile/download',
+                        checksum: '/api/car/carlogfile/checksum',
+                        delete: '/api/car/carlogfile/delete',
+                        deleteBatch: '/api/car/carlogfile/delete/batch',
+                        preview: '/api/car/carlogfile/preview',
+                    },
+                    currentPath: './',
+                    currentPage: 1,
+                    pageSize: 50,
+                    totalFiles: 0,
+                    isLoading: false,
+                    previewableTextExtensions: [
+                        'txt','log.ftpsync_buff','exe.log.bak..~','bin', 'log', 'md', 'json', 'xml', 'html', 'htm', 'css', 'js', 'ini', 'conf', 'sh', 'bat', 'cmd', 'py', 'java', 'c', 'cpp', 'h', 'hpp', 'sql'
+                    ],
+                    previewableImageExtensions: [
+                        'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'
+                    ],
+                    currentPreviewFile: null,
+                };
+
+                this.init();
+            }
+
+            async init() {
+                this.initEventListeners();
+                this.initFileTree();
+                this.initFileList();
+            }
+
+            async initFileTree() {
+                await this.loadDirectoryTree();
+            }
+
+            initFileList() {
+                this.loadFileList(this.config.currentPath);
+            }
+
+            initEventListeners() {
+                // 文件列表搜索监听
+                document.getElementById('searchKeyword').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        const keyword = e.target.value.trim();
+                        if (keyword) {
+                            this.searchFiles(keyword);
+                        } else {
+                            this.loadFileList(this.config.currentPath);
+                        }
+                    }
+                });
+
+                // 目录树搜索监听
+                document.getElementById('treeSearchKeyword').addEventListener('input', debounce((e) => {
+                    const keyword = e.target.value.trim();
+                    this.filterTreeItems(keyword);
+                }, 300));
+            }
+
+            async loadDirectoryTree() {
+                try {
+                    const response = await fetch(this.config.apiUrls.tree);
+                    const data = await response.json();
+                    if (data.code === 0) {
+                        this.renderFileTree(data.data);
+                    } else if(data.code===401){
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.parent.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }else {
+                        dialog.error(data.message || '加载目录树失败');
+                    }
+                } catch (error) {
+                    dialog.error('加载目录树失败: ' + error.message);
+                }
+            }
+
+            async loadFileList(path, page = 1) {
+                if (this.config.isLoading) return;
+                
+                this.config.isLoading = true;
+                this.config.currentPage = page;
+                
+                try {
+                    const response = await fetch(`${this.config.apiUrls.list}?path=${encodeURIComponent(path)}&page=${page}&pageSize=${this.config.pageSize}`);
+                    const data = await response.json();
+                    if (data.code === 0) {
+                        this.config.totalFiles = data.data.total;
+                        this.renderFileList(data.data.files);
+                        this.renderPagination();
+                    } else if(data.code===401){
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.parent.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }else {
+                        dialog.error(data.message || '加载文件列表失败');
+                    }
+                } catch (error) {
+                    dialog.error('加载文件列表失败: ' + error.message);
+                } finally {
+                    this.config.isLoading = false;
+                }
+            }
+
+            async searchFiles(keyword, page = 1) {
+                if (this.config.isLoading) return;
+                
+                this.config.isLoading = true;
+                this.config.currentPage = page;
+                
+                try {
+                    // 构建搜索URL，包含当前路径和关键词
+                    const searchPath = this.config.currentPath || './';
+                    const response = await fetch(`${this.config.apiUrls.search}?path=${encodeURIComponent(searchPath)}&keyword=${encodeURIComponent(keyword)}&page=${page}&pageSize=${this.config.pageSize}`);
+                    const data = await response.json();
+                    if (data.code === 0) {
+                        this.config.totalFiles = data.data.total;
+                        this.renderFileList(data.data.files);
+                        this.renderPagination();
+                    } else if(data.code===401){
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.parent.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }else {
+                        dialog.error(data.message || '搜索文件失败');
+                    }
+                } catch (error) {
+                    dialog.error('搜索文件失败: ' + error.message);
+                } finally {
+                    this.config.isLoading = false;
+                }
+            }
+
+            renderFileTree(treeData) {
+                const treeContainer = document.getElementById('fileTree');
+                treeContainer.innerHTML = this.buildTreeHtml(treeData);
+
+                // 添加点击事件
+                treeContainer.querySelectorAll('.tree-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const path = item.dataset.path;
+                        this.config.currentPath = path;
+                        this.loadFileList(path);
+
+                        // 更新选中状态
+                        treeContainer.querySelectorAll('.tree-item').forEach(i => i.classList.remove('active'));
+                        item.classList.add('active');
+                    });
+                });
+            }
+
+            buildTreeHtml(items) {
+                // 添加根目录节点
+                const rootItem = {
+                    type: 'directory',
+                    name: './',
+                    path: './',
+                    children: items
+                };
+
+                const renderItem = (item) => {
+                    const hasChildren = item.children && item.children.length > 0;
+                    const expandIcon = hasChildren ? '<span class="expand-icon" onclick="fileManager.toggleTreeItem(event, this)">+</span>' : '<span class="expand-icon" style="visibility: hidden">+</span>';
+                    const folderIcon = '📁';
+                    const children = item.children ? item.children.map(child => renderItem(child)).join('') : '';
+                    return `
+                        <div class="tree-item" data-path="${item.path}">
+                            ${expandIcon}
+                            <span class="folder-icon">${folderIcon}</span>
+                            <span class="name">${item.name}</span>
+                        </div>
+                        ${children ? `<div class="tree-children">${children}</div>` : ''}
+                    `;
+                };
+
+                return renderItem(rootItem);
+            }
+
+            toggleTreeItem(event, iconElement) {
+                event.stopPropagation(); // 阻止事件冒泡
+
+                const treeItem = iconElement.closest('.tree-item');
+                const childrenContainer = treeItem.nextElementSibling;
+
+                if (childrenContainer && childrenContainer.classList.contains('tree-children')) {
+                    const isExpanded = childrenContainer.classList.contains('expanded');
+
+                    if (isExpanded) {
+                        // 收缩
+                        childrenContainer.classList.remove('expanded');
+                        iconElement.textContent = '+';
+                    } else {
+                        // 展开
+                        childrenContainer.classList.add('expanded');
+                        iconElement.textContent = '-';
+                    }
+                }
+            }
+
+            getDirname(path) {
+                // 处理空路径
+                if (!path || path === './' || path === '.') {
+                    return './';
+                }
+
+                // 统一替换反斜杠为正斜杠以便统一处理
+                const normalizedPath = path.replace(/\\/g, '/');
+
+                // 移除末尾的斜杠
+                const pathNoTrailingSlash = normalizedPath.replace(/\/$/, '');
+
+                // 查找最后一个斜杠的位置
+                const lastSlashIndex = pathNoTrailingSlash.lastIndexOf('/');
+
+                // 如果没有斜杠，说明是当前目录下的文件，返回 './'
+                if (lastSlashIndex === -1) {
+                    return './';
+                }
+
+                // 获取父目录路径
+                let parentPath = pathNoTrailingSlash.substring(0, lastSlashIndex);
+
+                // 如果父目录为空，返回根目录
+                if (!parentPath) {
+                    return './';
+                }
+
+                // 替换回 Windows 风格的反斜杠并添加 './' 前缀
+                return `${parentPath.replace(/\//g, '\\')}`;
+            }
+
+            getPathTip(dirPath) {
+                // 根据目录路径返回相应的提示信息
+                if (!dirPath) return '';
+                
+                // 提取路径中的最后一个目录名（去掉路径分隔符）
+                const pathParts = dirPath.replace(/[\\\/]+/g, '/').split('/').filter(part => part && part !== '.');
+                
+                if (pathParts.length === 0) return '';
+                
+                // 查找包含 "logfile" 的目录层级
+                for (let i = pathParts.length - 1; i >= 0; i--) {
+                    const part = pathParts[i].toLowerCase();
+                    // 检查是否有数字前缀
+                    if (part.startsWith('0')) {
+                        return '[返修/二返日志] ';
+                    } else if (part.startsWith('1')) {
+                        return '[刷写日志] ';
+                    } else if (part.startsWith('2')) {
+                        return '[初始化日志] ';
+                    } else if (part.startsWith('3')) {
+                        return '[电喷日志] ';
+                    }
+                    break;
+                }
+                
+                return '';
+            }
+
+            renderFileList(files) {
+                const listContainer = document.getElementById('fileList');
+                const batchToolbar = document.getElementById('batchToolbar');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                const selectedCountEl = document.getElementById('selectedCount');
+                const batchDeleteBtn = document.getElementById('batchDeleteBtn');
+
+                if (!files || files.length === 0) {
+                    listContainer.innerHTML = '<div class="empty-tip">暂无文件</div>';
+                    if (batchToolbar) {
+                        batchToolbar.classList.remove('visible');
+                    }
+                    return;
+                }
+
+                if (batchToolbar) {
+                    batchToolbar.classList.add('visible');
+                }
+                if (selectAllCheckbox) selectAllCheckbox.checked = false;
+                if (selectedCountEl) selectedCountEl.textContent = '已选 0 项';
+                if (batchDeleteBtn) batchDeleteBtn.disabled = true;
+
+                // 使用虚拟滚动优化大量文件渲染
+                const visibleFiles = this.getVisibleFiles(files);
+
+                const escapePathAttr = (p) => (p || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+                listContainer.innerHTML = visibleFiles.map(file => {
+                    const icon = file.type === 'directory' ? '📁' : '📄';
+                    const size = file.type === 'directory' ? '-' : this.formatFileSize(file.size);
+                    const date = this.formatDate(file.modifiedTime);
+                    const dirPath = this.getDirname(file.path);
+                    const path = encodeURIComponent(file.path);
+                    const pathAttr = escapePathAttr(file.path);
+
+                    // 检查文件是否可预览
+                    const isPreviewable = file.type === 'file' && this.isFilePreviewable(file.name);
+                    const previewButton = isPreviewable ?
+                        `<button onclick="fileManager.previewFile('${path}', '${file.name}', event)">预览</button>` : '';
+
+                    // 根据目录路径获取提示信息（仅对文件显示）
+                    let pathTip = '';
+                    if (file.type === 'file') {
+                        pathTip = this.getPathTip(dirPath);
+                    }
+
+                    return `
+                        <div class="file-item" data-path="${pathAttr}">
+                            <div class="file-checkbox" onclick="event.stopPropagation()">
+                                <input type="checkbox" class="file-item-checkbox" data-path="${pathAttr}">
+                            </div>
+                            <div class="file-path" data-path="${dirPath}" onclick="fileManager.navigateToPath('${encodeURIComponent(dirPath)}', event)">
+                                ${pathTip ? `<span class="path-tip">${pathTip}</span>` : ''}${dirPath}
+                            </div>
+                            <div class="file-icon">${icon}</div>
+                            <div class="file-name">
+                                <div class="file-name-text">${file.name}</div>
+                            </div>
+                            <div class="file-size">${size}</div>
+                            <div class="file-date">${date}</div>
+                            <div class="file-actions">
+                                ${previewButton}
+                                ${file.type === 'file' ? `
+                                    <button onclick="fileManager.downloadFile('${path}', '${file.name}')">下载</button>
+                                ` : ''}
+                                ${window.__permDelete ? `<button class="delete" onclick="fileManager.deleteFile('${path}', ${file.type === 'directory'})">删除</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // 行内复选框：点击不触发行双击
+                listContainer.querySelectorAll('.file-item-checkbox').forEach(cb => {
+                    cb.addEventListener('click', (e) => e.stopPropagation());
+                    cb.addEventListener('change', () => this.updateBatchToolbarState());
+                });
+
+                // 全选
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.onclick = (e) => e.stopPropagation();
+                    selectAllCheckbox.onchange = () => {
+                        const checked = selectAllCheckbox.checked;
+                        listContainer.querySelectorAll('.file-item-checkbox').forEach(cb => { cb.checked = checked; });
+                        this.updateBatchToolbarState();
+                    };
+                }
+
+                // 批量删除按钮
+                if (batchDeleteBtn) {
+                    batchDeleteBtn.onclick = (e) => { e.preventDefault(); this.batchDelete(); };
+                }
+
+                this.updateBatchToolbarState();
+
+                // 添加双击事件
+                listContainer.querySelectorAll('.file-item').forEach(item => {
+                    item.addEventListener('dblclick', (e) => {
+                        if (e.target.closest('.file-checkbox')) return;
+                        const path = item.dataset.path;
+                        if (item.querySelector('.file-icon').textContent === '📁') {
+                            this.config.currentPath = path;
+                            this.loadFileList(path);
+                        } else if (this.isFilePreviewable(path)) {
+                            this.previewFile(encodeURIComponent(path), path.split('\\').pop().split('/').pop(), event);
+                        }
+                    });
+                });
+            }
+
+            getSelectedPaths() {
+                const listContainer = document.getElementById('fileList');
+                if (!listContainer) return [];
+                const checked = listContainer.querySelectorAll('.file-item-checkbox:checked');
+                return Array.from(checked).map(cb => (cb.getAttribute('data-path') || '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&'));
+            }
+
+            updateBatchToolbarState() {
+                const listContainer = document.getElementById('fileList');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                const selectedCountEl = document.getElementById('selectedCount');
+                const batchDeleteBtn = document.getElementById('batchDeleteBtn');
+                if (!listContainer || !selectedCountEl || !batchDeleteBtn) return;
+
+                const all = listContainer.querySelectorAll('.file-item-checkbox');
+                const checked = listContainer.querySelectorAll('.file-item-checkbox:checked');
+                const n = checked.length;
+                const total = all.length;
+
+                selectedCountEl.textContent = '已选 ' + n + ' 项';
+                batchDeleteBtn.disabled = n === 0;
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = total > 0 && n === total;
+                    selectAllCheckbox.indeterminate = n > 0 && n < total;
+                }
+            }
+
+            async batchDelete() {
+                const paths = this.getSelectedPaths();
+                if (!paths || paths.length === 0) {
+                    dialog.error('请先选择要删除的文件或目录');
+                    return;
+                }
+                const confirmed = await dialog.confirm('确定要删除选中的 ' + paths.length + ' 项吗？删除后将无法恢复，若包含目录则目录下所有文件都会被删除。');
+                if (!confirmed) return;
+
+                try {
+                    const response = await fetch(this.config.apiUrls.deleteBatch, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ paths: paths })
+                    });
+                    const data = await response.json();
+
+                    if (data.code === 0) {
+                        const deletedCount = (data.data && data.data.deleted !== undefined) ? data.data.deleted : paths.length;
+                        dialog.success('已成功删除 ' + deletedCount + ' 项');
+                        this.loadDirectoryTree();
+                        this.loadFileList(this.config.currentPath);
+                    } else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            window.parent.postMessage({ type: 'AUTH_EXPIRED', message: '登录已过期，请重新登录' }, '*');
+                        }
+                    } else {
+                        dialog.error(data.message || '批量删除失败');
+                    }
+                } catch (error) {
+                    dialog.error('批量删除失败: ' + (error.message || '未知错误'));
+                }
+            }
+
+            // 获取可见文件（虚拟滚动优化）
+            getVisibleFiles(files) {
+                // 如果文件数量不多，直接返回所有文件
+                if (files.length <= this.config.pageSize) {
+                    return files;
+                }
+                
+                // 分页时保持排序：最新的文件在前
+                // 由于后端已经按时间排序，这里只需要正确分页即可
+                const start = (this.config.currentPage - 1) * this.config.pageSize;
+                const end = start + this.config.pageSize;
+                return files.slice(start, end);
+            }
+
+            // 渲染分页控件
+            renderPagination() {
+                const totalPages = Math.ceil(this.config.totalFiles / this.config.pageSize);
+                if (totalPages <= 1) {
+                    return;
+                }
+
+                const paginationContainer = document.getElementById('pagination');
+                if (!paginationContainer) {
+                    // 创建分页容器
+                    const listContainer = document.getElementById('fileList');
+                    const paginationDiv = document.createElement('div');
+                    paginationDiv.id = 'pagination';
+                    paginationDiv.className = 'pagination';
+                    listContainer.appendChild(paginationDiv);
+                }
+
+                const pagination = document.getElementById('pagination');
+                let paginationHTML = '';
+
+                // 上一页按钮
+                if (this.config.currentPage > 1) {
+                    paginationHTML += `<button onclick="fileManager.goToPage(${this.config.currentPage - 1})">上一页</button>`;
+                }
+
+                // 页码按钮
+                const startPage = Math.max(1, this.config.currentPage - 2);
+                const endPage = Math.min(totalPages, this.config.currentPage + 2);
+
+                for (let i = startPage; i <= endPage; i++) {
+                    if (i === this.config.currentPage) {
+                        paginationHTML += `<span class="current-page">${i}</span>`;
+                    } else {
+                        paginationHTML += `<button onclick="fileManager.goToPage(${i})">${i}</button>`;
+                    }
+                }
+
+                // 下一页按钮
+                if (this.config.currentPage < totalPages) {
+                    paginationHTML += `<button onclick="fileManager.goToPage(${this.config.currentPage + 1})">下一页</button>`;
+                }
+
+                // 显示总数和当前页信息
+                paginationHTML += `<span class="page-info">共 ${this.config.totalFiles} 个文件，第 ${this.config.currentPage} 页，共 ${totalPages} 页</span>`;
+
+                pagination.innerHTML = paginationHTML;
+            }
+
+            // 跳转到指定页
+            goToPage(page) {
+                if (page < 1 || page > Math.ceil(this.config.totalFiles / this.config.pageSize)) {
+                    return;
+                }
+
+                const searchKeyword = document.getElementById('searchKeyword').value.trim();
+                if (searchKeyword) {
+                    this.searchFiles(searchKeyword, page);
+                } else {
+                    this.loadFileList(this.config.currentPath, page);
+                }
+            }
+
+            async downloadFile(decodedPath, fileName) {
+                // 创建全局变量以便在catch中访问
+                let progressDialog;
+                let controller;
+                
+                try {
+                    // 显示下载进度对话框
+                    progressDialog = document.getElementById('downloadProgress');
+                    const progressBar = document.getElementById('downloadProgressBar');
+                    const progressText = document.getElementById('downloadProgressText');
+                    const speedElement = document.getElementById('downloadSpeed');
+                    const etaElement = document.getElementById('downloadEta');
+                    const fileNameElement = document.getElementById('downloadFileName');
+
+                    fileNameElement.textContent = fileName;
+                    progressDialog.style.display = 'block';
+                    progressBar.style.width = '0%';
+                    progressText.textContent = '0%';
+
+                    // 创建 AbortController 用于取消下载
+                    controller = new AbortController();
+                    const signal = controller.signal;
+
+                    // 绑定取消按钮事件
+                    const cancelButton = document.getElementById('cancelDownload');
+                    cancelButton.onclick = () => {
+                        controller.abort();
+                        progressDialog.style.display = 'none';
+                    };
+
+                    // 获取服务器文件校验和
+                    const checksumResponse = await fetch(`${this.config.apiUrls.checksum}?path=${decodedPath}`, {
+                        signal
+                    });
+
+                    if (!checksumResponse.ok) {
+                        throw new Error('获取文件校验和失败');
+                    }
+
+                    const checksumData = await checksumResponse.json();
+                    if (checksumData.code !== 0) {
+                        throw new Error(checksumdata.message || '获取文件校验和失败');
+                    }
+
+                    const serverChecksum = checksumData.data;
+                    const fileSize = serverChecksum.size;
+
+                    // 优化分块大小：根据文件大小动态调整
+                    let chunkSize;
+                    if (fileSize < 10 * 1024 * 1024) { // 小于10MB
+                        chunkSize = 2 * 1024 * 1024; // 2MB
+                    } else if (fileSize < 100 * 1024 * 1024) { // 小于100MB
+                        chunkSize = 5 * 1024 * 1024; // 5MB
+                    } else { // 大于100MB
+                        chunkSize = 10 * 1024 * 1024; // 10MB
+                    }
+
+                    // 开始断点续传下载
+                    let downloaded = 0;
+                    let startTime = Date.now();
+                    let lastUpdateTime = startTime;
+                    let lastDownloaded = 0;
+                    let speed = 0;
+                    const chunks = [];
+
+                    // 优化下载策略：使用更少的请求，更大的块
+                    const maxRetries = 3; // 最大重试次数
+                    
+                    while (downloaded < fileSize) {
+                        // 检查是否被取消
+                        if (signal.aborted) {
+                            throw new Error('下载已取消');
+                        }
+
+                        // 计算当前块的范围
+                        const start = downloaded;
+                        const end = Math.min(downloaded + chunkSize - 1, fileSize - 1);
+                        let retryCount = 0;
+                        let success = false;
+
+                        // 重试机制
+                        while (retryCount < maxRetries && !success) {
+                            try {
+                                // 发起范围请求
+                                const response = await fetch(`${this.config.apiUrls.download}?path=${encodeURIComponent(decodedPath)}`, {
+                                    headers: {
+                                        'Range': `bytes=${start}-${end}`,
+                                        'Cache-Control': 'no-cache' // 避免缓存问题
+                                    },
+                                    signal
+                                });
+                                // 检查响应状态
+                                if (!response.ok && response.status !== 206) {
+                                    // 如果是错误响应，尝试读取错误信息
+                                    let errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+                                    try {
+                                        const errorText = await response.text();
+                                        if (errorText) {
+                                            try {
+                                                const errorData = JSON.parse(errorText);
+                                                if (errordata.message) {
+                                                    errorMsg = errordata.message;
+                                                    
+                                                    // 检查是否为文件不存在错误，如果是则结束下载任务
+                                                    if (errordata.message.includes("文件不存在") ||
+                                                        errordata.message.includes("路径非法") ||
+                                                        errordata.message.includes("无效")) {
+                                                        // 特殊处理：终止下载，不再重试
+                                                        dialog.error(errordata.message);
+                                                        progressDialog.style.display = 'none';
+                                                        controller.abort();
+                                                        return; // 结束当前方法执行
+                                                    }
+                                                }
+                                            } catch (jsonError) {
+                                                // 忽略JSON解析错误
+                                            }
+                                        }
+                                    } catch (e) {
+                                        // 忽略JSON解析错误，使用默认错误信息
+                                    }
+                                    throw new Error(errorMsg);
+                                }
+
+                                // 读取响应数据
+                                const chunk = await response.arrayBuffer();
+                                
+                                // 验证块大小（只在成功响应时验证）
+                                if (response.status === 206) {
+                                    const expectedSize = end - start + 1;
+                                    if (chunk.byteLength !== expectedSize) {
+                                        throw new Error(`块大小不匹配: 期望 ${expectedSize}, 实际 ${chunk.byteLength}`);
+                                    }
+                                }
+                                
+                                chunks.push(new Uint8Array(chunk));
+                                downloaded += chunk.byteLength;
+                                success = true;
+
+                                // 更新进度
+                                const progress = Math.round((downloaded / fileSize) * 100);
+                                progressBar.style.width = `${progress}%`;
+                                progressText.textContent = `${progress}%`;
+
+                                // 计算下载速度 (每500ms更新一次，减少UI更新频率)
+                                const now = Date.now();
+                                const elapsed = now - lastUpdateTime;
+
+                                if (elapsed > 500) {
+                                    speed = (downloaded - lastDownloaded) / (elapsed / 1000);
+                                    speedElement.textContent = `${this.formatFileSize(speed)}/s`;
+
+                                    // 计算剩余时间
+                                    const remaining = fileSize - downloaded;
+                                    const eta = speed > 0 ? remaining / speed : 0;
+                                    etaElement.textContent = this.formatTime(eta);
+
+                                    lastUpdateTime = now;
+                                    lastDownloaded = downloaded;
+                                }
+                                
+                            } catch (error) {
+                                // 检查是否是网络错误或文件不存在错误
+                                if (error.message && (
+                                    error.message.includes("文件不存在") || 
+                                    error.message.includes("路径非法") || 
+                                    error.message.includes("无效")
+                                )) {
+                                    // 这类错误不重试，直接失败
+                                    throw error;
+                                }
+                                
+                                // 记录错误信息
+                                console.warn(`下载重试 ${retryCount+1}/${maxRetries}: ${error.message}`);
+                                progressText.textContent = `重试中 (${retryCount+1}/${maxRetries})...`;
+                                
+                                retryCount++;
+                                if (retryCount >= maxRetries) {
+                                    throw new Error(`下载块失败 (${start}-${end}): ${error.message}`);
+                                }
+                                
+                                // 固定等待1秒后重试，但随着重试次数增加等待时间
+                                await new Promise(resolve => setTimeout(resolve, 1000 + (retryCount * 500)));
+                            }
+                        }
+                    }
+
+                    // 合并所有块
+                    const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+                    const mergedArray = new Uint8Array(totalLength);
+                    let offset = 0;
+                    for (const chunk of chunks) {
+                        mergedArray.set(chunk, offset);
+                        offset += chunk.length;
+                    }
+
+                    // 验证文件完整性
+                    progressText.textContent = '验证文件完整性...';
+                    /*const clientSHA256 = await this.calculateSHA256(mergedArray);
+
+                    if (clientSHA256 !== serverChecksum.sha256) {
+                        throw new Error('文件校验失败，下载的文件可能已损坏');
+                    }*/
+
+                    // 创建 Blob 并下载
+                    const blob = new Blob([mergedArray]);
+                    const url = URL.createObjectURL(blob);
+
+                    // 创建一个隐藏的 <a> 元素来触发下载
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+
+                    // 清理
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        progressDialog.style.display = 'none';
+                        //dialog.success('文件下载完成，校验通过');
+                    }, 100);
+
+                } catch (error) {
+                    if (error.name === 'AbortError' || error.message === '下载已取消') {
+                        console.log('下载已取消');
+                    } else {
+                        dialog.error('下载文件失败: ' + error.message);
+                        console.error('下载错误详情:', error);
+                    }
+                    
+                    // 确保进度对话框关闭
+                    if (progressDialog) {
+                        progressDialog.style.display = 'none';
+                    } else {
+                        document.getElementById('downloadProgress').style.display = 'none';
+                    }
+                    
+                    // 确保取消下载
+                    if (controller) {
+                        try {
+                            controller.abort();
+                        } catch (e) {
+                            // 忽略取消错误
+                        }
+                    }
+                }
+            }
+
+            // 添加格式化时间的方法
+            formatTime(seconds) {
+                if (!isFinite(seconds) || seconds < 0) {
+                    return '计算中...';
+                }
+
+                if (seconds < 60) {
+                    return `${Math.round(seconds)}秒`;
+                } else if (seconds < 3600) {
+                    return `${Math.floor(seconds / 60)}分${Math.round(seconds % 60)}秒`;
+                } else {
+                    return `${Math.floor(seconds / 3600)}时${Math.floor((seconds % 3600) / 60)}分`;
+                }
+            }
+
+            // 计算SHA-256哈希值
+            async calculateSHA256(data) {
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                return hashHex;
+            }
+
+            async deleteFile(path, isDirectory) {
+                let loadingInstance = null;
+                try {
+                    // 根据类型显示不同的确认消息
+                    const confirmMessage = isDirectory
+                        ? '确定要删除这个目录吗？删除后将无法恢复，目录下的所有文件都会被删除。'
+                        : '确定要删除这个文件吗？删除后将无法恢复。';
+
+                    const confirmed = await dialog.confirm(confirmMessage);
+                    if (!confirmed) return;
+
+                    // 显示删除中的提示
+                    //loadingInstance = dialog.loading('正在删除...');
+                    const response = await fetch(`${this.config.apiUrls.delete}?path=${path}`, {
+                        method: 'DELETE'
+                    });
+
+                    const data = await response.json();
+
+                    // 关闭加载提示
+                    if (loadingInstance) {
+                        loadingInstance.close();
+                    }
+
+                    if (data.code === 0) {
+                        // 如果是目录，需要从目录树中移除对应的目录项
+                        if (isDirectory) {
+                            this.removeDirectoryFromTree(path);
+                            
+                            // 如果当前正在查看该目录，则返回上级目录
+                            if (this.config.currentPath === path) {
+                                const parentPath = this.getDirname(path);
+                                this.config.currentPath = parentPath;
+                                
+                                // 更新目录树中的选中状态
+                                this.updateTreeSelection(parentPath);
+                            }
+                        }
+
+                        // 刷新文件列表
+                        this.loadFileList(this.config.currentPath);
+                    } else if(data.code===401){
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.parent.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }else {
+                        // 处理特定的错误情况
+                        let errorMsg = data.message || '删除失败';
+                        if (data.code === 403) {
+                            errorMsg = '没有权限删除此文件/目录';
+                        } else if (data.code === 404) {
+                            errorMsg = '文件/目录不存在';
+                        } else if (data.code === 500) {
+                            errorMsg = '服务器错误，请稍后重试';
+                        }
+                        dialog.error(errorMsg);
+                    }
+                } catch (error) {
+                    // 确保在任何情况下都关闭加载提示
+                    if (loadingInstance) {
+                        loadingInstance.close();
+                    }
+                    dialog.error('删除失败: ' + (error.message || '未知错误'));
+                }
+            }
+
+            // 从目录树中移除指定的目录项
+            removeDirectoryFromTree(path) {
+                //解码路径
+                path=decodeURIComponent(path);
+                const treeContainer = document.getElementById('fileTree');
+                const targetItem = treeContainer.querySelector(`.tree-item[data-path="${path}"]`);
+                
+                if (targetItem) {
+                    // 找到包含该目录项的容器
+                    let container = targetItem.parentElement;
+                    
+                    // 如果该目录项有子项，也要一起移除
+                    const nextSibling = targetItem.nextElementSibling;
+                    if (nextSibling && nextSibling.classList.contains('tree-children')) {
+                        // 移除子项容器
+                        container.removeChild(nextSibling);
+                    }
+                    
+                    // 移除目录项本身
+                    container.removeChild(targetItem);
+                }
+            }
+
+            // 更新目录树中的选中状态
+            updateTreeSelection(path) {
+                const treeContainer = document.getElementById('fileTree');
+                
+                // 移除所有选中状态
+                treeContainer.querySelectorAll('.tree-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // 设置新的选中状态
+                const targetItem = treeContainer.querySelector(`.tree-item[data-path="${path}"]`);
+                if (targetItem) {
+                    targetItem.classList.add('active');
+                    
+                    // 确保目标项可见
+                    let parent = targetItem.parentElement;
+                    while (parent && parent.classList.contains('tree-children')) {
+                        parent.style.display = '';
+                        parent = parent.parentElement;
+                    }
+                    
+                    // 滚动到目标项
+                    targetItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 B';
+                const k = 1024;
+                const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            formatDate(date) {
+                return new Date(date).toLocaleString();
+            }
+
+            filterTreeItems(keyword) {
+                if (!keyword) {
+                    // 如果关键词为空，显示所有目录
+                    document.querySelectorAll('.tree-item').forEach(item => {
+                        item.style.display = 'flex';
+                    });
+                    document.querySelectorAll('.tree-children').forEach(item => {
+                        item.classList.remove('expanded');
+                    });
+                    return;
+                }
+
+                // 存储匹配项的所有父路径
+                const matchedParentPaths = new Set();
+
+                // 第一步：找到所有匹配的项并收集它们的父路径
+                document.querySelectorAll('.tree-item').forEach(item => {
+                    const name = item.querySelector('.name').textContent.toLowerCase();
+                    const path = item.dataset.path;
+                    const isMatch = name.includes(keyword.toLowerCase());
+
+                    if (isMatch) {
+                        // 收集当前匹配项的所有父路径
+                        let currentPath = path;
+                        while (currentPath && currentPath !== './') {
+                            // 获取父路径
+                            const parentPath = this.getDirname(currentPath);
+                            matchedParentPaths.add(parentPath);
+                            currentPath = parentPath;
+                        }
+                        // 根目录也要显示
+                        matchedParentPaths.add('./');
+                    }
+
+                    // 先隐藏所有项，后面再显示匹配的项和它们的父项
+                    item.style.display = 'none';
+                });
+
+                // 第二步：显示匹配的项和它们的父项，并展开父目录
+                document.querySelectorAll('.tree-item').forEach(item => {
+                    const name = item.querySelector('.name').textContent.toLowerCase();
+                    const path = item.dataset.path;
+                    const isMatch = name.includes(keyword.toLowerCase());
+                    const isParentOfMatch = matchedParentPaths.has(path);
+
+                    if (isMatch || isParentOfMatch) {
+                        item.style.display = 'flex';
+
+                        // 展开父目录
+                        let parent = item.parentElement;
+                        while (parent) {
+                            if (parent.classList.contains('tree-children')) {
+                                parent.classList.add('expanded');
+                                // 更新展开/折叠图标
+                                const parentItem = parent.previousElementSibling;
+                                if (parentItem && parentItem.classList.contains('tree-item')) {
+                                    const expandIcon = parentItem.querySelector('.expand-icon');
+                                    if (expandIcon) {
+                                        expandIcon.textContent = '-';
+                                    }
+                                }
+                            }
+                            parent = parent.parentElement;
+                        }
+                    }
+                });
+            }
+
+            // 添加导航到指定路径的方法
+            navigateToPath(path, event) {
+                event.stopPropagation(); // 阻止事件冒泡
+
+                // 解码路径中的转义序列
+                const decodedPath = path.replace(/\\\\/g, '\\');
+
+                // 更新当前路径
+                this.config.currentPath = decodedPath;
+
+                // 加载文件列表
+                this.loadFileList(decodedPath);
+
+                // 在目录树中定位到对应目录
+                const treeContainer = document.getElementById('fileTree');
+                const targetItem = treeContainer.querySelector(`.tree-item[data-path="${path}"]`);
+
+                if (targetItem) {
+                    // 移除其他项的选中状态
+                    treeContainer.querySelectorAll('.tree-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+
+                    // 添加选中状态
+                    targetItem.classList.add('active');
+
+                    // 确保目标项可见
+                    let parent = targetItem.parentElement;
+                    while (parent && parent.classList.contains('tree-children')) {
+                        parent.style.display = '';
+                        parent = parent.parentElement;
+                    }
+
+                    // 滚动到目标项
+                    targetItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+
+            // 判断文件是否可预览
+            isFilePreviewable(fileName) {
+                const extension = fileName.split('.').pop().toLowerCase();
+                return this.config.previewableTextExtensions.includes(extension) || 
+                       this.config.previewableImageExtensions.includes(extension);
+            }
+
+            // 获取文件类型
+            getFileType(fileName) {
+                const extension = fileName.split('.').pop().toLowerCase();
+                if (this.config.previewableTextExtensions.includes(extension)) {
+                    return 'text';
+                } else if (this.config.previewableImageExtensions.includes(extension)) {
+                    return 'image';
+                }
+                return 'unknown';
+            }
+
+            // 预览文件
+            async previewFile(encodedPath, fileName, event) {
+                if (event) {
+                    event.stopPropagation();
+                }
+
+                // 存储当前预览的文件信息
+                this.config.currentPreviewFile = {
+                    path: encodedPath,
+                    name: fileName
+                };
+
+                // 更新对话框标题
+                document.getElementById('previewTitle').textContent = `文件预览: ${fileName}`;
+                
+                // 准备下载按钮
+                const downloadBtn = document.getElementById('downloadPreviewBtn');
+                downloadBtn.onclick = () => this.downloadFile(encodedPath, fileName);
+
+                // 显示加载状态
+                const previewLoading = document.getElementById('previewLoading');
+                const previewText = document.getElementById('previewText');
+                const previewImage = document.getElementById('previewImage');
+                
+                previewLoading.style.display = 'flex';
+                previewText.style.display = 'none';
+                previewImage.style.display = 'none';
+                
+                // 显示预览对话框
+                document.getElementById('previewDialog').style.display = 'flex';
+                
+                // 确定文件类型
+                const fileType = this.getFileType(fileName);
+                
+                try {
+                    if (fileType === 'text') {
+                        // 文本文件预览
+                        const response = await fetch(`${this.config.apiUrls.preview}?path=${encodedPath}`);
+                        
+                        if (!response.ok) {
+                            // 检查是否是错误响应
+                            let errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+                            try {
+                                const errorText = await response.text();
+                                if (errorText) {
+                                    try {
+                                        const errorData = JSON.parse(errorText);
+                                        if (errordata.message) {
+                                            errorMsg = errordata.message;
+                                        }
+                                    } catch (jsonError) {
+                                        // 忽略JSON解析错误
+                                    }
+                                }
+                            } catch (e) {
+                                // 忽略
+                            }
+                            throw new Error(errorMsg);
+                        }
+                        
+                        // 获取响应文本
+                        const text = await response.text();
+                        
+                        // 显示文本内容
+                        previewText.textContent = text;
+                        previewText.style.display = 'block';
+                        previewLoading.style.display = 'none';
+                        
+                    } else if (fileType === 'image') {
+                        // 图片预览
+                        previewImage.src = `${this.config.apiUrls.preview}?path=${encodedPath}`;
+                        previewImage.onload = () => {
+                            previewImage.style.display = 'block';
+                            previewLoading.style.display = 'none';
+                        };
+                        previewImage.onerror = (e) => {
+                            throw new Error('图片加载失败');
+                        };
+                    } else {
+                        throw new Error('不支持预览此类型的文件');
+                    }
+                } catch (error) {
+                    previewLoading.textContent = `预览失败: ${error.message}`;
+                    console.error('预览错误:', error);
+                }
+            }
+        }
+
+        // 工具函数
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // 初始化文件管理器
+        const fileManager = new FileManager();
+
+        // 刷新文件列表
+        function refreshFileList() {
+            fileManager.loadFileList(fileManager.config.currentPath);
+        }
+
+        // 刷新文件树
+        function refreshFileTree() {
+            fileManager.loadDirectoryTree();
+        }
+        
+        // 关闭预览对话框
+        function closePreview() {
+            document.getElementById('previewDialog').style.display = 'none';
+            // 清除预览内容
+            document.getElementById('previewText').textContent = '';
+            document.getElementById('previewImage').src = '';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,94 @@
+/* 对话框样式 */
+.dialog-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.dialog-container {
+    background-color: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.dialog-header {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--main-bg-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dialog-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.dialog-close {
+    font-size: 20px;
+    font-weight: bold;
+    color: #666;
+    cursor: pointer;
+}
+
+.dialog-close:hover {
+    color: #000;
+}
+
+.dialog-body {
+    padding: 15px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.dialog-footer {
+    padding: 10px 15px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--main-bg-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.dialog-form-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dialog-form-row {
+    margin-bottom: 15px;
+}
+
+.dialog-form-label {
+    width: 30%;
+    text-align: right;
+    padding: 8px 15px 8px 0;
+    vertical-align: top;
+    font-weight: bold;
+    font-size: var(--font-size-small);
+}
+
+.dialog-form-field {
+    width: 70%;
+    padding: 8px 0;
+}
+
+.dialog-form-field .form-control {
+    width: 100%;
+    min-height: 30px;
+    padding: 5px 8px;
+}

@@ -1,0 +1,765 @@
+@import "/static/common/v1/scrollbar.css";
+
+.form-table {
+    /*width: 100%;*/
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: auto;
+    margin: 0 auto;
+    /*padding-left: 0;*/
+}
+
+.form-table td {
+    vertical-align: middle;
+    max-width: 300px;
+    border: 1px solid #e8e8e8;
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+.form-table th {
+    text-align: right;
+    font-weight: bold;
+    color: #333;
+    position: relative;
+    white-space: nowrap;
+    /*padding-right: 8px;*/
+    /*padding-left: 8px;*/
+    padding: 12px 16px;
+    background-color: #f5f5f5;
+    border: 1px solid #e8e8e8;
+}
+
+
+/* 必填标记 */
+.required::after {
+    content: '*';
+    color: red;
+    margin-left: 4px;
+    font-weight: bold;
+}
+
+/* 输入框基本样式 */
+.form-table input[type="text"],
+.form-table input[type="password"],
+.form-table input[type="email"],
+.form-table input[type="number"],
+.form-table input[type="tel"],
+.form-table input[type="url"],
+.form-table input[type="date"],
+.form-table input[type="time"],
+.form-table input[type="datetime-local"],
+.form-table input[type="month"],
+.form-table input[type="week"],
+.form-table input[type="search"],
+.form-table input[type="color"] {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    min-height: 32px
+}
+
+.form-table input:focus {
+    border-color: #8B0000;
+    box-shadow: 0 0 5px rgba(139, 0, 0, 0.2);
+    outline: none;
+}
+
+/* 自定义复选框和单选框 */
+.custom-control {
+    position: relative;
+    display: inline-block;
+    padding-left: 25px;
+    margin-right: 15px;
+    cursor: pointer;
+    font-size: 13px;
+    user-select: none;
+}
+
+.custom-control input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+/* 自定义备注文本框样式 */
+.custom-remark {
+    width: 100%;
+    min-height: 80px;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.custom-remark:focus {
+    border-color: #8B0000;
+    box-shadow: 0 0 5px rgba(139, 0, 0, 0.2);
+    outline: none;
+}
+
+.custom-remark::placeholder {
+    color: #999;
+}
+
+.checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 16px;
+    width: 16px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    transition: all 0.2s ease;
+}
+
+/* 复选框样式 */
+.custom-checkbox .checkmark {
+    border-radius: 3px;
+}
+
+.custom-checkbox input:checked ~ .checkmark {
+    background-color: #8B0000;
+    border-color: #8B0000;
+}
+
+.custom-checkbox .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 5px;
+    top: 2px;
+    width: 4px;
+    height: 8px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.custom-checkbox input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.custom-checkbox:hover .checkmark {
+    border-color: #999;
+}
+
+/* 单选框样式 */
+.custom-radio .checkmark {
+    border-radius: 50%;
+}
+
+.custom-radio input:checked ~ .checkmark {
+    background-color: #fff;
+    border-color: #8B0000;
+}
+
+.custom-radio .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    top: 3px;
+    left: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #8B0000;
+}
+
+.custom-radio input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.custom-radio:hover .checkmark {
+    border-color: #999;
+}
+
+/* 文件上传样式 */
+.file-upload {
+    position: relative;
+    overflow: hidden;
+    margin: 0;
+    width: 100%;
+}
+
+.file-upload-btn {
+    /*width: 100%;*/
+    /*padding: 15px;*/
+    border: 2px dashed #ccc;
+    border-radius: 3px;
+    color: #666;
+    text-align: center;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    background-color: #f9f9f9;
+    min-height: 70px;
+    position: relative;
+}
+
+.file-upload-btn:hover {
+    border-color: #8B0000;
+    background-color: #fff8f8;
+}
+
+.file-upload-icon {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 24px;
+    color: #999;
+}
+
+.file-upload input[type="file"] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    cursor: pointer;
+    opacity: 0;
+    filter: alpha(opacity=0);
+    width: 100%;
+    height: 100%;
+}
+
+.file-upload-instructions {
+    transition: all 0.2s ease;
+}
+
+/* 文件名样式，默认不显示 */
+.file-name {
+    display: none;
+    font-size: 12px;
+    color: #333;
+    word-break: break-all;
+    max-width: 100%;
+    text-align: center;
+    margin-top: 8px;
+}
+
+/* 当有文件被选择时显示 */
+.file-upload.has-file .file-name {
+    display: block;
+}
+
+/* 当有文件被选择时隐藏上传说明 */
+.file-upload.has-file .file-upload-instructions {
+    display: none;
+}
+
+/* 清除按钮样式 */
+.file-clear-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    border: 1px solid #ccc;
+    color: #666;
+    font-size: 14px;
+    line-height: 16px;
+    text-align: center;
+    cursor: pointer;
+    display: none;
+    z-index: 5;
+}
+
+.file-clear-btn:hover {
+    background-color: #ffeded;
+    border-color: #8B0000;
+    color: #8B0000;
+}
+
+.file-upload.has-file .file-clear-btn {
+    display: block;
+}
+
+/* 颜色选择器自定义 */
+input[type="color"] {
+    height: 30px;
+    padding: 2px;
+}
+
+/* 按钮加载状态 */
+.btn-loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+
+.btn-loading::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-top: -8px;
+    margin-left: -8px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* 气泡提示样式 */
+.tooltip {
+    position: absolute;
+    background: #ffeded;
+    border: 1px solid #8B0000;
+    color: #8B0000;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    z-index: 100;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    max-width: 200px;
+    margin-top: 5px;
+    display: none;
+}
+
+.tooltip::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 10px;
+    width: 8px;
+    height: 8px;
+    background: #ffeded;
+    border-left: 1px solid #8B0000;
+    border-top: 1px solid #8B0000;
+    transform: rotate(45deg);
+}
+
+/* 错误字段样式 */
+.form-table input.error-field {
+    border-color: #8B0000 !important;
+    background-color: #fff0f0;
+}
+
+/* Switch开关样式 */
+.switch-container {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+    margin: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 24px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+input:checked + .slider {
+    background-color: #8B0000;
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px #8B0000;
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+.switch-label {
+    margin-left: 10px;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+/* 下拉框样式 */
+.select-container {
+    position: relative;
+    width: 100%;
+}
+
+.custom-select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    padding: 6px 30px 6px 8px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background-color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    min-height: 32px;
+}
+
+.select-container:after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 5px solid #666;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.custom-select:focus {
+    outline: none;
+    border-color: #8B0000;
+    box-shadow: 0 0 5px rgba(139, 0, 0, 0.2);
+}
+
+.custom-select:hover {
+    border-color: #999;
+}
+
+.custom-select option {
+    padding: 8px;
+}
+
+.custom-select option:hover {
+    background-color: #f0f0f0;
+}
+
+/* 自定义下拉框组 */
+.select-group {
+    position: relative;
+}
+
+.select-group.error .custom-select {
+    border-color: #8B0000;
+    background-color: #fff0f0;
+}
+
+.select-group.error .tooltip {
+    display: block;
+}
+
+/* 多选下拉框样式 */
+.multiselect-container {
+    position: relative;
+    width: 100%;
+}
+
+.multiselect-toggle {
+    width: 100%;
+    padding: 6px 30px 6px 8px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background-color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    min-height: 32px;
+    text-align: left;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.multiselect-toggle:after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 5px solid #666;
+    transform: translateY(-50%);
+}
+
+.multiselect-toggle:hover {
+    border-color: #999;
+}
+
+.multiselect-toggle:focus {
+    outline: none;
+    border-color: #8B0000;
+    box-shadow: 0 0 5px rgba(139, 0, 0, 0.2);
+}
+
+.multiselect-badge {
+    display: inline-flex;
+    align-items: center;
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    padding: 1px 5px;
+    margin-right: 2px;
+    font-size: 11px;
+    max-width: 100px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.multiselect-badge-remove {
+    margin-left: 3px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #999;
+}
+
+.multiselect-badge-remove:hover {
+    color: #8B0000;
+}
+
+.multiselect-placeholder {
+    color: #999;
+    pointer-events: none;
+}
+
+.multiselect-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 0 0 3px 3px;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.multiselect-options.show {
+    display: block;
+}
+
+.multiselect-search {
+    padding: 8px;
+    position: sticky;
+    top: 0;
+    background-color: #fff;
+    border-bottom: 1px solid #eee;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.multiselect-search input {
+    padding: 4px 6px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    font-size: 12px;
+    flex: 1;
+    width: 100%;
+}
+
+.multiselect-search input:focus {
+    outline: none;
+    border-color: #8B0000;
+}
+
+.multiselect-select-all {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: #666;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+.select-all-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.select-all-label input {
+    margin-right: 5px;
+}
+
+.multiselect-option {
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.multiselect-option:hover {
+    background-color: #f5f5f5;
+}
+
+.multiselect-option.hidden {
+    display: none;
+}
+
+.multiselect-option input {
+    margin-right: 8px;
+}
+
+.multiselect-group.error .multiselect-toggle {
+    border-color: #8B0000;
+    background-color: #fff0f0;
+}
+
+.multiselect-group.error .tooltip {
+    display: block;
+}
+
+/* 下拉框容器 */
+.dropdown-container {
+    position: relative;
+    flex: 1;
+}
+
+/* 下拉列表 */
+.dropdown-list {
+    position: fixed;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 9999;
+    display: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.dropdown-list.show {
+    display: block;
+}
+
+/* 下拉选项 */
+.dropdown-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.dropdown-item:hover {
+    background: rgba(139, 0, 0, 0.05);
+    color: #8B0000;
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item.selected {
+    background: rgba(139, 0, 0, 0.1);
+    color: #8B0000;
+    font-weight: bold;
+}
+
+/* 清除按钮 */
+.clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: #999;
+    display: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+}
+
+.clear-btn:hover {
+    color: #8B0000;
+    background: rgba(139, 0, 0, 0.1);
+}
+
+.clear-btn.show {
+    display: flex;
+}
+
+/* 无结果提示 */
+.no-results {
+    padding: 20px;
+    text-align: center;
+    color: #999;
+    font-style: italic;
+}
+
+.select-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+.form-control {
+    flex: 1;
+    padding: 8px 32px 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    font-size: 13px;
+    color: #333;
+    transition: all 0.3s;
+    width: 100%;
+}

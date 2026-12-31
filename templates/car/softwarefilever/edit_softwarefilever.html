@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑软件版本</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+</head>
+<body>
+    <div id="loadingIndicator" class="loading" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <div class="container">
+        <div class="panel">
+		    <div class="panel-header">
+		        <div class="header-title">
+		            编辑软件版本
+		        </div>
+		        <div class="header-actions">
+		            <button class="btn-back" onclick="onBackClick()">&times;</button>
+		        </div>
+		    </div>
+            <div class="panel-body">
+                <div id="paramForm" >
+                    <div class="info-section">
+                        <div class="section-title">基本信息</div>
+                        <table class="form-table">
+                            <tr>
+                                <th >软件名称</th>
+                                <td>
+                                    <input type="text" id="softwareName" name="softwareName" class="form-control"  placeholder="请输入软件名称" readonly>
+                                    <div class="form-tips">软件名称不可修改</div>
+                                </td>
+                            </tr>
+
+                        <tr>
+                            <th >名称</th>
+                            <td>
+                                <input id="name" type="text" placeholder="请输入名称" >
+                            
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <th >文件</th>
+                            <td>
+                                <input id="softwareFile" type="text" placeholder="请输入文件" >
+                            
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <th >软件文件名称</th>
+                            <td>
+                                <div id="fileUploadContainer" class="file-upload">
+                                    <label class="file-upload-btn">
+                                        <span class="file-upload-icon">&#x2B06;</span>
+                                        <span class="file-upload-instructions">点击或拖拽文件到此处</span>
+                                        <span class="file-name" id="fileName"></span>
+                                        <input type="file" id="fileUpload" class="file-input">
+                                        <span class="file-clear-btn" id="fileClearBtn">&times;</span>
+                                    </label>
+                                </div>
+                            </td> 
+                        </tr>
+
+                        <tr>
+                            <th >该exe的版本</th>
+                            <td>
+                                <input id="softwarever" type="text" placeholder="请输入该exe的版本" >
+                            
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <th >说明</th>
+                            <td>
+                                <input id="instructions" type="text" placeholder="请输入说明" >
+                            
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <th >时间</th>
+                            <td>
+                                <input type="datetime-local">
+                            </td> 
+                        </tr>
+
+                       
+                        </table>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary" onclick="updateParam(event)">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const paramForm = {
+
+            softwareName: document.getElementById('softwareName'),
+            name: document.getElementById('name'),
+            softwareFile: document.getElementById('softwareFile'),
+            softwareFileName: document.getElementById('softwareFileName'),
+            softwarever: document.getElementById('softwarever'),
+            instructions: document.getElementById('instructions'),
+            datetime: document.getElementById('datetime')
+        };
+
+        // 页面加载时获取参数信息
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const softwareName = urlParams.get('softwareName');
+            
+            if (!softwareName) {
+                dialog.error('软件名称不能为空');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch(`/api/car/softwarefilever/detail/${softwareName}`);
+                const data = await response.json();
+                
+                if (data.code === 0 && data.data) {
+                    fillParamForm(data.data);
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '获取参数信息失败');
+                }
+            } catch (error) {
+                dialog.error('获取参数详情失败，请检查网络连接');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // 填充表单数据
+        function fillParamForm(param) {
+
+            if(paramForm.softwareName){
+                paramForm.softwareName.value = param.softwareName || '';
+            }
+            if(paramForm.name){
+                paramForm.name.value = param.name || '';
+            }
+            if(paramForm.softwareFile){
+                paramForm.softwareFile.value = param.softwareFile || '';
+            }
+            if(paramForm.softwareFileName){
+                paramForm.softwareFileName.value = param.softwareFileName || '';
+            }
+            if(paramForm.softwarever){
+                paramForm.softwarever.value = param.softwarever || '';
+            }
+            if(paramForm.instructions){
+                paramForm.instructions.value = param.instructions || '';
+            }
+            if(paramForm.datetime){
+                paramForm.datetime.value = param.datetime || '';
+            }
+        }
+        
+        // 更新参数
+        async function updateParam(event) {
+            event.preventDefault();
+            
+            const paramData = {};
+            
+            // 获取所有输入字段
+            const fields = [
+                'softwareName','name','softwareFile','softwareFileName','softwarever','instructions','datetime'
+            ];
+            
+            // 只添加有值的字段
+            fields.forEach(field => {
+            	const etui=document.getElementById(field);
+            	if(etui){
+                    const value = etui.value;
+                    if (value) {
+                        paramData[field] = value.trim();
+                    }
+                }
+            });
+
+            if (!paramData.name) {
+                dialog.error('名称不能为空');
+                return false;
+            }
+            if (!paramData.softwareFile) {
+                dialog.error('文件不能为空');
+                return false;
+            }
+            if (!paramData.softwareFileName) {
+                dialog.error('软件文件名称不能为空');
+                return false;
+            }
+            if (!paramData.softwarever) {
+                dialog.error('该exe的版本不能为空');
+                return false;
+            }
+            if (!paramData.datetime) {
+                dialog.error('时间不能为空');
+                return false;
+            }            
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/car/softwarefilever/edit', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json;charset=UTF-8'
+                    },
+                    body: JSON.stringify(paramData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.code === 0) {
+                    window.parent.softwarefilever.doSearch();
+                    onBackClick();
+                } else if(data.code===401){
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.parent.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }else {
+                    dialog.error(data.message || '更新软件名称失败');
+                }
+            } catch (error) {
+                dialog.error('更新系统参数失败，请检查网络连接');
+            } finally {
+                hideLoading();
+            }
+            
+            return false;
+        }
+        
+        function showLoading() {
+            loadingIndicator.style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            loadingIndicator.style.display = 'none';
+        }
+        
+		function onBackClick() {
+	        if (window.parent && window.parent.dialog.layer) {
+	            window.parent.dialog.layer.closeAll();
+	        } else {
+	            window.close();
+	        }
+	    }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理</title>
+    <script src="/static/common/js/utils.js"></script>
+    <script src="/static/common/js/table-resize.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/list.css">
+    <style>
+
+        .table-compact td:first-child, .table-compact th:first-child {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">用户管理</h2>
+        </div>
+        <div class="panel-body">
+            <div class="table-toolbar">
+                <div class="search-container">
+                    <!-- 常用查询部分 -->
+                    <div class="quick-search">
+                        <div class="search-group">
+                            <label>用户名</label>
+                            <input type="text" id="searchUsername" placeholder="请输入用户名">
+                        </div>
+                        <div class="search-group">
+                            <label>手机号</label>
+                            <input type="text" id="searchMobile" placeholder="请输入手机号">
+                        </div>
+                        <div class="search-group">
+                            <label>状态</label>
+                            <select id="searchStatus">
+                                <option value="">全部状态</option>
+                                <option value="1">启用</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                        <div class="search-group">
+                            <div class="quick-search-buttons">
+                                <button class="search-btn search-btn-reset" id="resetSearchBtn" onclick="user.resetSearch()">重置</button>
+                                <button class="search-btn search-btn-primary" id="searchBtn" onclick="user.searchUsers()">搜索</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <button class="add-btn btn-add" onclick="user.addUser()">新增用户</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <div class="loading-spinner" style="display: none;"></div>
+                <div class="table-area">
+                    <table id="userTable" data-table-id="sys_user" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th>用户名</th>
+                                <th>真实姓名</th>
+                                <th>邮箱</th>
+                                <th>手机号</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                            <!-- 数据将通过JS动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="pagination" class="table-pagination"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 先加载工具库 -->
+<script src="/static/common/js/utils.js"></script>
+<!-- 再加载用户管理脚本 -->
+<script src="/static/system/user/js/user.js" onerror="console.error('用户管理脚本加载失败')"></script>
+
+<script>
+    // 高级搜索切换功能
+    function toggleAdvancedSearch() {
+        const form = document.getElementById('advancedSearchForm');
+        const toggle = document.querySelector('.search-toggle');
+        
+        form.classList.toggle('collapsed');
+        toggle.classList.toggle('collapsed');
+    }
+
+    // 扩展现有的searchUsers函数
+    window.addEventListener('DOMContentLoaded', function() {
+        // 原始搜索函数引用
+        const originalSearchUsers = window.user.searchUsers;
+        
+        // 扩展搜索函数
+        window.user.searchUsers = function() {
+            // 收集所有搜索参数
+            const params = {
+                // 常用搜索参数
+                username: document.getElementById('searchUsername').value.trim(),
+                mobile: document.getElementById('searchMobile').value.trim(),
+                status: document.getElementById('searchStatus').value.trim(),
+                
+                // 高级搜索参数（如果有的话）
+                realName: document.getElementById('searchRealName')?.value.trim(),
+                email: document.getElementById('searchEmail')?.value.trim(),
+                createTime: document.getElementById('searchCreateTime')?.value.trim()
+            };
+            
+            // 调用原有的搜索逻辑
+            originalSearchUsers.call(window.user, params);
+        };
+    });
+</script>
+</body>
+</html> 

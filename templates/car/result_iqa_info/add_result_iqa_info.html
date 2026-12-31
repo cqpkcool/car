@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加IQA信息</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 下拉菜单样式 */
+        .dropdown-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .select-wrapper input {
+            flex: 1;
+            padding-right: 25px;
+        }
+
+        .clear-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clear-btn:hover {
+            color: #666;
+        }
+
+        .dropdown-list {
+            position: fixed;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: none;
+            min-width: 200px;
+        }
+
+        .dropdown-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-list.show {
+            display: block;
+        }
+
+        .no-results {
+            padding: 8px 12px;
+            color: #999;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+		    <div class="panel-header">
+		        <div class="header-title">
+		            添加IQA信息
+		        </div>
+		        <div class="header-actions">
+		            <button class="btn-back" onclick="onBackClick()">&times;</button>
+		        </div>
+		    </div>
+            <div class="panel-body">
+                <div id="paramForm" >
+                    <div class="info-section">
+                        <table class="form-table">
+                        <tr>
+                            <td colspan="2" style="border: none;">
+                                <div class="group-title">基本信息</div>
+                            </td>
+                        </tr>
+                            <th >VIN码</th>
+                            <td>
+                                <input id="vinCode" type="text" maxLength="17" placeholder="请输入VIN码(最多17位)" >
+                            
+                            </td>
+
+                            <th >车辆系列</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="typeCode" type="text" maxLength="255"
+                                               placeholder="输入或选择车辆系列..." autocomplete="off">
+                                        <button class="clear-btn" id="typeCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="typeCodeDropdownList"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >车辆型号</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="carCode" type="text" maxLength="255"
+                                               placeholder="输入或选择车辆型号..." autocomplete="off">
+                                        <button class="clear-btn" id="carCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="carCodeDropdownList"></div>
+                                </div>
+                            </td>
+
+                            <th >车辆型号</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="optionCode" type="text" maxLength="255"
+                                               placeholder="输入或选择车辆型号..." autocomplete="off">
+                                        <button class="clear-btn" id="optionCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="optionCodeDropdownList"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >车辆状态</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="attributeCode" type="text" maxLength="255"
+                                               placeholder="输入或选择车辆状态..." autocomplete="off">
+                                        <button class="clear-btn" id="attributeCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="attributeCodeDropdownList"></div>
+                                </div>
+                            </td>
+
+                            <th >喷油嘴1</th>
+                            <td>
+                                <input id="iqa1" type="text" maxLength="255" placeholder="请输入喷油嘴1" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >喷油嘴2</th>
+                            <td>
+                                <input id="iqa2" type="text" maxLength="255" placeholder="请输入喷油嘴2" >
+                            
+                            </td>
+
+                            <th >喷油嘴3</th>
+                            <td>
+                                <input id="iqa3" type="text" maxLength="255" placeholder="请输入喷油嘴3" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >喷油嘴4</th>
+                            <td>
+                                <input id="iqa4" type="text" maxLength="255" placeholder="请输入喷油嘴4" >
+                            
+                            </td>
+
+                            <th >IQA码</th>
+                            <td>
+                                <input id="iqaScanning" type="text" maxLength="255" placeholder="请输入IQA码" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >该记录创建时间</th>
+                            <td>
+                                <input id="creationDate"  type="datetime-local">
+                            </td> 
+                            <th >最后更新时间</th>
+                            <td>
+                                <input id="lastUpdateDate"  type="datetime-local">
+                            </td>                         </tr>
+                        <tr>
+                            <th >结果</th>
+                            <td>
+                                <input id="result" type="text" maxLength="255" placeholder="请输入结果" >
+                            
+                            </td>
+
+                            <th >同步标志</th>
+                            <td>
+                                <input id="synced" type="text" maxLength="1" placeholder="请输入同步标志" >
+                            
+                            </td>
+                        </tr>
+                            <td colspan="4" style="border: none;">
+                                <div class="actions-right">
+                                    <button type="submit" class="btn btn-primary" onclick="saveParam(event)">保存</button>
+                                    <button type="button" class="btn btn-cancel" onclick="onCancelClick()">取消</button>
+                                </div>
+                            </td>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const paramForm = {
+
+            vinCode: document.getElementById('vinCode'),
+            typeCode: document.getElementById('typeCode'),
+            carCode: document.getElementById('carCode'),
+            optionCode: document.getElementById('optionCode'),
+            attributeCode: document.getElementById('attributeCode'),
+            iqa1: document.getElementById('iqa1'),
+            iqa2: document.getElementById('iqa2'),
+            iqa3: document.getElementById('iqa3'),
+            iqa4: document.getElementById('iqa4'),
+            iqaScanning: document.getElementById('iqaScanning'),
+            creationDate: document.getElementById('creationDate'),
+            lastUpdateDate: document.getElementById('lastUpdateDate'),
+            result: document.getElementById('result'),
+            synced: document.getElementById('synced'),
+            maskFromV2: document.getElementById('maskFromV2'),
+            cPangusyncsourcetimestamp: document.getElementById('cPangusyncsourcetimestamp')
+        };
+        // 保存参数
+        async function saveParam(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            // 获取所有输入字段
+            const fields = [
+                'vinCode','typeCode','carCode','optionCode','attributeCode','iqa1','iqa2','iqa3','iqa4','iqaScanning','creationDate','lastUpdateDate','result','synced'
+            ];
+            
+            // 只添加有值的字段
+            fields.forEach(field => {
+                const value = getField(field);
+                if (value) {
+                    formData.append(field, value);
+                }
+            });
+
+            
+            try {
+                const response = await fetch('/api/car/resultiqainfo/add', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.code === 0) {
+                    window.parent.resultIqaInfo.doSearch();
+                    onBackClick();
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '添加IQA信息失败');
+                }
+            } catch (error) {
+                console.error('添加IQA信息失败:', error);
+                dialog.error('添加IQA信息失败，请检查网络连接');
+            }
+            
+            return false;
+        }
+        
+        function getField(field){
+
+            const etui=document.getElementById(field);
+            if(etui) {
+                return etui.value;
+            }
+            return null;
+        }
+        
+        
+        
+		function onBackClick() {
+	        if (window.parent && window.parent.dialog.layer) {
+	            window.parent.dialog.layer.closeAll();
+	        } else {
+	            window.close();
+	        }
+	    }
+	    
+	    function onCancelClick() {
+	        onBackClick();
+	    }
+	    
+        // 填充表单数据
+        function fillParamForm(param) {
+
+            if(paramForm.vinCode){
+                paramForm.vinCode.value = param.vinCode || '';
+            }
+            if(paramForm.typeCode){
+                paramForm.typeCode.value = param.typeCode || '';
+            }
+            if(paramForm.carCode){
+                paramForm.carCode.value = param.carCode || '';
+            }
+            if(paramForm.optionCode){
+                paramForm.optionCode.value = param.optionCode || '';
+            }
+            if(paramForm.attributeCode){
+                paramForm.attributeCode.value = param.attributeCode || '';
+            }
+            if(paramForm.iqa1){
+                paramForm.iqa1.value = param.iqa1 || '';
+            }
+            if(paramForm.iqa2){
+                paramForm.iqa2.value = param.iqa2 || '';
+            }
+            if(paramForm.iqa3){
+                paramForm.iqa3.value = param.iqa3 || '';
+            }
+            if(paramForm.iqa4){
+                paramForm.iqa4.value = param.iqa4 || '';
+            }
+            if(paramForm.iqaScanning){
+                paramForm.iqaScanning.value = param.iqaScanning || '';
+            }
+            if(paramForm.creationDate){
+                paramForm.creationDate.value = param.creationDate || '';
+            }
+            if(paramForm.lastUpdateDate){
+                paramForm.lastUpdateDate.value = param.lastUpdateDate || '';
+            }
+            if(paramForm.result){
+                paramForm.result.value = param.result || '';
+            }
+            if(paramForm.synced){
+                paramForm.synced.value = param.synced || '';
+            }
+        }    
+    // 页面加载时获取参数信息
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  iqaId= urlParams.get('iqaId');
+            
+            if (!iqaId) {
+                return;
+            }
+            
+            
+            try {
+                const response = await fetch(`/api/car/resultiqainfo/detail`, {
+	                method: 'POST',
+	                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+	                body: JSON.stringify({
+                   	iqaId : iqaId
+	                })
+           		})
+                const data = await response.json();
+                
+                if (data.code === 0 && data.data) {
+                    fillParamForm(data.data);
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '获取参数信息失败');
+                }
+            } catch (error) {
+                dialog.error('获取参数详情失败，请检查网络连接');
+            } finally {
+                
+            }
+        });
+
+        // 下拉菜单功能
+        class DropdownManager {
+            constructor() {
+                this.dropdowns = {};
+                this.init();
+            }
+
+            init() {
+                // 初始化所有下拉菜单
+                const fields = ['typeCode', 'carCode', 'optionCode', 'attributeCode'];
+                fields.forEach(field => {
+                    this.initDropdown(field);
+                });
+
+                // 全局点击事件，隐藏所有下拉框
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.dropdown-container')) {
+                        this.hideAllDropdowns();
+                    }
+                });
+            }
+
+            initDropdown(field) {
+                const input = document.getElementById(field);
+                const clearBtn = document.getElementById(field + 'ClearBtn');
+                const dropdownList = document.getElementById(field + 'DropdownList');
+                
+                if (!input || !clearBtn || !dropdownList) return;
+
+                this.dropdowns[field] = {
+                    input,
+                    clearBtn,
+                    dropdownList,
+                    data: []
+                };
+
+                // 输入框聚焦事件
+                input.addEventListener('focus', () => {
+                    this.hideAllDropdowns();
+                    this.loadFieldData(field);
+                });
+
+                // 输入框输入事件
+                input.addEventListener('input', () => {
+                    this.filterDropdown(field);
+                });
+
+                // 清除按钮点击事件
+                clearBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    input.value = '';
+                    this.hideDropdown(field);
+                });
+
+                // 阻止下拉列表点击事件冒泡
+                dropdownList.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+            }
+
+            async loadFieldData(field) {
+                try {
+                    const response = await fetch(`/api/car/resultiqainfo/fieldValues/${field}`);
+                    const result = await response.json();
+                    
+                    if (result.code === 0 && result.data) {
+                        this.dropdowns[field].data = result.data;
+                        this.showDropdown(field);
+                    }
+                } catch (error) {
+                    console.error('加载字段数据失败:', error);
+                }
+            }
+
+            filterDropdown(field) {
+                const dropdown = this.dropdowns[field];
+                if (!dropdown) return;
+
+                const inputValue = dropdown.input.value.toLowerCase();
+                const filteredData = dropdown.data.filter(item => 
+                    item.toLowerCase().includes(inputValue)
+                );
+
+                this.renderDropdown(field, filteredData);
+                // 确保下拉框显示，但不调用showDropdown避免递归
+                if (!dropdown.dropdownList.classList.contains('show')) {
+                    this.showDropdown(field);
+                }
+            }
+
+            renderDropdown(field, data) {
+                const dropdown = this.dropdowns[field];
+                if (!dropdown) return;
+
+                const dropdownList = dropdown.dropdownList;
+                dropdownList.innerHTML = '';
+
+                if (data.length === 0) {
+                    const noResults = document.createElement('div');
+                    noResults.className = 'no-results';
+                    noResults.textContent = '暂无数据';
+                    dropdownList.appendChild(noResults);
+                    return;
+                }
+
+                data.forEach(item => {
+                    const option = document.createElement('div');
+                    option.className = 'dropdown-item';
+                    option.textContent = item;
+                    option.addEventListener('click', () => {
+                        dropdown.input.value = item;
+                        this.hideDropdown(field);
+                    });
+                    dropdownList.appendChild(option);
+                });
+            }
+
+            showDropdown(field) {
+                const dropdown = this.dropdowns[field];
+                if (!dropdown) return;
+
+                // 隐藏其他下拉框
+                Object.keys(this.dropdowns).forEach(key => {
+                    if (key !== field) {
+                        this.hideDropdown(key);
+                    }
+                });
+
+                // 定位下拉框
+                const input = dropdown.input;
+                const dropdownList = dropdown.dropdownList;
+                const rect = input.getBoundingClientRect();
+                
+                dropdownList.style.left = rect.left + 'px';
+                dropdownList.style.top = (rect.bottom + 2) + 'px';
+                dropdownList.style.width = Math.max(rect.width, 200) + 'px';
+                
+                dropdownList.classList.add('show');
+
+                // 如果数据为空，先渲染空状态
+                if (dropdown.data.length === 0) {
+                    this.renderDropdown(field, []);
+                } else {
+                    // 直接渲染当前输入值的过滤结果，避免递归调用
+                    const inputValue = dropdown.input.value.toLowerCase();
+                    const filteredData = dropdown.data.filter(item => 
+                        item.toLowerCase().includes(inputValue)
+                    );
+                    this.renderDropdown(field, filteredData);
+                }
+            }
+
+            hideDropdown(field) {
+                const dropdown = this.dropdowns[field];
+                if (dropdown) {
+                    dropdown.dropdownList.classList.remove('show');
+                }
+            }
+
+            hideAllDropdowns() {
+                Object.keys(this.dropdowns).forEach(field => {
+                    this.hideDropdown(field);
+                });
+            }
+        }
+
+        // 初始化下拉菜单
+        new DropdownManager();
+    </script>
+</body>
+</html> 

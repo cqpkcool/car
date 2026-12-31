@@ -1,0 +1,160 @@
+/* 表单相关样式定义 */
+
+/* 表单区域容器样式 */
+.form-section {
+    background-color: #ffffff;
+    display: grid;                   /* 使用网格布局 */
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* 自动填充多列,每列最小宽度300px,最大宽度1fr(等分剩余空间) */
+    align-items: center;             /* 垂直居中对齐 */
+}
+
+/* 表单项组样式 */
+.form-group {
+    display: flex;         /* 使用弹性布局实现水平排列 */
+    align-items: center;   /* 垂直居中对齐 */
+    margin-bottom: 10px;   /* 表单项之间的间距 */
+    /* gap: 10px;              */
+}
+
+/* 表单标签样式 */
+.form-group label {
+    display: inline-block;  /* 改为内联块级显示 */
+    min-width: 100px;       /* 标签最小宽度，保证对齐 */
+    margin-bottom: 0;       /* 移除原有的底部间距 */
+    color: #333;           /* 深灰色文字 */
+    font-size: 14px;       /* 字号 */
+    font-weight: bold;      /* 粗体字重 */
+    text-align: right;      /* 文本右对齐 */
+}
+
+/* 表单标签中的图标样式 */
+.form-group label i {
+    color: #8B0000;       /* 红色图标 */
+    margin-right: 8px;   /* 与文字的间距 */
+    width: 16px;         /* 固定宽度 */
+    text-align: center;  /* 居中对齐 */
+}
+
+/* 文本输入框和下拉框通用样式 */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+select {
+    width: 100%;         /* 占满容器宽度 */
+    max-width: 200px;
+    padding: 8px 12px;   /* 内边距 */
+    border: 1px solid #ddd;  /* 边框 */
+    border-radius: 4px;   /* 圆角 */
+    font-size: 14px;     /* 字号 */
+    color: #333;         /* 文字颜色 */
+    background-color: #fff;  /* 背景色 */
+    transition: all 0.3s ease;  /* 过渡动画 */
+}
+
+/* 输入框悬停状态 */
+input[type="text"]:hover,
+input[type="password"]:hover,
+input[type="email"]:hover,
+input[type="tel"]:hover,
+input[type="number"]:hover,
+select:hover {
+    border-color: #999;  /* 边框变色 */
+}
+
+/* 输入框聚焦状态 */
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+select:focus {
+    border-color: #8B0000;  /* 边框高亮 */
+    box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);  /* 发光效果 */
+    outline: none;          /* 移除默认轮廓 */
+}
+
+/* 下拉框特殊样式 */
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px;
+    padding-right: 35px;
+}
+
+/* 数字输入框特殊样式 */
+input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield; /* 移除Firefox默认的上下箭头 */
+}
+
+/* 移除Webkit浏览器的默认上下箭头 */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* 复选框组样式 */
+.checkbox-group {
+    display: flex;       /* 弹性布局 */
+    gap: 20px;          /* 选项间距 */
+    flex-wrap: wrap;     /* 允许换行 */
+}
+
+/* 角色复选框标签样式 */
+#roleCheckboxes label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 角色复选框样式 */
+#roleCheckboxes input[type="checkbox"], #selectAll {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ddd;
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    vertical-align: middle;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+#roleCheckboxes input[type="checkbox"]:hover, #selectAll:hover {
+    border-color: #8B0000;
+}
+
+#roleCheckboxes input[type="checkbox"]:checked, #selectAll:checked {
+    background: linear-gradient(to bottom, #8B0000, #660000);
+    border-color: #660000;
+}
+
+#roleCheckboxes input[type="checkbox"]:checked::after, #selectAll:checked::after {
+    content: '✓';
+    position: absolute;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+.roles-group {
+    min-height: 40px;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .form-section {
+        grid-template-columns: 1fr; /* 小屏幕上显示单列 */
+    }
+} 

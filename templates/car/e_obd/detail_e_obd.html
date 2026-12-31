@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBD信息详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            编辑
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+
+                <tr>
+                    <th>序号</th>
+                    <td id="id">-</td>
+                </tr>
+                <tr>
+                    <th>子ID</th>
+                    <td id="eiFlagId">-</td>
+                </tr>
+                <tr>
+                    <th>VIN码</th>
+                    <td id="vinCode">-</td>
+                </tr>
+                <tr>
+                    <th>车辆系列</th>
+                    <td id="typeCode">-</td>
+                </tr>
+                <tr>
+                    <th>车辆型号</th>
+                    <td id="carCode">-</td>
+                </tr>
+                <tr>
+                    <th>车辆状态</th>
+                    <td id="optionCode">-</td>
+                </tr>
+                <tr>
+                    <th>定制编码</th>
+                    <td id="attributeCode">-</td>
+                </tr>
+                <tr>
+                    <th>通讯结果</th>
+                    <td id="evalCommunication">-</td>
+                </tr>
+                <tr>
+                    <th>OBD类型</th>
+                    <td id="obd">-</td>
+                </tr>
+                <tr>
+                    <th>里程</th>
+                    <td id="odo">-</td>
+                </tr>
+                <tr>
+                    <th>CALID码</th>
+                    <td id="ecalid">-</td>
+                </tr>
+                <tr>
+                    <th>CVN码</th>
+                    <td id="ecvn">-</td>
+                </tr>
+                <tr>
+                    <th>预留</th>
+                    <td id="acalid">-</td>
+                </tr>
+                <tr>
+                    <th>预留</th>
+                    <td id="acvn">-</td>
+                </tr>
+                <tr>
+                    <th>预留</th>
+                    <td id="ocalid">-</td>
+                </tr>
+                <tr>
+                    <th>预留</th>
+                    <td id="ocvn">-</td>
+                </tr>
+                <tr>
+                    <th>检测结果</th>
+                    <td id="evalObdFlag">-</td>
+                </tr>
+                <tr>
+                    <th>操作员</th>
+                    <td id="operator">-</td>
+                </tr>
+                <tr>
+                    <th>设备号</th>
+                    <td id="machinenumber">-</td>
+                </tr>
+                <tr>
+                    <th>测试时间</th>
+                    <td id="testtime">-</td>
+                </tr>
+                <tr>
+                    <th>上传时间</th>
+                    <td id="uploadDate">-</td>
+                </tr>
+                <tr>
+                    <th>同步标志</th>
+                    <td id="syncFlag">-</td>
+                </tr>
+                <tr>
+                    <th>MES上传标志</th>
+                    <td id="mesuploadFlag1">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  id= urlParams.get('id');
+            const  vinCode= urlParams.get('vinCode');
+            
+            
+            fetch(`/api/car/eobd/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                   id : id,
+                   vinCode : vinCode
+                    
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const param = data.data;
+                     	document.getElementById('id').textContent = param.id || '-';
+                     	document.getElementById('eiFlagId').textContent = param.eiFlagId || '-';
+                     	document.getElementById('vinCode').textContent = param.vinCode || '-';
+                     	document.getElementById('typeCode').textContent = param.typeCode || '-';
+                     	document.getElementById('carCode').textContent = param.carCode || '-';
+                     	document.getElementById('optionCode').textContent = param.optionCode || '-';
+                     	document.getElementById('attributeCode').textContent = param.attributeCode || '-';
+                     	document.getElementById('evalCommunication').textContent = param.evalCommunication || '-';
+                     	document.getElementById('obd').textContent = param.obd || '-';
+                     	document.getElementById('odo').textContent = param.odo || '-';
+                     	document.getElementById('ecalid').textContent = param.ecalid || '-';
+                     	document.getElementById('ecvn').textContent = param.ecvn || '-';
+                     	document.getElementById('acalid').textContent = param.acalid || '-';
+                     	document.getElementById('acvn').textContent = param.acvn || '-';
+                     	document.getElementById('ocalid').textContent = param.ocalid || '-';
+                     	document.getElementById('ocvn').textContent = param.ocvn || '-';
+                     	document.getElementById('evalObdFlag').textContent = param.evalObdFlag || '-';
+                     	document.getElementById('operator').textContent = param.operator || '-';
+                     	document.getElementById('machinenumber').textContent = param.machinenumber || '-';
+                     	document.getElementById('testtime').textContent = param.testtime || '-';
+                     	document.getElementById('uploadDate').textContent = param.uploadDate || '-';
+                     	document.getElementById('syncFlag').textContent = param.syncFlag || '-';
+                     	document.getElementById('mesuploadFlag1').textContent = param.mesuploadFlag1 || '-';
+   
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        dialog.error(data.message || '获取参数信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                })
+                .finally(() => {
+                    
+                });
+        });
+        
+	function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+    </script>
+</body>
+</html> 

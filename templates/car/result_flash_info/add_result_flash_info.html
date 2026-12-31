@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加刷写结果</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+		    <div class="panel-header">
+		        <div class="header-title">
+		            添加刷写结果
+		        </div>
+		        <div class="header-actions">
+		            <button class="btn-back" onclick="onBackClick()">&times;</button>
+		        </div>
+		    </div>
+            <div class="panel-body">
+                <div id="paramForm" >
+                    <div class="info-section">
+                        <table class="form-table">
+                        <tr>
+                            <td colspan="2" style="border: none;">
+                                <div class="group-title">基本信息</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">序号</th>
+                            <td>
+                                <input id="mEcuVehicleInfoId"  type="number" placeholder="请输入序号">
+                            </td>                         </tr>
+                        <tr>
+                            <th >VIN码</th>
+                            <td>
+                                <input id="mVin" type="text" maxLength="255" placeholder="请输入VIN码" >
+                            
+                            </td>
+
+                            <th >软件号</th>
+                            <td>
+                                <input id="mSoftwareNo" type="text" maxLength="255" placeholder="请输入软件号" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >文件名</th>
+                            <td>
+                                <input id="mFileName" type="text" maxLength="255" placeholder="请输入文件名" >
+                            
+                            </td>
+
+                            <th >刷写时间</th>
+                            <td>
+                                <input id="mBrushDate"  type="datetime-local">
+                            </td>                         </tr>
+                        <tr>
+                            <th >结果</th>
+                            <td>
+                                <input id="mBrushResult" type="text" maxLength="255" placeholder="请输入结果" >
+                            
+                            </td>
+
+                            <th >用户</th>
+                            <td>
+                                <input id="mCUserid" type="text" maxLength="255" placeholder="请输入用户" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >创建时间</th>
+                            <td>
+                                <input id="mCDate"  type="datetime-local">
+                            </td> 
+                            <th >用户</th>
+                            <td>
+                                <input id="mUUserid" type="text" maxLength="255" placeholder="请输入用户" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >更新时间</th>
+                            <td>
+                                <input id="mUDate"  type="datetime-local">
+                            </td> 
+                            <th >标志</th>
+                            <td>
+                                <input id="mUploadFlag" type="text" maxLength="255" placeholder="请输入标志" >
+                            
+                            </td>
+                        </tr>
+                            <td colspan="4" style="border: none;">
+                                <div class="actions-right">
+                                    <button type="submit" class="btn btn-primary" onclick="saveParam(event)">保存</button>
+                                    <button type="button" class="btn btn-cancel" onclick="onCancelClick()">取消</button>
+                                </div>
+                            </td>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const paramForm = {
+
+            mEcuVehicleInfoId: document.getElementById('mEcuVehicleInfoId'),
+            mVin: document.getElementById('mVin'),
+            mSoftwareNo: document.getElementById('mSoftwareNo'),
+            mFileName: document.getElementById('mFileName'),
+            mBrushDate: document.getElementById('mBrushDate'),
+            mBrushResult: document.getElementById('mBrushResult'),
+            mCUserid: document.getElementById('mCUserid'),
+            mCDate: document.getElementById('mCDate'),
+            mUUserid: document.getElementById('mUUserid'),
+            mUDate: document.getElementById('mUDate'),
+            mUploadFlag: document.getElementById('mUploadFlag')
+        };
+        // 保存参数
+        async function saveParam(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            // 获取所有输入字段
+            const fields = [
+                'mEcuVehicleInfoId','mVin','mSoftwareNo','mFileName','mBrushDate','mBrushResult','mCUserid','mCDate','mUUserid','mUDate','mUploadFlag'
+            ];
+            
+            // 只添加有值的字段
+            fields.forEach(field => {
+                const value = getField(field);
+                if (value) {
+                    formData.append(field, value);
+                }
+            });
+
+
+            // 表单验证
+            if (!formData.get('mEcuVehicleInfoId')) return dialog.error('请输入序号');
+
+            
+            try {
+                const response = await fetch('/api/car/resultflashinfo/add', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.code === 0) {
+                    window.parent.resultFlashInfo.doSearch();
+                    onBackClick();
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '添加刷写结果失败');
+                }
+            } catch (error) {
+                console.error('添加刷写结果失败:', error);
+                dialog.error('添加刷写结果失败，请检查网络连接');
+            }
+            
+            return false;
+        }
+        
+        function getField(field){
+
+            const etui=document.getElementById(field);
+            if(etui) {
+                return etui.value;
+            }
+            return null;
+        }
+        
+        
+        
+		function onBackClick() {
+	        if (window.parent && window.parent.dialog.layer) {
+	            window.parent.dialog.layer.closeAll();
+	        } else {
+	            window.close();
+	        }
+	    }
+	    
+	    function onCancelClick() {
+	        onBackClick();
+	    }
+	    
+        // 填充表单数据
+        function fillParamForm(param) {
+
+            if(paramForm.mEcuVehicleInfoId){
+                paramForm.mEcuVehicleInfoId.value = param.mEcuVehicleInfoId || '';
+            }
+            if(paramForm.mVin){
+                paramForm.mVin.value = param.mVin || '';
+            }
+            if(paramForm.mSoftwareNo){
+                paramForm.mSoftwareNo.value = param.mSoftwareNo || '';
+            }
+            if(paramForm.mFileName){
+                paramForm.mFileName.value = param.mFileName || '';
+            }
+            if(paramForm.mBrushDate){
+                paramForm.mBrushDate.value = param.mBrushDate || '';
+            }
+            if(paramForm.mBrushResult){
+                paramForm.mBrushResult.value = param.mBrushResult || '';
+            }
+            if(paramForm.mCUserid){
+                paramForm.mCUserid.value = param.mCUserid || '';
+            }
+            if(paramForm.mCDate){
+                paramForm.mCDate.value = param.mCDate || '';
+            }
+            if(paramForm.mUUserid){
+                paramForm.mUUserid.value = param.mUUserid || '';
+            }
+            if(paramForm.mUDate){
+                paramForm.mUDate.value = param.mUDate || '';
+            }
+            if(paramForm.mUploadFlag){
+                paramForm.mUploadFlag.value = param.mUploadFlag || '';
+            }
+        }    
+    // 页面加载时获取参数信息
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  mEcuVehicleInfoId= urlParams.get('mEcuVehicleInfoId');
+            
+            if (!mEcuVehicleInfoId) {
+                return;
+            }
+            
+            
+            try {
+                const response = await fetch(`/api/car/resultflashinfo/detail`, {
+	                method: 'POST',
+	                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+	                body: JSON.stringify({
+                   	mEcuVehicleInfoId : mEcuVehicleInfoId
+	                })
+           		})
+                const data = await response.json();
+                
+                if (data.code === 0 && data.data) {
+                    fillParamForm(data.data);
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '获取参数信息失败');
+                }
+            } catch (error) {
+                dialog.error('获取参数详情失败，请检查网络连接');
+            } finally {
+                
+            }
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IQA信息详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            编辑
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+
+                <tr>
+                    <th>自增ID</th>
+                    <td id="iqaId">-</td>
+                </tr>
+                <tr>
+                    <th>VIN码</th>
+                    <td id="vinCode">-</td>
+                </tr>
+                <tr>
+                    <th>车辆系列</th>
+                    <td id="typeCode">-</td>
+                </tr>
+                <tr>
+                    <th>车辆型号</th>
+                    <td id="carCode">-</td>
+                </tr>
+                <tr>
+                    <th>车辆型号</th>
+                    <td id="optionCode">-</td>
+                </tr>
+                <tr>
+                    <th>车辆状态</th>
+                    <td id="attributeCode">-</td>
+                </tr>
+                <tr>
+                    <th>喷油嘴1</th>
+                    <td id="iqa1">-</td>
+                </tr>
+                <tr>
+                    <th>喷油嘴2</th>
+                    <td id="iqa2">-</td>
+                </tr>
+                <tr>
+                    <th>喷油嘴3</th>
+                    <td id="iqa3">-</td>
+                </tr>
+                <tr>
+                    <th>喷油嘴4</th>
+                    <td id="iqa4">-</td>
+                </tr>
+                <tr>
+                    <th>IQA码</th>
+                    <td id="iqaScanning">-</td>
+                </tr>
+                <tr>
+                    <th>该记录创建时间</th>
+                    <td id="creationDate">-</td>
+                </tr>
+                <tr>
+                    <th>最后更新时间</th>
+                    <td id="lastUpdateDate">-</td>
+                </tr>
+                <tr>
+                    <th>结果</th>
+                    <td id="result">-</td>
+                </tr>
+                <tr>
+                    <th>同步标志</th>
+                    <td id="synced">-</td>
+                </tr>
+                <tr>
+                    <th>时间</th>
+                    <td id="maskFromV2">-</td>
+                </tr>
+                <tr>
+                    <th>时间</th>
+                    <td id="cPangusyncsourcetimestamp">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  iqaId= urlParams.get('iqaId');
+            
+            
+            fetch(`/api/car/resultiqainfo/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                   iqaId : iqaId
+                    
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const param = data.data;
+                     	document.getElementById('iqaId').textContent = param.iqaId || '-';
+                     	document.getElementById('vinCode').textContent = param.vinCode || '-';
+                     	document.getElementById('typeCode').textContent = param.typeCode || '-';
+                     	document.getElementById('carCode').textContent = param.carCode || '-';
+                     	document.getElementById('optionCode').textContent = param.optionCode || '-';
+                     	document.getElementById('attributeCode').textContent = param.attributeCode || '-';
+                     	document.getElementById('iqa1').textContent = param.iqa1 || '-';
+                     	document.getElementById('iqa2').textContent = param.iqa2 || '-';
+                     	document.getElementById('iqa3').textContent = param.iqa3 || '-';
+                     	document.getElementById('iqa4').textContent = param.iqa4 || '-';
+                     	document.getElementById('iqaScanning').textContent = param.iqaScanning || '-';
+                     	document.getElementById('creationDate').textContent = param.creationDate || '-';
+                     	document.getElementById('lastUpdateDate').textContent = param.lastUpdateDate || '-';
+                     	document.getElementById('result').textContent = param.result || '-';
+                     	document.getElementById('synced').textContent = param.synced || '-';
+                     	document.getElementById('maskFromV2').textContent = param.maskFromV2 || '-';
+                     	document.getElementById('cPangusyncsourcetimestamp').textContent = param.cPangusyncsourcetimestamp || '-';
+   
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }  else {
+                        dialog.error(data.message || '获取参数信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                })
+                .finally(() => {
+                    
+                });
+        });
+        
+	function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+    </script>
+</body>
+</html> 

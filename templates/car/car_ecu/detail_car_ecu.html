@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>控制器详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            编辑
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+
+                <tr>
+                    <th>序号</th>
+                    <td id="id">-</td>
+                </tr>
+                <tr>
+                    <th>车型系列</th>
+                    <td id="typeCode">-</td>
+                </tr>
+                <tr>
+                    <th>控制器</th>
+                    <td id="ecutype">-</td>
+                </tr>
+                <tr>
+                    <th>控制器</th>
+                    <td id="ecuname">-</td>
+                </tr>
+                <tr>
+                    <th>排序</th>
+                    <td id="sort">-</td>
+                </tr>
+                <tr>
+                    <th>添加序号</th>
+                    <td id="addId">-</td>
+                </tr>
+                <tr>
+                    <th>添加时间</th>
+                    <td id="addTime">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            
+            if (!id) {
+                dialog.error('序号不能为空');
+                return;
+            }
+            
+            fetch(`/api/car/carecu/detail/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const param = data.data;
+                     	document.getElementById('id').textContent = param.id || '-';
+                     	document.getElementById('typeCode').textContent = param.typeCode || '-';
+                     	document.getElementById('ecutype').textContent = param.ecutype || '-';
+                     	document.getElementById('ecuname').textContent = param.ecuname || '-';
+                     	document.getElementById('sort').textContent = param.sort || '-';
+                     	document.getElementById('addId').textContent = param.addId || '-';
+                     	document.getElementById('addTime').textContent = param.addTime || '-';
+   
+                    } else {
+                        dialog.error(data.message || '获取参数信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取参数详情失败，请检查网络连接');
+                })
+                .finally(() => {
+                    
+                });
+        });
+        
+	function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+    </script>
+</body>
+</html> 

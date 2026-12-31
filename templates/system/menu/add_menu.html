@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新增菜单</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 自定义下拉框样式 */
+        .custom-select-container {
+            position: relative;
+            width: 100%;
+        }
+        
+        .custom-select-input {
+            width: 100%;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .custom-select-dropdown {
+            position: fixed;
+            max-height: 250px;
+            overflow-y: auto;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .dropdown-item {
+            padding: 8px 10px;
+            cursor: pointer;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="header-title">
+                    新增菜单
+                </div>
+                <div class="header-actions">
+                    <button class="btn-back" onclick="onBackClick()">&times;</button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div id="menuForm">
+                    <div class="info-section">
+                        <div class="section-title">基本信息</div>
+                        <table class="form-table">
+                            <tr>
+                                <th>上级菜单</th>
+                                <td>
+                                    <div class="custom-select-container">
+                                        <input id="parentIdInput" class="custom-select-input" type="text" placeholder="请选择上级菜单">
+                                        <div class="custom-select-dropdown" id="parentIdDropdown">
+                                            <!-- 选项将通过JS动态填充 -->
+                                        </div>
+                                        <input type="hidden" id="parentId" name="parent_id" value="0">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="required">菜单名称</th>
+                                <td>
+                                    <input type="text" id="name" name="name" placeholder="请输入菜单名称" required>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>菜单类型</th>
+                                <td>
+                                    <div class="custom-select-container">
+                                        <input id="typeInput" class="custom-select-input" type="text" placeholder="请选择菜单类型">
+                                        <div class="custom-select-dropdown" id="typeDropdown">
+                                            <!-- 选项将通过JS动态填充 -->
+                                        </div>
+                                        <input type="hidden" id="type" name="type" value="1">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>路由地址</th>
+                                <td>
+                                    <input type="text" id="path" name="path" placeholder="请输入路由地址">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>组件路径</th>
+                                <td>
+                                    <input type="text" id="component" name="component" placeholder="请输入组件路径">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>权限标识</th>
+                                <td>
+                                    <input type="text" id="permission" name="permission" placeholder="请输入权限标识">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>菜单图标</th>
+                                <td>
+                                    <input type="text" id="icon" name="icon" placeholder="请输入菜单图标">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>显示排序</th>
+                                <td>
+                                    <input type="number" id="sort" name="sort" value="0" placeholder="请输入显示排序">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>状态</th>
+                                <td>
+                                    <div class="custom-select-container">
+                                        <input id="statusInput" class="custom-select-input" type="text" placeholder="请选择状态">
+                                        <div class="custom-select-dropdown" id="statusDropdown">
+                                            <!-- 选项将通过JS动态填充 -->
+                                        </div>
+                                        <input type="hidden" id="status" name="status" value="1">
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary" onclick="saveMenu(event)">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 菜单表单对象
+        const menuForm = {
+            parentId: document.getElementById('parentId'),
+            name: document.getElementById('name'),
+            type: document.getElementById('type'),
+            path: document.getElementById('path'),
+            component: document.getElementById('component'),
+            permission: document.getElementById('permission'),
+            icon: document.getElementById('icon'),
+            sort: document.getElementById('sort'),
+            status: document.getElementById('status'),
+            // 新增的输入框引用
+            parentIdInput: document.getElementById('parentIdInput'),
+            typeInput: document.getElementById('typeInput'),
+            statusInput: document.getElementById('statusInput')
+        };
+
+        // 保存菜单
+        function saveMenu(event) {
+            event.preventDefault();
+            
+            const menuData = {};
+            
+            // 获取所有输入字段
+            const fields = [
+                'parentId', 'name', 'type', 'path', 'component', 'permission', 'icon', 'sort', 'status'
+            ];
+            
+            // 收集表单数据
+            fields.forEach(field => {
+                const element = document.getElementById(field);
+                if (element) {
+                    const value = element.value;
+                    // 转换为正确的数据类型
+                    if (['parentId', 'type', 'sort', 'status'].includes(field)) {
+                        menuData[field === 'parentId' ? 'parent_id' : field] = parseInt(value);
+                    } else {
+                        menuData[field] = value || '';
+                    }
+                }
+            });
+            
+            // 表单验证
+            if (!menuData.name) {
+                dialog.error('请输入菜单名称');
+                return;
+            }
+            
+            // 根据菜单类型处理必填字段
+            const menuType = menuData.type;
+            if (menuType === 1) { // 目录
+                if (!menuData.path) {
+                    dialog.error('请输入路由地址');
+                    return;
+                }
+                menuData.component = '';
+                menuData.permission = '';
+            } else if (menuType === 2) { // 菜单
+                if (!menuData.path) {
+                    dialog.error('请输入路由地址');
+                    return;
+                }
+                if (!menuData.component) {
+                    dialog.error('请输入组件路径');
+                    return;
+                }
+            } else if (menuType === 3) { // 按钮
+                menuData.path = '';
+                menuData.component = '';
+                menuData.icon = '';
+                if (!menuData.permission) {
+                    dialog.error('请输入权限标识');
+                    return;
+                }
+            }
+            
+            // 发送请求
+            fetch('/api/system/sysmenu/create', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify(menuData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 0) {
+                    // 获取新增菜单的ID（从服务器返回）和父菜单ID
+                    const newMenuId = data.data && data.data.id ? data.data.id : null;
+                    const parentId = menuData.parent_id;
+                    
+                    // 调用父窗口的onBackClick方法
+                    if (window.parent && typeof window.parent.onBackClick === 'function') {
+                        // 优先传递新菜单ID，如果没有则传递父菜单ID
+                        const targetMenuId = newMenuId || parentId;
+                        window.parent.onBackClick(targetMenuId);
+                    } else if (window.parent && window.parent.menu) {
+                        // 设置需要展开的菜单ID
+                        const targetMenuId = newMenuId || parentId;
+                        if (targetMenuId && targetMenuId !== 0) {
+                            console.log('设置展开目标菜单ID:', targetMenuId);
+                            window.parent.expandAfterRefresh = targetMenuId;
+                        }
+                        // 刷新菜单列表
+                        window.parent.menu.loadMenuList();
+                    }
+                    onBackClick();
+                } else if(data.code===401){
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.parent.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }else {
+                    dialog.error(data.message || '添加失败');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                dialog.error('添加失败：' + error.message);
+            });
+        }
+
+        function onBackClick() {
+            if (window.parent && window.parent.dialog && window.parent.dialog.layer) {
+                window.parent.dialog.layer.closeAll();
+            } else {
+                window.close();
+            }
+        }
+
+        // 初始化下拉框数据
+        function initDropdowns() {
+            // 菜单类型下拉框
+            const typeOptions = [
+                { value: '1', text: '目录' },
+                { value: '2', text: '菜单' },
+                { value: '3', text: '按钮' }
+            ];
+            
+            fillDropdown(typeOptions, 'typeDropdown', 'typeInput', 'type', (value) => {
+                // 根据菜单类型显示/隐藏相关字段
+                handleMenuTypeChange(value);
+            });
+            
+            // 状态下拉框
+            const statusOptions = [
+                { value: '1', text: '启用' },
+                { value: '0', text: '禁用' }
+            ];
+            
+            fillDropdown(statusOptions, 'statusDropdown', 'statusInput', 'status');
+            
+            // 移除对loadMenuTree的调用，避免重复调用
+        }
+        
+        // 处理菜单类型变更
+        function handleMenuTypeChange(type) {
+            const typeValue = parseInt(type);
+            
+            // 根据类型显示/隐藏相关字段
+            const fields = {
+                1: ['path', 'icon'], // 目录
+                2: ['path', 'component', 'icon', 'permission'], // 菜单
+                3: ['permission'] // 按钮
+            };
+            
+            // 获取所有可能的字段
+            const allFields = ['path', 'component', 'icon', 'permission'];
+            
+            // 显示/隐藏字段
+            allFields.forEach(field => {
+                const row = document.querySelector(`#${field}`).closest('tr');
+                if (fields[typeValue] && fields[typeValue].includes(field)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                    // 清空隐藏字段的值
+                    document.getElementById(field).value = '';
+                }
+            });
+        }
+        
+        // 加载菜单树
+        function loadMenuTree() {
+            fetch('/api/system/sysmenu/alltree')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        fillMenuDropdown(data.data);
+                    } else if(data.code===401){
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.parent.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }else {
+                        console.error('加载菜单树失败:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('加载菜单树失败:', error);
+                });
+        }
+        
+        // 填充菜单下拉框
+        function fillMenuDropdown(menuList) {
+            const dropdown = document.getElementById('parentIdDropdown');
+            const input = document.getElementById('parentIdInput');
+            dropdown.innerHTML = '';
+            
+            // 添加"无上级菜单"选项
+            const rootItem = document.createElement('div');
+            rootItem.className = 'dropdown-item';
+            rootItem.textContent = '无上级菜单';
+            rootItem.setAttribute('data-value', '0');
+            rootItem.setAttribute('data-text', '无上级菜单');
+            rootItem.addEventListener('click', () => {
+                document.getElementById('parentIdInput').value = '无上级菜单';
+                document.getElementById('parentId').value = '0';
+                dropdown.style.display = 'none';
+            });
+            dropdown.appendChild(rootItem);
+            
+            // 递归添加菜单选项
+            const renderMenuItems = (items, level = 0) => {
+                items.forEach(menu => {
+                    // 只显示目录和菜单类型（type=1或2）
+                    if (menu.type === 1 || menu.type === 2) {
+                        const item = document.createElement('div');
+                        item.className = 'dropdown-item';
+                        
+                        // 创建缩进和前缀
+                        let prefix = '';
+                        for (let i = 0; i < level; i++) {
+                            prefix += '　　'; // 两个全角空格表示缩进
+                        }
+                        prefix += level > 0 ? '├─ ' : '';
+                        
+                        // 添加类型标识
+                        const typeText = menu.type === 1 ? '[目录] ' : '[菜单] ';
+                        const displayText = prefix + typeText + menu.name;
+                        
+                        item.textContent = displayText;
+                        item.setAttribute('data-value', menu.id);
+                        item.setAttribute('data-text', displayText);
+                        
+                        item.addEventListener('click', () => {
+                            document.getElementById('parentIdInput').value = displayText;
+                            document.getElementById('parentId').value = menu.id;
+                            dropdown.style.display = 'none';
+                        });
+                        
+                        dropdown.appendChild(item);
+                        
+                        // 递归处理子菜单
+                        if (menu.children && menu.children.length > 0) {
+                            renderMenuItems(menu.children, level + 1);
+                        }
+                    }
+                });
+            };
+            
+            renderMenuItems(menuList);
+            
+            // 自动选中上级菜单
+            autoSelectParentMenu();
+        }
+        
+        // 填充下拉框
+        function fillDropdown(options, dropdownId, inputId, hiddenId, callback) {
+            const dropdown = document.getElementById(dropdownId);
+            const input = document.getElementById(inputId);
+            const hidden = document.getElementById(hiddenId);
+            
+            dropdown.innerHTML = '';
+            
+            options.forEach(option => {
+                const item = document.createElement('div');
+                item.className = 'dropdown-item';
+                item.textContent = option.text;
+                item.setAttribute('data-value', option.value);
+                
+                item.addEventListener('click', () => {
+                    input.value = option.text;
+                    hidden.value = option.value;
+                    dropdown.style.display = 'none';
+                    
+                    if (callback) {
+                        callback(option.value);
+                    }
+                });
+                
+                dropdown.appendChild(item);
+            });
+            
+            // 点击输入框显示下拉框
+            input.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.style.display = 'block';
+                
+                // 定位下拉框
+                const rect = input.getBoundingClientRect();
+                dropdown.style.width = rect.width + 'px';
+                dropdown.style.top = (rect.bottom + window.scrollY) + 'px';
+                dropdown.style.left = (rect.left + window.scrollX) + 'px';
+            });
+            
+            // 点击页面其他地方关闭下拉框
+            document.addEventListener('click', () => {
+                dropdown.style.display = 'none';
+            });
+            
+            // 设置默认值
+            const defaultOption = options.find(opt => opt.value === hidden.value);
+            if (defaultOption) {
+                input.value = defaultOption.text;
+            }
+        }
+        
+        // 自动选中上级菜单
+        function autoSelectParentMenu() {
+            // 1. 从URL参数中获取父菜单ID和名称
+            const urlParams = new URLSearchParams(window.location.search);
+            const parentIdFromUrl = urlParams.get('parentId');
+            const parentNameFromUrl = urlParams.get('parentName');
+            
+            // 2. 从localStorage中获取父菜单ID和名称
+            const parentIdFromStorage = localStorage.getItem('selectedParentMenuId');
+            const parentNameFromStorage = localStorage.getItem('selectedParentMenuName');
+            
+            // 优先使用URL参数，其次使用localStorage
+            const parentId = parentIdFromUrl || parentIdFromStorage;
+            const parentName = parentNameFromUrl || parentNameFromStorage;
+            
+            if (parentId && parentId !== '0') {
+                // 设置父菜单ID
+                document.getElementById('parentId').value = parentId;
+                
+                // 查找对应的下拉项
+                const dropdownItem = document.querySelector(`#parentIdDropdown .dropdown-item[data-value="${parentId}"]`);
+                if (dropdownItem) {
+                    // 使用下拉项的显示文本
+                    document.getElementById('parentIdInput').value = dropdownItem.getAttribute('data-text');
+                } else if (parentName) {
+                    // 如果找不到下拉项但有名称，则直接使用名称
+                    document.getElementById('parentIdInput').value = parentName;
+                }
+                
+                // 清除localStorage中的数据，避免影响下次操作
+                localStorage.removeItem('selectedParentMenuId');
+                localStorage.removeItem('selectedParentMenuName');
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化下拉框
+            initDropdowns();
+            
+            // 设置默认值
+            document.getElementById('typeInput').value = '菜单';
+            document.getElementById('statusInput').value = '启用';
+            
+            // 默认显示菜单类型相关字段
+            handleMenuTypeChange(2);
+            
+            // 只在这里调用一次loadMenuTree
+            loadMenuTree();
+            
+            // 为上级菜单输入框添加点击事件，显示下拉菜单
+            const parentIdInput = document.getElementById('parentIdInput');
+            const parentIdDropdown = document.getElementById('parentIdDropdown');
+            
+            parentIdInput.addEventListener('click', (e) => {
+                e.stopPropagation();
+                parentIdDropdown.style.display = 'block';
+                
+                // 定位下拉框
+                const rect = parentIdInput.getBoundingClientRect();
+                parentIdDropdown.style.width = rect.width + 'px';
+                parentIdDropdown.style.top = (rect.bottom + window.scrollY) + 'px';
+                parentIdDropdown.style.left = (rect.left + window.scrollX) + 'px';
+            });
+            
+            // 点击页面其他地方关闭下拉框
+            document.addEventListener('click', () => {
+                parentIdDropdown.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>

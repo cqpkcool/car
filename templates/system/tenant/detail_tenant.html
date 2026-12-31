@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>租户详情</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/detail.css">
+</head>
+<body>
+<centent>
+    <div class="centent-header">
+        <div class="header-title">
+            租户详情
+        </div>
+        <div class="header-actions">
+            <button class="btn-back" onclick="onBackClick()">&times;</button>
+        </div>
+    </div>
+    <div class="content-body">
+        <div class="info-section">
+            <div class="section-title">
+                基本信息
+            </div>
+            <table class="data-table">
+                <tr>
+                    <th>租户ID</th>
+                    <td id="id">-</td>
+                </tr>
+                <tr>
+                    <th>租户名称</th>
+                    <td id="tenantName">-</td>
+                </tr>
+                <tr>
+                    <th>状态</th>
+                    <td id="status">-</td>
+                </tr>
+                <tr>
+                    <th>创建时间</th>
+                    <td id="createTime">-</td>
+                </tr>
+                <tr>
+                    <th>更新时间</th>
+                    <td id="updateTime">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</centent>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            
+            if (!id) {
+                dialog.error('租户ID不能为空');
+                return;
+            }
+            
+            fetch(`/api/system/systenant/info?id=${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        const tenant = data.data;
+                        document.getElementById('id').textContent = tenant.id || '-';
+                        document.getElementById('tenantName').textContent = tenant.tenantName || '-';
+                        document.getElementById('status').textContent = tenant.status === 1 ? '启用' : '禁用';
+                        document.getElementById('createTime').textContent = tenant.create_time || '-';
+                        document.getElementById('updateTime').textContent = tenant.update_time || '-';
+                    } else {
+                        dialog.error(data.message || '获取租户信息失败');
+                    }
+                })
+                .catch(error => {
+                    dialog.error('获取租户详情失败，请检查网络连接');
+                });
+        });
+        
+        function onBackClick() {
+            if (window.parent && window.parent.dialog.layer) {
+                window.parent.dialog.layer.closeAll();
+            } else {
+                window.close();
+            }
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑角色</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 自定义下拉框样式 */
+        .custom-select-container {
+            position: relative;
+            width: 100%;
+        }
+        
+        .custom-select-input {
+            width: 100%;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .custom-select-dropdown {
+            position: fixed;
+            max-height: 250px;
+            overflow-y: auto;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .dropdown-item {
+            padding: 8px 10px;
+            cursor: pointer;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="header-title">
+                    编辑角色
+                </div>
+                <div class="header-actions">
+                    <button class="btn-back" onclick="onBackClick()">&times;</button>
+                </div>
+            </div>
+            
+            <div class="panel-body">
+                <form id="roleForm" onsubmit="return submitForm(event)">
+                    <input type="hidden" id="roleId">
+                    <div class="info-section">
+                        <div class="section-title">基本信息</div>
+                        <table class="form-table">
+                            <tr>
+                                <th class="required">角色名称</th>
+                                <td>
+                                    <input type="text" id="roleName" name="roleName" required placeholder="请输入角色名称">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="required">角色编码</th>
+                                <td>
+                                    <input type="text" id="roleCode" name="roleCode" required placeholder="请输入角色编码">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>状态</th>
+                                <td>
+                                    <div class="custom-select-container">
+                                        <input id="statusInput" class="custom-select-input" type="text" placeholder="请选择状态" readonly>
+                                        <div class="custom-select-dropdown" id="statusDropdown">
+                                            <!-- 选项将通过JS动态填充 -->
+                                        </div>
+                                        <input type="hidden" id="status" name="status" value="">
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary">
+                            💾 保存
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="/static/common/js/utils.js"></script>
+    <script src="/static/system/role/js/edit_role.js"></script>
+</body>
+</html> 

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新增用户</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        .roles-group {
+            margin-top: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 5px;
+        }
+
+        .info-section {
+            margin-bottom: 0;
+        }
+
+        .quota-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .quota-input-group input {
+            width: 100px;
+            flex-shrink: 0;
+        }
+        
+        .quota-unit {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .field-hint {
+            color: #999;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="header-title">
+                    新增用户
+                </div>
+                <div class="header-actions">
+                    <button class="btn-back" onclick="onBackClick()">&times;</button>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <form id="userForm" onsubmit="return submitForm(event)">
+                    <div class="info-section">
+                        <!-- <div class="section-title">账号信息</div> -->
+                        <table class="form-table">
+                            <tr>
+                                <th class="required">用户名</th>
+                                <td colspan="3">
+                                    <input type="text" id="username" name="username" required minlength="3" oninput="this.value=this.value.trim()">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="required">密码</th>
+                                <td>
+                                    <input type="password" id="password" name="password" required minlength="6">
+                                </td>
+                                <th class="required">确认密码</th>
+                                <td>
+                                    <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>真实姓名</th>
+                                <td>
+                                    <input type="text" id="realName" name="realName">
+                                </td>
+                                <th>邮箱</th>
+                                <td>
+                                    <input type="email" id="email" name="email">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>手机号</th>
+                                <td>
+                                    <input type="tel" id="mobile" name="mobile">
+                                </td>
+                                <th>状态</th>
+                                <td>
+                                    <div class="select-container">
+                                        <select id="status" name="status" class="custom-select">
+                                            <option value="1">启用</option>
+                                            <option value="0">禁用</option>
+                                        </select>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>磁盘配额</th>
+                                <td>
+                                    <div class="quota-input-group">
+                                        <input type="number" id="diskQuota" name="diskQuota" min="1" step="1" value="1">
+                                        <span class="quota-unit">GB</span>
+                                    </div>
+                                    <div class="field-hint">设置用户的磁盘存储配额，默认1GB</div>
+                                </td>
+                                <th></th>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th>角色分配</th>
+                                <td colspan="3">
+                                    <div id="roleCheckboxes" class="checkbox-group">
+                                        <!-- 角色选项将通过JS动态填充 -->
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="info-section">
+
+                    </div>
+
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary">
+                            💾 保存
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="/static/system/user/js/add_user.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加车型任务</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 下拉框容器 */
+        .dropdown-container {
+            position: relative;
+            flex: 1;
+        }
+
+        /* 下拉列表 */
+        .dropdown-list {
+            position: fixed;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-list.show {
+            display: block;
+        }
+
+        /* 下拉选项 */
+        .dropdown-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(139, 0, 0, 0.05);
+            color: #8B0000;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item.selected {
+            background: rgba(139, 0, 0, 0.1);
+            color: #8B0000;
+            font-weight: bold;
+        }
+
+        /* 清除按钮 */
+        .clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #999;
+            display: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+
+        .clear-btn:hover {
+            color: #8B0000;
+            background: rgba(139, 0, 0, 0.1);
+        }
+
+        .clear-btn.show {
+            display: flex;
+        }
+
+        /* 无结果提示 */
+        .no-results {
+            padding: 20px;
+            text-align: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        .select-wrapper {
+            position: relative;
+            flex: 1;
+        }
+
+        .form-control {
+            flex: 1;
+            padding: 8px 32px 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            font-size: 13px;
+            color: #333;
+            transition: all 0.3s;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <div class="panel-header">
+            <div class="header-title">
+                添加车型任务
+            </div>
+            <div class="header-actions">
+                <button class="btn-back" onclick="onBackClick()">&times;</button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div id="paramForm">
+                <div class="info-section">
+                    <table class="form-table">
+                        <tr>
+                            <td colspan="2" style="border: none;">
+                                <div class="group-title">基本信息</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">车型系列</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="typeCode" type="text" class="form-control"
+                                               placeholder="输入或选择车型系列..." autocomplete="off">
+                                        <button class="clear-btn" id="typeCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="typeCodeDropdownList"></div>
+                                </div>
+                            </td>
+                            <th class="required">车型型号</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="carCode" type="text" class="form-control"
+                                               placeholder="输入或选择车型型号..." autocomplete="off">
+                                        <button class="clear-btn" id="carCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="carCodeDropdownList"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">车型状态</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="optionCode" type="text" class="form-control"
+                                               placeholder="输入或选择车型状态..." autocomplete="off">
+                                        <button class="clear-btn" id="optionCodeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="optionCodeDropdownList"></div>
+                                </div>
+                            </td>
+                            <th class="required">控制器</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="ecutype" type="text" class="form-control"
+                                               placeholder="输入或选择控制器类型..." autocomplete="off">
+                                        <button class="clear-btn" id="ecutypeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="ecutypeDropdownList"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">控制器</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="ecuname" type="text" class="form-control"
+                                               placeholder="输入或选择控制器名称..." autocomplete="off">
+                                        <button class="clear-btn" id="ecunameClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="ecunameDropdownList"></div>
+                                </div>
+                            </td>
+                            <th class="required">设备类型</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="deviceType" type="text" class="form-control"
+                                               placeholder="输入或选择设备类型..." autocomplete="off">
+                                        <button class="clear-btn" id="deviceTypeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="deviceTypeDropdownList"></div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>车型名称</th>
+                            <td>
+                                <input id="carName" type="text" maxLength="200" placeholder="请输入车型名称">
+                            </td>
+
+                            <th>定制编码</th>
+                            <td>
+                                <input id="attributeCode" type="text" maxLength="200" placeholder="请输入定制编码">
+                            </td>
+
+                            <th style="display: none">时间</th>
+                            <td style="display: none">
+                                <input id="dataTime" type="datetime-local">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>设备名称</th>
+                            <td>
+                                <input id="deviceName" type="text" maxLength="200" placeholder="请输入设备名称">
+
+                            </td>
+
+                            <th>检测顺序</th>
+                            <td>
+                                <input id="checkOrder" type="text" maxLength="200" placeholder="请输入检测顺序">
+
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>注册代码</th>
+                            <td>
+                                <input id="regCode" type="text" maxLength="200" placeholder="请输入注册代码">
+
+                            </td>
+                            <th>注册信息</th>
+                            <td>
+                                <input id="regInfo" type="text" maxLength="200" placeholder="请输入注册信息">
+
+                            </td>
+                        <tr style="display: none">
+                            <th>添加ID</th>
+                            <td>
+                                <input id="addId" type="number" placeholder="请输入添加ID">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" style="border: none;">
+                                <div class="actions-right">
+                                    <button type="submit" class="btn btn-primary" onclick="saveParam(event)">保存
+                                    </button>
+                                    <button type="button" class="btn btn-cancel" onclick="onCancelClick()">取消</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 下拉菜单配置
+    const dropdownConfig = {
+        apiUrls: {
+            typeCode: '/api/car/vehicletype/dropdown/typeCode',
+            carCode: '/api/car/vehicletype/dropdown/carCode',
+            optionCode: '/api/car/vehicletype/dropdown/optionCode',
+            ecutype: '/api/car/vehicletype/dropdown/ecutype',
+            ecuname: '/api/car/vehicletype/dropdown/ecuname',
+            deviceType: '/api/car/vehicletype/dropdown/deviceType'
+        }
+    };
+
+    // 初始化下拉选择器
+    function initDropdowns() {
+        initDropdownSelector('typeCode', dropdownConfig.apiUrls.typeCode, null, updateCarCodeOptions);
+        initDropdownSelector('carCode', dropdownConfig.apiUrls.carCode, getTypeCodeParam, updateOptionCodeOptions);
+        initDropdownSelector('optionCode', dropdownConfig.apiUrls.optionCode, getCarCodeParams, updateEcutypeOptions);
+        initDropdownSelector('ecutype', dropdownConfig.apiUrls.ecutype, getOptionCodeParams, updateEcunameOptions);
+        initDropdownSelector('ecuname', dropdownConfig.apiUrls.ecuname, getEcutypeParams, updateDeviceTypeOptions);
+        initDropdownSelector('deviceType', dropdownConfig.apiUrls.deviceType, getEcunameParams, null);
+    }
+
+    // 获取参数的函数
+    function getTypeCodeParam() {
+        return {};
+    }
+
+    function getCarCodeParams() {
+        return {typeCode: document.getElementById('typeCode').value};
+    }
+
+    function getOptionCodeParams() {
+        return {
+            typeCode: document.getElementById('typeCode').value,
+            carCode: document.getElementById('carCode').value
+        };
+    }
+
+    function getEcutypeParams() {
+        return {
+            typeCode: document.getElementById('typeCode').value,
+            carCode: document.getElementById('carCode').value,
+            optionCode: document.getElementById('optionCode').value
+        };
+    }
+
+    function getEcunameParams() {
+        return {
+            typeCode: document.getElementById('typeCode').value,
+            carCode: document.getElementById('carCode').value,
+            optionCode: document.getElementById('optionCode').value,
+            ecutype: document.getElementById('ecutype').value
+        };
+    }
+
+    // 更新选项的函数
+    function updateCarCodeOptions() {
+        refreshDropdownOptions('carCode');
+        clearField('optionCode');
+        clearField('ecutype');
+        clearField('ecuname');
+        clearField('deviceType');
+    }
+
+    function updateOptionCodeOptions() {
+        refreshDropdownOptions('optionCode');
+        clearField('ecutype');
+        clearField('ecuname');
+        clearField('deviceType');
+    }
+
+    function updateEcutypeOptions() {
+        refreshDropdownOptions('ecutype');
+        clearField('ecuname');
+        clearField('deviceType');
+    }
+
+    function updateEcunameOptions() {
+        refreshDropdownOptions('ecuname');
+        clearField('deviceType');
+    }
+
+    function updateDeviceTypeOptions() {
+        refreshDropdownOptions('deviceType');
+    }
+
+    // 清空字段
+    function clearField(fieldId) {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.value = '';
+            updateClearButton(fieldId);
+        }
+    }
+
+    // 刷新下拉选项
+    function refreshDropdownOptions(fieldId) {
+        const dropdown = dropdownInstances[fieldId];
+        if (dropdown) {
+            dropdown.refresh();
+        }
+    }
+
+    // 存储下拉实例
+    const dropdownInstances = {};
+
+    // 通用下拉选择器初始化函数
+    function initDropdownSelector(fieldId, apiUrl, getParamsFunc, onChangeCallback) {
+        const input = document.getElementById(fieldId);
+        const dropdownList = document.getElementById(fieldId + 'DropdownList');
+        const clearBtn = document.getElementById(fieldId + 'ClearBtn');
+
+        let filteredData = [];
+        let allData = [];
+        let keyboardSelectedIndex = -1;
+
+        // 创建下拉实例
+        const dropdownInstance = {
+            refresh: function () {
+                loadData();
+            }
+        };
+        dropdownInstances[fieldId] = dropdownInstance;
+
+        // 加载数据
+        async function loadData() {
+            try {
+                const params = getParamsFunc ? getParamsFunc() : {};
+                const queryString = new URLSearchParams(params).toString();
+                const url = queryString ? `${apiUrl}?${queryString}` : apiUrl;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.code === 0 && data.data) {
+                    allData = data.data;
+                    filteredData = [...allData];
+                    renderDropdown(filteredData);
+                } else {
+                    allData = [];
+                    filteredData = [];
+                    renderDropdown([]);
+                }
+            } catch (error) {
+                console.error('加载下拉数据失败:', error);
+                allData = [];
+                filteredData = [];
+                renderDropdown([]);
+            }
+        }
+
+        // 渲染下拉列表
+        function renderDropdown(data) {
+            keyboardSelectedIndex = -1;
+
+            if (data.length === 0) {
+                dropdownList.innerHTML = '<div class="no-results">未找到匹配的选项</div>';
+                return;
+            }
+
+            dropdownList.innerHTML = data.map((item, index) => `
+                    <div class="dropdown-item" data-value="${item.value}" data-index="${index}">
+                        ${item.label || item.value}
+                    </div>
+                `).join('');
+
+            // 绑定点击事件
+            dropdownList.querySelectorAll('.dropdown-item').forEach(item => {
+                item.addEventListener('click', function () {
+                    const value = this.dataset.value;
+                    selectItem(value);
+                });
+            });
+        }
+
+        // 选择项目
+        function selectItem(value) {
+            input.value = value;
+            hideDropdown();
+            updateClearButton(fieldId);
+            if (onChangeCallback) {
+                onChangeCallback();
+            }
+        }
+
+        // 过滤数据
+        function filterData(query) {
+            return allData.filter(item =>
+                (item.label || item.value).toLowerCase().includes(query.toLowerCase())
+            );
+        }
+
+        // 显示下拉列表
+        function showDropdown() {
+            if (allData.length === 0) {
+                loadData();
+            }
+            const inputRect = input.getBoundingClientRect();
+            dropdownList.style.top = `${inputRect.bottom}px`;
+            dropdownList.style.left = `${inputRect.left}px`;
+            dropdownList.style.width = `${inputRect.width}px`;
+            dropdownList.classList.add('show');
+            input.style.borderRadius = '4px 4px 0 0';
+        }
+
+        // 隐藏下拉列表
+        function hideDropdown() {
+            dropdownList.classList.remove('show');
+            input.style.borderRadius = '4px';
+            keyboardSelectedIndex = -1;
+        }
+
+        // 更新清除按钮显示状态
+        function updateClearButtonState() {
+            if (input.value) {
+                clearBtn.classList.add('show');
+            } else {
+                clearBtn.classList.remove('show');
+            }
+        }
+
+        // 事件监听
+        input.addEventListener('input', function () {
+            const query = this.value;
+            updateClearButtonState();
+
+            if (query) {
+                filteredData = filterData(query);
+                renderDropdown(filteredData);
+                showDropdown();
+            } else {
+                filteredData = [...allData];
+                renderDropdown(filteredData);
+            }
+        });
+
+        input.addEventListener('focus', function () {
+            renderDropdown(filteredData);
+            showDropdown();
+        });
+
+        input.addEventListener('blur', function () {
+            setTimeout(() => {
+                hideDropdown();
+            }, 200);
+        });
+
+        // 清除按钮事件
+        clearBtn.addEventListener('click', function () {
+            input.value = '';
+            updateClearButtonState();
+            hideDropdown();
+            if (onChangeCallback) {
+                onChangeCallback();
+            }
+            input.focus();
+        });
+
+        // 初始化
+        updateClearButtonState();
+        loadData();
+    }
+
+    // 更新清除按钮状态的通用函数
+    function updateClearButton(fieldId) {
+        const input = document.getElementById(fieldId);
+        const clearBtn = document.getElementById(fieldId + 'ClearBtn');
+
+        if (input && clearBtn) {
+            if (input.value) {
+                clearBtn.classList.add('show');
+            } else {
+                clearBtn.classList.remove('show');
+            }
+        }
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function () {
+        initDropdowns();
+    });
+
+    const paramForm = {
+        id: document.getElementById('id'),
+        carName: document.getElementById('carName'),
+        typeCode: document.getElementById('typeCode'),
+        carCode: document.getElementById('carCode'),
+        optionCode: document.getElementById('optionCode'),
+        attributeCode: document.getElementById('attributeCode'),
+        dataTime: document.getElementById('dataTime'),
+        ecutype: document.getElementById('ecutype'),
+        ecuname: document.getElementById('ecuname'),
+        deviceType: document.getElementById('deviceType'),
+        deviceName: document.getElementById('deviceName'),
+        checkOrder: document.getElementById('checkOrder'),
+        checkFlag: document.getElementById('checkFlag'),
+        regCode: document.getElementById('regCode'),
+        regInfo: document.getElementById('regInfo'),
+        addId: document.getElementById('addId'),
+        maskFromV2: document.getElementById('maskFromV2'),
+        cPangusyncsourcetimestamp: document.getElementById('cPangusyncsourcetimestamp')
+    };
+
+    // 保存参数
+    async function saveParam(event) {
+        event.preventDefault();
+        const paramData = {};
+        // 获取所有输入字段
+        const fields = [
+            'carName', 'typeCode', 'carCode', 'optionCode', 'attributeCode', 'dataTime', 'ecutype', 'ecuname', 'deviceType', 'deviceName', 'checkOrder', 'regCode', 'regInfo', 'addId'
+        ];
+
+        // 只添加有值的字段
+        fields.forEach(field => {
+            const value = getField(field);
+            if (value) {
+                paramData[field] = value.trim();
+            }
+        });
+
+        // 表单验证
+        if (!paramData.typeCode) return dialog.error('请输入车型系列');
+        if (!paramData.carCode) return dialog.error('请输入车型型号');
+        if (!paramData.optionCode) return dialog.error('请输入车型状态');
+        if (!paramData.ecutype) return dialog.error('请输入控制器');
+        if (!paramData.ecuname) return dialog.error('请输入控制器');
+        if (!paramData.deviceType) return dialog.error('请输入设备类型');
+
+        try {
+            const response = await fetch('/api/car/vehicletype/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify(paramData)
+            });
+
+            const data = await response.json();
+
+            if (data.code === 0) {
+                window.parent.vehicletype.doSearch();
+                onBackClick();
+            } else if (data.code === 401) {
+                if (window.parent !== window) {
+                    // 通知父页面跳转到登录页
+                    window.parent.postMessage({
+                        type: 'AUTH_EXPIRED',
+                        message: '登录已过期，请重新登录'
+                    }, '*');
+                }
+            } else {
+                dialog.error(data.message || '添加车型任务失败');
+            }
+        } catch (error) {
+            console.error('添加车型任务失败:', error);
+            dialog.error('添加车型任务失败，请检查网络连接');
+        }
+
+        return false;
+    }
+
+    function getField(field) {
+
+        const etui = document.getElementById(field);
+        if (etui) {
+            return etui.value;
+        }
+        return null;
+    }
+
+
+    function onBackClick() {
+        if (window.parent && window.parent.dialog.layer) {
+            window.parent.dialog.layer.closeAll();
+        } else {
+            window.close();
+        }
+    }
+
+    function onCancelClick() {
+        onBackClick();
+    }
+
+    // 填充表单数据
+    function fillParamForm(param) {
+
+        if (paramForm.carName) {
+            paramForm.carName.value = param.carName || '';
+        }
+        if (paramForm.typeCode) {
+            paramForm.typeCode.value = param.typeCode || '';
+        }
+        if (paramForm.carCode) {
+            paramForm.carCode.value = param.carCode || '';
+        }
+        if (paramForm.optionCode) {
+            paramForm.optionCode.value = param.optionCode || '';
+        }
+        if (paramForm.attributeCode) {
+            paramForm.attributeCode.value = param.attributeCode || '';
+        }
+        if (paramForm.dataTime) {
+            paramForm.dataTime.value = param.dataTime || '';
+        }
+        if (paramForm.ecutype) {
+            paramForm.ecutype.value = param.ecutype || '';
+        }
+        if (paramForm.ecuname) {
+            paramForm.ecuname.value = param.ecuname || '';
+        }
+        if (paramForm.deviceType) {
+            paramForm.deviceType.value = param.deviceType || '';
+        }
+        if (paramForm.deviceName) {
+            paramForm.deviceName.value = param.deviceName || '';
+        }
+        if (paramForm.checkOrder) {
+            paramForm.checkOrder.value = param.checkOrder || '';
+        }
+        if (paramForm.regCode) {
+            paramForm.regCode.value = param.regCode || '';
+        }
+        if (paramForm.regInfo) {
+            paramForm.regInfo.value = param.regInfo || '';
+        }
+        if (paramForm.addId) {
+            paramForm.addId.value = param.addId || '';
+        }
+    }
+
+    // 页面加载时获取参数信息
+    document.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+
+        const id = urlParams.get('id');
+        const typeCode = urlParams.get('typeCode');
+        const carCode = urlParams.get('carCode');
+        const optionCode = urlParams.get('optionCode');
+        const ecutype = urlParams.get('ecutype');
+        const ecuname = urlParams.get('ecuname');
+        const deviceType = urlParams.get('deviceType');
+
+        if (!id) {
+            return;
+        }
+
+
+        try {
+            const response = await fetch(`/api/car/vehicletype/detail`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify({
+                    id: id,
+                    typeCode: typeCode,
+                    carCode: carCode,
+                    optionCode: optionCode,
+                    ecutype: ecutype,
+                    ecuname: ecuname,
+                    deviceType: deviceType
+                })
+            })
+            const data = await response.json();
+
+            if (data.code === 0 && data.data) {
+                fillParamForm(data.data);
+            } else {
+                dialog.error(data.message || '获取参数信息失败');
+            }
+        } catch (error) {
+            dialog.error('获取参数详情失败，请检查网络连接');
+        } finally {
+
+        }
+    });
+</script>
+</body>
+</html> 

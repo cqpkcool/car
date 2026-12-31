@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分配菜单</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 菜单树样式 */
+        .menu-tree {
+            border-radius: 4px;
+            /*padding: 15px;*/
+            /*margin-bottom: 20px;*/
+            /**/
+            max-height: 100%;
+            overflow-y: auto;
+        }
+        
+        .tree-node {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        
+        .tree-content {
+            display: flex;
+            align-items: center;
+            padding: 6px 0;
+        }
+        
+        .tree-toggle {
+            width: 20px;
+            height: 20px;
+            margin-right: 5px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .tree-toggle {
+            transition: transform 0.2s;
+        }
+        
+        .tree-toggle.expanded {
+            transform: rotate(90deg);
+        }
+        
+        .tree-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .tree-checkbox {
+            margin-right: 5px;
+        }
+        
+        /* 半选中状态样式 */
+        .tree-checkbox:indeterminate {
+            position: relative;
+            background-color: #e6f7ff;
+            border-color: #1890ff;
+        }
+        
+        /* 选中状态样式 */
+        .tree-checkbox:checked {
+            background-color: #1890ff;
+            border-color: #1890ff;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+        /*margin-bottom: 16px;*/
+        /*padding-bottom: 8px;*/
+        /* 半选中状态的父节点样式 */
+        /*.tree-node.indeterminate > .tree-content {*/
+        /*    background-color: rgba(24, 144, 255, 0.1);*/
+        /*    border-radius: 4px;*/
+        /*}*/
+        
+        /* 选中状态的父节点样式 */
+        /*.tree-node.checked > .tree-content {*/
+        /*    background-color: rgba(24, 144, 255, 0.2);*/
+        /*    border-radius: 4px;*/
+        /*}*/
+        
+        /* 默认隐藏子菜单 */
+        .tree-children {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="header-title">
+                    分配菜单权限
+                </div>
+                <div class="header-actions">
+                    <button class="btn-back" onclick="onBackClick()">&times;</button>
+                </div>
+            </div>
+            
+            <div class="panel-body">
+                <div class="info-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <button type="button" class="btn btn-primary" onclick="saveMenuAssignment()">
+                            💾 保存
+                        </button>
+                    </div>
+                    <div class="section-title"></div>
+                    <div class="menu-tree" id="menuTree">
+                        <!-- 菜单树将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleId = getQueryVariable('roleId');
+            if (roleId) {
+                loadMenuTree(roleId);
+            } else {
+                dialog.error({
+                    content: '未找到角色ID'
+                });
+                onBackClick();
+            }
+        });
+
+        // 加载菜单树
+        async function loadMenuTree(roleId) {
+            try {
+                const tenantId = getQueryVariable('tenant_id');
+                const response = await fetch(`/api/system/sysroles/roleMenuTreeData/${roleId}?tenant_id=${tenantId}`);
+                const data = await response.json();
+                if (data.code === 0) {
+                    // 清空现有菜单树
+                    const menuTree = document.getElementById('menuTree');
+                    menuTree.innerHTML = '';
+                    // 渲染新的菜单树
+                    renderMenuTree(data.data);
+                } else if(data.code===401){
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }else {
+                    dialog.error({
+                        content: '加载菜单树失败：' + data.message
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                dialog.error({
+                    content: '加载菜单树失败'
+                });
+            }
+        }
+
+        // 渲染菜单树
+        function renderMenuTree(menus, parentElement = document.getElementById('menuTree')) {
+            menus.forEach(menu => {
+                const node = createMenuNode(menu);
+                parentElement.appendChild(node);
+                
+                if (menu.children && menu.children.length > 0) {
+                    const childContainer = document.createElement('div');
+                    childContainer.className = 'tree-children';
+                    node.appendChild(childContainer);
+                    renderMenuTree(menu.children, childContainer);
+                }
+            });
+        }
+
+        // 创建菜单节点
+        function createMenuNode(menu) {
+            const node = document.createElement('div');
+            node.className = 'tree-node';
+            node.setAttribute('data-id', menu.id);
+            
+            const content = document.createElement('div');
+            content.className = 'tree-content';
+            
+            // 添加展开/折叠图标
+            if (menu.children && menu.children.length > 0) {
+                const toggle = document.createElement('span');
+                toggle.className = 'tree-toggle'; // 默认收缩
+                toggle.innerHTML = '▶';
+                toggle.onclick = function() {
+                    this.classList.toggle('expanded');
+                    const children = node.querySelector('.tree-children');
+                    if (children) {
+                        children.style.display = this.classList.contains('expanded') ? 'block' : 'none';
+                    }
+                };
+                content.appendChild(toggle);
+            }
+            
+            // 添加复选框和标签
+            const label = document.createElement('label');
+            label.className = 'tree-label';
+            
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'tree-checkbox';
+            checkbox.value = menu.id;
+            checkbox.checked = menu.checked === true; // 明确检查checked状态
+            checkbox.onchange = function() {
+                updateChildCheckboxes(node, this.checked);
+                updateParentCheckbox(node.parentElement.closest('.tree-node'));
+                
+                // 更新节点样式
+                updateNodeStyle(node, this.checked, false);
+            };
+            
+            label.appendChild(checkbox);
+            label.appendChild(document.createTextNode(menu.name));
+            content.appendChild(label);
+            
+            node.appendChild(content);
+            
+            // 如果菜单已选中，添加选中样式
+            if (menu.checked) {
+                updateNodeStyle(node, true, false);
+            }
+            
+            return node;
+        }
+
+        // 更新子节点复选框状态
+        function updateChildCheckboxes(node, checked) {
+            const checkboxes = node.querySelectorAll('.tree-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = checked;
+                // 更新子节点样式
+                const childNode = checkbox.closest('.tree-node');
+                if (childNode) {
+                    updateNodeStyle(childNode, checked, false);
+                }
+            });
+        }
+
+        // 更新父节点复选框状态
+        function updateParentCheckbox(parentNode) {
+            if (!parentNode) return;
+            
+            const checkbox = parentNode.querySelector('.tree-checkbox');
+            const childCheckboxes = parentNode.querySelectorAll('.tree-children .tree-checkbox');
+            
+            if (childCheckboxes.length === 0) return;
+            
+            const checkedCount = Array.from(childCheckboxes).filter(cb => cb.checked).length;
+            
+            checkbox.checked = checkedCount === childCheckboxes.length;
+            checkbox.indeterminate = checkedCount > 0 && checkedCount < childCheckboxes.length;
+            
+            // 更新父节点样式
+            updateNodeStyle(parentNode, checkbox.checked, checkbox.indeterminate);
+            
+            // 递归更新上层节点
+            updateParentCheckbox(parentNode.parentElement.closest('.tree-node'));
+        }
+        
+        // 更新节点样式
+        function updateNodeStyle(node, checked, indeterminate) {
+            if (!node) return;
+            
+            // 移除所有状态类
+            node.classList.remove('checked', 'indeterminate');
+            
+            // 添加对应状态类
+            if (checked) {
+                node.classList.add('checked');
+            } else if (indeterminate) {
+                node.classList.add('indeterminate');
+            }
+        }
+
+        // 获取所有应该被包含的菜单ID（包括选中部分子节点的父节点）
+        function getAllCheckedMenuIds() {
+            const menuIds = new Set();
+            
+            // 遍历所有节点
+            const allNodes = document.querySelectorAll('.tree-node');
+            
+            allNodes.forEach(node => {
+                const checkbox = node.querySelector('.tree-checkbox');
+                if (!checkbox) return;
+                
+                // 如果节点被选中，添加该节点ID
+                if (checkbox.checked) {
+                    menuIds.add(checkbox.value);
+                }
+                
+                // 如果节点处于半选中状态（indeterminate），说明有部分子节点被选中
+                // 这种情况下也应该包含该父节点
+                if (checkbox.indeterminate) {
+                    menuIds.add(checkbox.value);
+                }
+            });
+            
+            return Array.from(menuIds);
+        }
+
+        // 保存菜单分配
+        async function saveMenuAssignment() {
+            const roleId = getQueryVariable('roleId');
+            const tenantId = getQueryVariable('tenant_id');
+            
+            // 获取所有应该被包含的菜单ID
+            const checkedMenus = getAllCheckedMenuIds();
+            
+            try {
+                const response = await fetch('/api/system/sysroles/assignMenuSave', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        roleId: roleId,
+                        menuIds: checkedMenus,
+                        tenant_id: tenantId
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.code === 0) {
+                    dialog.success('保存成功');
+                    // 成功后关闭弹窗并刷新父页面的列表
+                    onBackClick();
+                } else if(data.code===401){
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.parent.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }else {
+                    dialog.error({
+                        content: '保存失败：' + data.message
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                dialog.error({
+                    content: '保存失败'
+                });
+            }
+        }
+
+        // 关闭当前页面
+        function onBackClick() {
+            if (window.parent && window.parent.role && typeof window.parent.role.loadRoleList === 'function') {
+                // 刷新父窗口的角色列表
+                window.parent.role.loadRoleList();
+            }
+            
+            // 关闭弹窗
+            if (window.parent && window.parent.dialog && window.parent.dialog.layer) {
+                window.parent.dialog.layer.closeAll();
+            } else {
+                window.history.back();
+            }
+        }
+
+        // 获取URL参数
+        function getQueryVariable(variable) {
+            const query = window.location.search.substring(1);
+            const vars = query.split("&");
+            for (let i = 0; i < vars.length; i++) {
+                const pair = vars[i].split("=");
+                if (pair[0] === variable) {
+                    return pair[1];
+                }
+            }
+            return false;
+        }
+        
+        // 初始化时检查所有节点的状态
+        function initializeNodeStates() {
+            // 从叶子节点开始，自下而上更新父节点状态
+            const allNodes = document.querySelectorAll('.tree-node');
+            const leafNodes = Array.from(allNodes).filter(node => 
+                !node.querySelector('.tree-children') || 
+                node.querySelector('.tree-children').children.length === 0
+            );
+            
+            // 更新所有叶子节点的父节点状态
+            leafNodes.forEach(node => {
+                updateParentCheckbox(node.parentElement.closest('.tree-node'));
+            });
+        }
+        
+        // 页面加载完成后初始化节点状态
+        document.addEventListener('DOMContentLoaded', function() {
+            // 等待菜单树加载完成后初始化节点状态
+            setTimeout(initializeNodeStates, 500);
+        });
+    </script>
+</body>
+</html> 

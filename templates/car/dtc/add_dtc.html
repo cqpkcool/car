@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加故障码</title>
+    <script src="/static/common/js/utils.js"></script>
+    <link rel="stylesheet" href="/static/common/css/list/add.css">
+    <link rel="stylesheet" href="/static/common/v1/input.css">
+    <style>
+        /* 下拉框容器 */
+        .dropdown-container {
+            position: relative;
+            flex: 1;
+        }
+
+        /* 下拉列表 */
+        .dropdown-list {
+            position: fixed;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-list.show {
+            display: block;
+        }
+
+        /* 下拉选项 */
+        .dropdown-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(139, 0, 0, 0.05);
+            color: #8B0000;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item.selected {
+            background: rgba(139, 0, 0, 0.1);
+            color: #8B0000;
+            font-weight: bold;
+        }
+
+        /* 清除按钮 */
+        .clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #999;
+            display: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+
+        .clear-btn:hover {
+            color: #8B0000;
+            background: rgba(139, 0, 0, 0.1);
+        }
+
+        .clear-btn.show {
+            display: flex;
+        }
+
+        /* 输入框包装器 */
+        .select-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .select-wrapper input {
+            padding-right: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+		    <div class="panel-header">
+		        <div class="header-title">
+		            添加故障码
+		        </div>
+		        <div class="header-actions">
+		            <button class="btn-back" onclick="onBackClick()">&times;</button>
+		        </div>
+		    </div>
+            <div class="panel-body">
+                <div id="paramForm" >
+                    <div class="info-section">
+                        <table class="form-table">
+                        <tr>
+                            <td colspan="2" style="border: none;">
+                                <div class="group-title">基本信息</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">序号</th>
+                            <td>
+                                <input id="id"  type="number" placeholder="请输入序号">
+                            </td> 
+                            <th class="required">ECU类型</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="ecutype" type="text" maxLength="255"
+                                               placeholder="输入或选择ECU类型..." autocomplete="off">
+                                        <button class="clear-btn" id="ecutypeClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="ecutypeDropdownList"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="required">ECU名称</th>
+                            <td>
+                                <div class="dropdown-container">
+                                    <div class="select-wrapper">
+                                        <input id="ecuname" type="text" maxLength="255"
+                                               placeholder="输入或选择ECU名称..." autocomplete="off">
+                                        <button class="clear-btn" id="ecunameClearBtn">×</button>
+                                    </div>
+                                    <div class="dropdown-list" id="ecunameDropdownList"></div>
+                                </div>
+                            </td>
+
+                            <th class="required">编码</th>
+                            <td>
+                                <input id="dcode" type="text" maxLength="255" placeholder="请输入编码" >
+                            
+                            </td>
+                        </tr>
+                        <tr>
+                            <th >DTC编码</th>
+                            <td>
+                                <input id="dtccode" type="text" maxLength="255" placeholder="请输入DTC编码" >
+                            
+                            </td>
+
+                            <th >故障描述</th>
+                            <td>
+                                <input id="dtcdesc" type="text" maxLength="255" placeholder="请输入故障描述" >
+                            
+                            </td>
+                        </tr>
+                            <td colspan="4" style="border: none;">
+                                <div class="actions-right">
+                                    <button type="submit" class="btn btn-primary" onclick="saveParam(event)">保存</button>
+                                    <button type="button" class="btn btn-cancel" onclick="onCancelClick()">取消</button>
+                                </div>
+                            </td>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const paramForm = {
+            id: document.getElementById('id'),
+            ecutype: document.getElementById('ecutype'),
+            ecuname: document.getElementById('ecuname'),
+            dcode: document.getElementById('dcode'),
+            dtccode: document.getElementById('dtccode'),
+            dtcdesc: document.getElementById('dtcdesc'),
+            maskFromV2: document.getElementById('maskFromV2')
+        };
+
+        // 下拉框管理对象
+        const dropdownManager = {
+            // 存储各字段的数据
+            fieldData: {},
+            
+            // 当前打开的下拉框
+            currentOpenDropdown: null,
+
+            // 初始化下拉框
+            init() {
+                this.initDropdown('ecutype');
+                this.initDropdown('ecuname');
+                
+                // 全局点击事件，用于关闭下拉框
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.dropdown-container')) {
+                        this.hideAllDropdowns();
+                    }
+                });
+            },
+
+            // 初始化特定字段的下拉框
+            initDropdown(field) {
+                const input = document.getElementById(field);
+                const clearBtn = document.getElementById(field + 'ClearBtn');
+                const dropdown = document.getElementById(field + 'DropdownList');
+
+                if (!input || !clearBtn || !dropdown) return;
+
+                // 输入框事件
+                input.addEventListener('focus', () => this.showDropdown(field));
+                input.addEventListener('input', () => this.filterDropdown(field));
+                
+                // 清除按钮事件
+                clearBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.clearInput(field);
+                });
+
+                // 监听输入变化显示/隐藏清除按钮
+                input.addEventListener('input', () => {
+                    clearBtn.classList.toggle('show', input.value.length > 0);
+                });
+            },
+
+            // 加载字段数据
+            async loadFieldData(field) {
+                if (this.fieldData[field]) return this.fieldData[field];
+
+                try {
+                    const response = await fetch(`/api/car/dtc/fieldValues/${field}`);
+                    const data = await response.json();
+                    
+                    if (data.code === 0) {
+                        this.fieldData[field] = data.data || [];
+                        return this.fieldData[field];
+                    }else if (data.code === 401) {
+                        if (window.parent !== window) {
+                            // 通知父页面跳转到登录页
+                            window.top.postMessage({
+                                type: 'AUTH_EXPIRED',
+                                message: '登录已过期，请重新登录'
+                            }, '*');
+                        }
+                    }
+                } catch (error) {
+                    console.error(`加载${field}数据失败:`, error);
+                }
+                
+                return [];
+            },
+
+            // 显示下拉框
+            async showDropdown(field) {
+                // 隐藏其他下拉框
+                this.hideAllDropdowns();
+                
+                const dropdown = document.getElementById(field + 'DropdownList');
+                const input = document.getElementById(field);
+                
+                // 加载数据
+                const data = await this.loadFieldData(field);
+                this.renderDropdownItems(field, data);
+                
+                // 定位下拉框
+                this.positionDropdown(input, dropdown);
+                
+                // 显示下拉框
+                dropdown.classList.add('show');
+                this.currentOpenDropdown = field;
+            },
+
+            // 隐藏所有下拉框
+            hideAllDropdowns() {
+                document.querySelectorAll('.dropdown-list').forEach(dropdown => {
+                    dropdown.classList.remove('show');
+                });
+                this.currentOpenDropdown = null;
+            },
+
+            // 定位下拉框
+            positionDropdown(input, dropdown) {
+                const rect = input.getBoundingClientRect();
+                dropdown.style.left = rect.left + 'px';
+                dropdown.style.top = (rect.bottom + 2) + 'px';
+                dropdown.style.width = rect.width + 'px';
+            },
+
+            // 渲染下拉框选项
+            renderDropdownItems(field, data) {
+                const dropdown = document.getElementById(field + 'DropdownList');
+                const input = document.getElementById(field);
+                const searchTerm = input.value.toLowerCase();
+
+                // 过滤数据
+                const filteredData = data.filter(item => 
+                    item.toLowerCase().includes(searchTerm)
+                );
+
+                dropdown.innerHTML = '';
+
+                if (filteredData.length === 0) {
+                    dropdown.innerHTML = '<div class="dropdown-item">暂无数据</div>';
+                    return;
+                }
+
+                filteredData.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'dropdown-item';
+                    div.textContent = item;
+                    div.addEventListener('click', () => this.selectItem(field, item));
+                    dropdown.appendChild(div);
+                });
+            },
+
+            // 过滤下拉框
+            filterDropdown(field) {
+                if (this.currentOpenDropdown === field && this.fieldData[field]) {
+                    this.renderDropdownItems(field, this.fieldData[field]);
+                }
+            },
+
+            // 选择选项
+            selectItem(field, value) {
+                const input = document.getElementById(field);
+                const clearBtn = document.getElementById(field + 'ClearBtn');
+                
+                input.value = value;
+                clearBtn.classList.add('show');
+                this.hideAllDropdowns();
+            },
+
+            // 清除输入
+            clearInput(field) {
+                const input = document.getElementById(field);
+                const clearBtn = document.getElementById(field + 'ClearBtn');
+                
+                input.value = '';
+                clearBtn.classList.remove('show');
+                input.focus();
+            }
+        };
+
+        // 页面加载完成后初始化下拉框
+        document.addEventListener('DOMContentLoaded', () => {
+            dropdownManager.init();
+        });
+
+        // 保存参数
+        async function saveParam(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            // 获取所有输入字段
+            const fields = [
+                'id','ecutype','ecuname','dcode','dtccode','dtcdesc'
+            ];
+            
+            // 只添加有值的字段
+            fields.forEach(field => {
+                const value = getField(field);
+                if (value) {
+                    formData.append(field, value);
+                }
+            });
+
+            // 表单验证
+            if (!formData.get('id')) return dialog.error('请输入序号');
+            if (!formData.get('ecutype')) return dialog.error('请输入ECU类型');
+            if (!formData.get('ecuname')) return dialog.error('请输入ECU名称');
+            if (!formData.get('dcode')) return dialog.error('请输入编码');
+
+            try {
+                const response = await fetch('/api/car/dtc/add', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.code === 0) {
+                    window.parent.dtc.doSearch();
+                    onBackClick();
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '添加故障码失败');
+                }
+            } catch (error) {
+                console.error('添加故障码失败:', error);
+                dialog.error('添加故障码失败，请检查网络连接');
+            }
+            
+            return false;
+        }
+        
+        function getField(field){
+            const etui=document.getElementById(field);
+            if(etui) {
+                return etui.value;
+            }
+            return null;
+        }
+        
+        function onBackClick() {
+	        if (window.parent && window.parent.dialog.layer) {
+	            window.parent.dialog.layer.closeAll();
+	        } else {
+	            window.close();
+	        }
+	    }
+	    
+	    function onCancelClick() {
+	        onBackClick();
+	    }
+	    
+        // 填充表单数据
+        function fillParamForm(param) {
+            if(paramForm.id){
+                paramForm.id.value = param.id || '';
+            }
+            if(paramForm.ecutype){
+                paramForm.ecutype.value = param.ecutype || '';
+                // 显示清除按钮
+                const clearBtn = document.getElementById('ecutypeClearBtn');
+                if (clearBtn && param.ecutype) clearBtn.classList.add('show');
+            }
+            if(paramForm.ecuname){
+                paramForm.ecuname.value = param.ecuname || '';
+                // 显示清除按钮
+                const clearBtn = document.getElementById('ecunameClearBtn');
+                if (clearBtn && param.ecuname) clearBtn.classList.add('show');
+            }
+            if(paramForm.dcode){
+                paramForm.dcode.value = param.dcode || '';
+            }
+            if(paramForm.dtccode){
+                paramForm.dtccode.value = param.dtccode || '';
+            }
+            if(paramForm.dtcdesc){
+                paramForm.dtcdesc.value = param.dtcdesc || '';
+            }
+        }    
+        // 页面加载时获取参数信息
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            const  id= urlParams.get('id');
+            const  ecutype= urlParams.get('ecutype');
+            const  ecuname= urlParams.get('ecuname');
+            const  dcode= urlParams.get('dcode');
+            
+            if (!id||!ecutype||!ecuname||!dcode) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/car/dtc/detail`, {
+	                method: 'POST',
+	                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+	                body: JSON.stringify({
+                   	id : id,
+                   	ecutype : ecutype,
+                   	ecuname : ecuname,
+                   	dcode : dcode
+	                })
+           		})
+                const data = await response.json();
+                
+                if (data.code === 0 && data.data) {
+                    fillParamForm(data.data);
+                }else if (data.code === 401) {
+                    if (window.parent !== window) {
+                        // 通知父页面跳转到登录页
+                        window.top.postMessage({
+                            type: 'AUTH_EXPIRED',
+                            message: '登录已过期，请重新登录'
+                        }, '*');
+                    }
+                }  else {
+                    dialog.error(data.message || '获取参数信息失败');
+                }
+            } catch (error) {
+                dialog.error('获取参数详情失败，请检查网络连接');
+            } finally {
+                
+            }
+        });
+    </script>
+</body>
+</html> 
